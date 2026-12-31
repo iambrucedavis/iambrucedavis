@@ -3,12 +3,20 @@ import {
   JetBrains_Mono,
   Plus_Jakarta_Sans,
   Space_Grotesk,
+  Syne,
 } from "next/font/google";
 import "./globals.css";
 import { PortfolioProvider } from "@/components/PortfolioContext";
 
+const syne = Syne({
+  variable: "--font-syne",
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  display: "swap",
+});
+
 const spaceGrotesk = Space_Grotesk({
-  variable: "--font-display",
+  variable: "--font-heading",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
@@ -29,9 +37,10 @@ const jetBrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "BD // IA-GRC.27 — Bruce Davis | Information Architecture for AI Governance & GRC",
+  title:
+    "BD // IA-GRC.27 — Bruce Davis | Information Architecture for AI Governance & GRC",
   description:
-    "Portfolio of Bruce Davis — 15+ years enterprise IAM/PAM, PMP, ISC2 CC. Information Architecture, non-human identity governance, Three.js spatial telemetry, and interactive GRC systems.",
+    "Portfolio of Bruce Davis — 15+ years enterprise IAM/PAM, PMP, ISC2 CC. Information Architecture, non-human identity governance, Spatial 3D HUD telemetry, and interactive GRC systems.",
   metadataBase: new URL("https://www.iambrucedavis.com"),
   openGraph: {
     title: "BD // IA-GRC.27 — Bruce Davis | AI Governance & GRC",
@@ -45,19 +54,19 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F2F0EA" },
-    { media: "(prefers-color-scheme: dark)", color: "#0C0D0F" },
+    { media: "(prefers-color-scheme: dark)", color: "#07090E" },
+    { media: "(prefers-color-scheme: light)", color: "#EAEFF5" },
   ],
 };
 
 const themeInitScript = `
 (function() {
   try {
-    var saved = localStorage.getItem('bd-surface-finish');
-    var theme = (saved === 'night' || saved === 'daylight') ? saved : 'daylight';
+    var saved = localStorage.getItem('bd-hud-theme');
+    var theme = (saved === 'daylight' || saved === 'midnight') ? saved : 'midnight';
     document.documentElement.dataset.theme = theme;
   } catch (e) {
-    document.documentElement.dataset.theme = 'daylight';
+    document.documentElement.dataset.theme = 'midnight';
   }
 })();
 `;
@@ -70,9 +79,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme="daylight"
+      data-theme="midnight"
       suppressHydrationWarning
-      className={`${spaceGrotesk.variable} ${plusJakartaSans.variable} ${jetBrainsMono.variable} h-full scroll-smooth antialiased`}
+      className={`${syne.variable} ${spaceGrotesk.variable} ${plusJakartaSans.variable} ${jetBrainsMono.variable} h-full scroll-smooth antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />

@@ -1,5 +1,5 @@
 export type AudienceLens = "executive" | "architect";
-export type SurfaceTheme = "daylight" | "night";
+export type SurfaceTheme = "midnight" | "daylight";
 
 export type ArtifactCategory =
   | "ALL"
@@ -100,13 +100,12 @@ export const MANIFESTO_ITEMS: ManifestoItem[] = [
 
 export const ARTIFACT_CATEGORIES: {
   id: ArtifactCategory;
-  code: string;
   label: string;
 }[] = [
-  { id: "ALL", code: "CLR.00", label: "ALL ARTIFACTS (03)" },
-  { id: "NON-HUMAN IDENTITY", code: "CLR.01", label: "NON-HUMAN IDENTITY" },
-  { id: "AGENTIC AI & MCP", code: "CLR.02", label: "AGENTIC AI & MCP" },
-  { id: "ENTERPRISE IAM / PAM", code: "CLR.03", label: "ENTERPRISE IAM / PAM" },
+  { id: "ALL", label: "ALL ARTIFACTS (03)" },
+  { id: "NON-HUMAN IDENTITY", label: "NON-HUMAN IDENTITY" },
+  { id: "AGENTIC AI & MCP", label: "AGENTIC AI & MCP" },
+  { id: "ENTERPRISE IAM / PAM", label: "ENTERPRISE IAM / PAM" },
 ];
 
 export interface ArtifactItem {

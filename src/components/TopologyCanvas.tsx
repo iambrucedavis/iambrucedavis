@@ -52,21 +52,21 @@ export function TopologyCanvas() {
     themeRef.current = theme;
     const mats = matsRef.current;
     if (!mats) return;
-    const isNight = theme === "night";
-    mats.coreMat.color.setHex(isNight ? 0xccff00 : 0xff3b00);
-    mats.cageMat.color.setHex(isNight ? 0xccff00 : 0x0047ff);
-    mats.safeEdgeMat.color.setHex(isNight ? 0xccff00 : 0x0047ff);
-    mats.riskEdgeMat.color.setHex(isNight ? 0xff2a5f : 0xff3b00);
+    const isMidnight = theme === "midnight";
+    mats.coreMat.color.setHex(isMidnight ? 0x00f0ff : 0x0057ff);
+    mats.cageMat.color.setHex(isMidnight ? 0x00f0ff : 0x0057ff);
+    mats.safeEdgeMat.color.setHex(isMidnight ? 0xccff00 : 0x0057ff);
+    mats.riskEdgeMat.color.setHex(isMidnight ? 0xff4d6d : 0xff3b00);
     mats.nodeMats.forEach((m, i) => {
       const isHighRisk = i < 3;
       m.color.setHex(
         isHighRisk
-          ? isNight
-            ? 0xff2a5f
+          ? isMidnight
+            ? 0xff4d6d
             : 0xff3b00
-          : isNight
-            ? 0xf4f3ee
-            : 0x111214
+          : isMidnight
+            ? 0xf1f5f9
+            : 0x0b0f17
       );
     });
   }, [theme]);
@@ -107,43 +107,40 @@ export function TopologyCanvas() {
     const cluster = new THREE.Group();
     scene.add(cluster);
 
-    const isNight = themeRef.current === "night";
+    const isMidnight = themeRef.current === "midnight";
 
-    // Core Non-Human Identity Agent Node
     const coreGeo = new THREE.OctahedronGeometry(0.42, 0);
     const coreMat = new THREE.MeshBasicMaterial({
-      color: isNight ? 0xccff00 : 0xff3b00,
+      color: isMidnight ? 0x00f0ff : 0x0057ff,
       wireframe: true,
     });
     disposables.push(coreGeo, coreMat);
     const coreMesh = new THREE.Mesh(coreGeo, coreMat);
     cluster.add(coreMesh);
 
-    // Blast-Radius Containment Cage (contracts tightly in GLASSBOX Contained mode)
     const cageGeo = new THREE.IcosahedronGeometry(1.48, 1);
     const cageEdges = new THREE.EdgesGeometry(cageGeo);
     const cageMat = new THREE.LineBasicMaterial({
-      color: isNight ? 0xccff00 : 0x0047ff,
+      color: isMidnight ? 0x00f0ff : 0x0057ff,
       transparent: true,
-      opacity: 0.48,
+      opacity: 0.52,
     });
     disposables.push(cageGeo, cageEdges, cageMat);
     const cageMesh = new THREE.LineSegments(cageEdges, cageMat);
     cluster.add(cageMesh);
 
     const safeEdgeMat = new THREE.LineBasicMaterial({
-      color: isNight ? 0xccff00 : 0x0047ff,
+      color: isMidnight ? 0xccff00 : 0x0057ff,
       transparent: true,
-      opacity: 0.8,
+      opacity: 0.82,
     });
     const riskEdgeMat = new THREE.LineBasicMaterial({
-      color: isNight ? 0xff2a5f : 0xff3b00,
+      color: isMidnight ? 0xff4d6d : 0xff3b00,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.88,
     });
     disposables.push(safeEdgeMat, riskEdgeMat);
 
-    // Satellite Privilege Nodes
     const nodeDirections = [
       new THREE.Vector3(1.0, 0.55, 0.35).normalize(),
       new THREE.Vector3(-0.95, 0.65, -0.25).normalize(),
@@ -169,12 +166,12 @@ export function TopologyCanvas() {
       const isHighRisk = i < 3;
       const mat = new THREE.MeshBasicMaterial({
         color: isHighRisk
-          ? isNight
-            ? 0xff2a5f
+          ? isMidnight
+            ? 0xff4d6d
             : 0xff3b00
-          : isNight
-            ? 0xf4f3ee
-            : 0x111214,
+          : isMidnight
+            ? 0xf1f5f9
+            : 0x0b0f17,
       });
       disposables.push(mat);
       nodeMats.push(mat);
@@ -238,26 +235,30 @@ export function TopologyCanvas() {
 
       const isContained = containedRef.current;
 
-      // Smoothly expand/contract blast-radius cage
       const targetCageScale = isContained ? 0.92 : 1.48;
       cageScale += (targetCageScale - cageScale) * Math.min(1, delta * 5.5);
       cageMesh.scale.setScalar(cageScale);
       cageMat.opacity = isContained ? 0.62 : 0.22;
 
-      // Update satellite orbits & connection edge states
       satellites.forEach((sat, idx) => {
         const targetR = isContained
           ? 1.02
           : sat.isHighRisk
             ? 1.92 + Math.sin(elapsed * 2.4 + idx) * 0.08
             : 1.38;
-        sat.currentRadius += (targetR - sat.currentRadius) * Math.min(1, delta * 5.5);
+        sat.currentRadius +=
+          (targetR - sat.currentRadius) * Math.min(1, delta * 5.5);
         sat.mesh.position.copy(sat.dir).multiplyScalar(sat.currentRadius);
 
         const pos = sat.line.geometry.getAttribute(
           "position"
         ) as THREE.BufferAttribute;
-        pos.setXYZ(1, sat.mesh.position.x, sat.mesh.position.y, sat.mesh.position.z);
+        pos.setXYZ(
+          1,
+          sat.mesh.position.x,
+          sat.mesh.position.y,
+          sat.mesh.position.z
+        );
         pos.needsUpdate = true;
 
         sat.line.material =
@@ -308,13 +309,13 @@ export function TopologyCanvas() {
       onPointerLeave={() => {
         pointerRef.current = { x: 0, y: 0 };
       }}
-      className="border border-[var(--border-strong)] bg-[var(--surface)] flex flex-col justify-between h-full min-h-[400px] sm:min-h-[420px]"
+      className="glass-recessed rounded-2xl overflow-hidden flex flex-col justify-between h-full min-h-[400px] sm:min-h-[420px]"
     >
       {/* Top Bar */}
-      <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-recessed)] px-3.5 py-2.5">
+      <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-[var(--glass-border)]">
         <div className="flex items-center gap-2 font-mono text-[10px] font-semibold tracking-[0.1em] uppercase text-[var(--ink)]">
           <span
-            className="h-2 w-2 bg-[var(--accent-secondary)] shrink-0"
+            className="h-2 w-2 rounded-full led-accent shrink-0"
             aria-hidden="true"
           />
           <span>NHI 3D BLAST-RADIUS TOPOLOGY</span>
@@ -324,10 +325,10 @@ export function TopologyCanvas() {
           type="button"
           onClick={toggleContainment}
           aria-pressed={contained}
-          className={`tactile-btn inline-flex items-center gap-1.5 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase border cursor-pointer ${
+          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-bold tracking-[0.08em] uppercase cursor-pointer transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-[1px] ${
             contained
-              ? "border-[var(--accent-secondary)] bg-[var(--accent-secondary)] text-[var(--accent-secondary-ink)]"
-              : "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
+              ? "bg-[var(--accent)] text-[var(--accent-ink)] shadow-[var(--accent-glow)]"
+              : "bg-[var(--signal)] text-[var(--signal-ink)] shadow-[var(--signal-glow)]"
           }`}
         >
           {contained ? (
@@ -345,7 +346,7 @@ export function TopologyCanvas() {
       </div>
 
       {/* 3D Node Cluster Viewport */}
-      <div className="relative flex-1 min-h-[250px] architectural-dots overflow-hidden">
+      <div className="relative flex-1 min-h-[250px] overflow-hidden">
         {webglReady ? (
           <div
             ref={mountRef}
@@ -360,47 +361,47 @@ export function TopologyCanvas() {
                 cy="110"
                 r={contained ? "58" : "92"}
                 fill="none"
-                stroke="var(--accent-secondary)"
+                stroke="var(--accent)"
                 strokeWidth="1.5"
                 strokeDasharray="4 4"
               />
-              <circle cx="110" cy="110" r="14" fill="var(--accent)" />
+              <circle cx="110" cy="110" r="14" fill="var(--signal)" />
             </svg>
           </div>
         )}
 
-        {/* Corner Telemetry Overlay */}
-        <div className="pointer-events-none absolute top-2.5 left-2.5 border border-[var(--border)] bg-[var(--bg)]/90 px-2 py-1 font-mono text-[9px] tracking-[0.1em] uppercase">
+        {/* Corner HUD Pills */}
+        <div className="pointer-events-none absolute top-3 left-3 glass-panel rounded-full px-2.5 py-1 font-mono text-[9px] tracking-[0.1em] uppercase">
           <span className="text-[var(--muted)]">STATE: </span>
           <span
             className={
               contained
-                ? "text-[var(--accent-secondary)] font-semibold"
-                : "text-[var(--accent)] font-semibold"
+                ? "text-[var(--accent)] font-bold"
+                : "text-[var(--signal)] font-bold"
             }
           >
             {contained ? "LEAST-PRIVILEGE CAGE" : "WILDCARD ESCALATION"}
           </span>
         </div>
 
-        <div className="pointer-events-none absolute bottom-2.5 right-2.5 border border-[var(--border)] bg-[var(--bg)]/90 px-2 py-1 font-mono text-[9px] tracking-[0.1em] uppercase text-[var(--muted)]">
+        <div className="pointer-events-none absolute bottom-3 right-3 glass-panel rounded-full px-2.5 py-1 font-mono text-[9px] tracking-[0.1em] uppercase text-[var(--muted)]">
           EXPOSED EDGES:{" "}
-          <span className="text-[var(--ink)] font-semibold">
+          <span className="text-[var(--ink)] font-bold">
             {contained ? "0 / 6" : "3 / 6 CRIT"}
           </span>
         </div>
       </div>
 
       {/* Node Legend Footer */}
-      <div className="border-t border-[var(--border)] bg-[var(--surface-elevated)] px-3.5 py-3 space-y-2">
+      <div className="px-4 py-3 border-t border-[var(--glass-border)] space-y-2">
         <div className="flex flex-wrap gap-1.5">
           {NODE_LABELS.map((label, idx) => (
             <span
               key={label}
-              className={`border px-1.5 py-0.5 font-mono text-[9px] tracking-[0.08em] uppercase ${
+              className={`rounded-full px-2 py-0.5 font-mono text-[9px] tracking-[0.08em] uppercase border ${
                 !contained && idx < 3
-                  ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] font-semibold"
-                  : "border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]"
+                  ? "border-[var(--danger)] bg-[var(--danger-soft)] text-[var(--danger)] font-bold"
+                  : "border-[var(--glass-border)] bg-[var(--glass)] text-[var(--muted)]"
               }`}
             >
               {label}

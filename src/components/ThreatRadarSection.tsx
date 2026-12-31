@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import { Check, Radio, ShieldAlert, Terminal } from "lucide-react";
 import { THREAT_RADAR_ITEMS } from "@/data/portfolio";
 import { usePortfolio } from "./PortfolioContext";
-import { SectionCrosshairs } from "./RegistrationCrosshair";
 import { ScrambleText } from "./ScrambleText";
 
 export function ThreatRadarSection() {
@@ -22,18 +21,13 @@ export function ThreatRadarSection() {
   };
 
   return (
-    <section
-      id="radar"
-      aria-labelledby="radar-heading"
-      className="relative border-b border-[var(--border)]"
-    >
-      <SectionCrosshairs top={false} bottom />
-
-      <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
+    <section id="radar" aria-labelledby="radar-heading" className="relative">
+      <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
         {/* Section Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 sm:mb-12">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-10">
           <div>
             <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.14em] uppercase text-[var(--accent)] mb-3">
+              <span className="h-1.5 w-1.5 rounded-full led-accent" aria-hidden="true" />
               <span>SECTION 03</span>
               <span className="text-[var(--muted)]">{"//"}</span>
               <span className="text-[var(--muted)]">
@@ -42,13 +36,13 @@ export function ThreatRadarSection() {
             </div>
             <h2
               id="radar-heading"
-              className="font-display font-bold text-3xl sm:text-5xl leading-[1.02] tracking-[-0.035em] text-[var(--ink)]"
+              className="font-syne font-extrabold text-3xl sm:text-5xl leading-[1.03] tracking-[-0.03em] text-[var(--ink)]"
             >
               2027 Threat-to-Control Radar.
             </h2>
           </div>
 
-          <div className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.1em] uppercase text-[var(--muted)] border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 self-start lg:self-auto">
+          <div className="glass-panel rounded-full inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.1em] uppercase text-[var(--muted)] px-4 py-2 self-start lg:self-auto">
             <Radio
               className="h-3.5 w-3.5 text-[var(--accent)]"
               aria-hidden="true"
@@ -57,18 +51,18 @@ export function ThreatRadarSection() {
           </div>
         </div>
 
-        {/* 2-Column Hardware Switchboard */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 border border-[var(--border-strong)] bg-[var(--surface-elevated)]">
-          {/* Left Column: 4 Selectable Threat Buttons */}
+        {/* 2-Column Floating Spatial Glass Switchboard */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          {/* Left Column: 4 Selectable Illuminated Threat Channels */}
           <div
             role="tablist"
             aria-label="2027 AI Threat Vectors"
             aria-orientation="vertical"
-            className="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-[var(--border)] bg-[var(--surface)] flex flex-col divide-y divide-[var(--border)]"
+            className="lg:col-span-5 glass-panel rounded-3xl p-4 sm:p-5 flex flex-col gap-2.5"
           >
-            <div className="px-5 py-3 bg-[var(--surface-recessed)] flex items-center justify-between font-mono text-[10px] font-semibold tracking-[0.14em] uppercase text-[var(--muted)]">
+            <div className="px-2 py-1.5 flex items-center justify-between font-mono text-[10px] font-semibold tracking-[0.14em] uppercase text-[var(--muted)]">
               <span>INPUT CHANNEL {"//"} THREAT MATRIX</span>
-              <span>04 VECTORS</span>
+              <span className="text-[var(--accent)]">04 VECTORS</span>
             </div>
 
             {THREAT_RADAR_ITEMS.map((threat) => {
@@ -82,10 +76,10 @@ export function ThreatRadarSection() {
                   aria-controls={`radar-panel-${threat.id}`}
                   id={`radar-tab-${threat.id}`}
                   onClick={() => handleSelect(threat.id)}
-                  className={`w-full text-left px-5 py-5 flex items-start justify-between gap-4 cursor-pointer active:translate-y-[1px] border-l-[3px] ${
+                  className={`w-full text-left rounded-2xl px-4 py-4 flex items-start justify-between gap-4 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 active:translate-y-[1px] ${
                     isSelected
-                      ? "border-l-[var(--accent)] bg-[var(--surface-elevated)] text-[var(--ink)]"
-                      : "border-l-transparent bg-[var(--surface)] text-[var(--muted)] hover:bg-[var(--surface-elevated)]/60 hover:text-[var(--ink)]"
+                      ? "glass-panel-elevated border-[var(--accent)]/60 text-[var(--ink)]"
+                      : "glass-recessed text-[var(--muted)] hover:text-[var(--ink)]"
                   }`}
                 >
                   <div className="space-y-1.5">
@@ -99,7 +93,7 @@ export function ThreatRadarSection() {
                       >
                         {threat.index}
                       </span>
-                      <span className="font-display text-sm sm:text-[15px] font-bold tracking-[-0.01em] text-[var(--ink)]">
+                      <span className="font-heading text-sm sm:text-[15px] font-bold tracking-[-0.01em] text-[var(--ink)]">
                         {threat.title}
                       </span>
                     </div>
@@ -108,13 +102,13 @@ export function ThreatRadarSection() {
                     </div>
                   </div>
 
-                  {/* Hardware Status LED */}
+                  {/* Glowing HUD Status LED */}
                   <div className="flex flex-col items-end gap-1.5 shrink-0 pt-0.5">
                     <span
-                      className={`h-2.5 w-2.5 border ${
+                      className={`h-2.5 w-2.5 rounded-full ${
                         isSelected
-                          ? "bg-[var(--accent)] border-[var(--accent)] shadow-[0_0_8px_var(--accent)]"
-                          : "bg-[var(--surface-recessed)] border-[var(--border-strong)]"
+                          ? "led-accent"
+                          : "bg-[var(--muted)]/35"
                       }`}
                       aria-hidden="true"
                     />
@@ -133,28 +127,28 @@ export function ThreatRadarSection() {
             id={`radar-panel-${activeThreat.id}`}
             aria-labelledby={`radar-tab-${activeThreat.id}`}
             key={`${activeThreat.id}-${lens}`}
-            className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-7 lens-animate"
+            className="lg:col-span-7 glass-panel rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-6 lens-animate"
           >
             <div className="space-y-6">
               {/* Threat Header & Vector */}
-              <div className="pb-5 border-b border-[var(--border)]">
+              <div className="pb-5 border-b border-[var(--glass-border)]">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold tracking-[0.12em] uppercase text-[var(--accent)]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--danger)]/45 bg-[var(--danger-soft)] px-3 py-1 font-mono text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--danger)]">
                     <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>
                       VECTOR {activeThreat.index} {"//"} {activeThreat.severity} RISK
                     </span>
                   </span>
-                  <span className="font-mono text-[10px] tracking-[0.1em] uppercase text-[var(--muted)]">
+                  <span className="font-mono text-[10px] tracking-[0.1em] uppercase text-[var(--signal)] font-semibold">
                     STATUS: CONTROL MAPPED
                   </span>
                 </div>
 
-                <h3 className="font-display font-bold text-2xl sm:text-3xl leading-[1.08] tracking-[-0.03em] text-[var(--ink)] mb-2.5">
+                <h3 className="font-heading font-bold text-2xl sm:text-3xl leading-[1.1] tracking-[-0.025em] text-[var(--ink)] mb-2.5">
                   {activeThreat.title}
                 </h3>
 
-                <p className="text-sm leading-[1.68] text-[var(--muted)]">
+                <p className="text-sm leading-[1.7] text-[var(--muted)]">
                   {activeThreat.attackVector}
                 </p>
               </div>
@@ -164,14 +158,14 @@ export function ThreatRadarSection() {
                 <div className="font-mono text-[10px] font-bold tracking-[0.14em] uppercase text-[var(--muted)] mb-3">
                   ACTIVE GRC FRAMEWORKS &amp; CONTROL MAPPING
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {activeThreat.activeFrameworks.map((fw) => (
                     <div
                       key={fw.name}
-                      className={`border p-3 flex flex-col justify-between gap-1.5 ${
+                      className={`rounded-2xl p-3.5 flex flex-col justify-between gap-1.5 ${
                         fw.applicable
-                          ? "border-[var(--border-strong)] bg-[var(--surface)]"
-                          : "border-[var(--border)] bg-[var(--bg)] opacity-65"
+                          ? "glass-panel-elevated"
+                          : "glass-recessed opacity-65"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -182,10 +176,10 @@ export function ThreatRadarSection() {
                           />
                         </span>
                         <span
-                          className={`inline-flex items-center gap-1 font-mono text-[9px] font-bold tracking-[0.1em] uppercase px-1.5 py-0.5 border ${
+                          className={`inline-flex items-center gap-1 rounded-full font-mono text-[9px] font-bold tracking-[0.1em] uppercase px-2 py-0.5 border ${
                             fw.applicable
-                              ? "border-[var(--accent-secondary)] bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary)]"
-                              : "border-[var(--border)] text-[var(--muted)]"
+                              ? "border-[var(--accent)]/50 bg-[var(--accent-soft)] text-[var(--accent)]"
+                              : "border-[var(--glass-border)] text-[var(--muted)]"
                           }`}
                         >
                           {fw.applicable && (
@@ -203,28 +197,26 @@ export function ThreatRadarSection() {
               </div>
 
               {/* Information Science Governance Control */}
-              <div className="border border-[var(--border-strong)] bg-[var(--surface)] p-4 sm:p-5 architectural-dots">
-                <div className="bg-[var(--surface-elevated)] border border-[var(--border-strong)] p-4 sm:p-5">
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="font-mono text-[10px] font-bold tracking-[0.14em] uppercase text-[var(--accent)]">
-                      INFORMATION SCIENCE GOVERNANCE CONTROL
-                    </span>
-                    <span className="font-mono text-[10px] tracking-[0.1em] uppercase text-[var(--muted)]">
-                      {lens === "executive" ? "EXECUTIVE VIEW" : "ARCHITECT SPEC"}
-                    </span>
-                  </div>
-                  <h4 className="font-display text-base sm:text-lg font-bold tracking-[-0.015em] text-[var(--ink)] mb-2">
-                    {activeThreat.controlTitle}
-                  </h4>
-                  <p className="text-sm leading-[1.7] text-[var(--muted)]">
-                    {activeThreat.controlSummary[lens]}
-                  </p>
+              <div className="glass-recessed rounded-2xl p-5">
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="font-mono text-[10px] font-bold tracking-[0.14em] uppercase text-[var(--signal)]">
+                    INFORMATION SCIENCE GOVERNANCE CONTROL
+                  </span>
+                  <span className="font-mono text-[10px] tracking-[0.1em] uppercase text-[var(--muted)]">
+                    {lens === "executive" ? "EXECUTIVE VIEW" : "ARCHITECT SPEC"}
+                  </span>
                 </div>
+                <h4 className="font-heading text-base sm:text-lg font-bold tracking-[-0.015em] text-[var(--ink)] mb-2">
+                  {activeThreat.controlTitle}
+                </h4>
+                <p className="text-sm leading-[1.7] text-[var(--muted)]">
+                  {activeThreat.controlSummary[lens]}
+                </p>
               </div>
             </div>
 
             {/* Bottom Verification Readout */}
-            <div className="pt-4 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+            <div className="pt-4 border-t border-[var(--glass-border)] flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
               <span className="inline-flex items-center gap-2 text-[var(--muted)]">
                 <Terminal
                   className="h-3.5 w-3.5 text-[var(--accent)]"

@@ -45,18 +45,18 @@ function notifyPrefs(): void {
 
 function getThemeSnapshot(): SurfaceTheme {
   const attr = document.documentElement.dataset.theme;
-  if (attr === "night" || attr === "daylight") return attr;
+  if (attr === "daylight" || attr === "midnight") return attr;
   try {
-    const saved = localStorage.getItem("bd-surface-finish");
-    if (saved === "night" || saved === "daylight") return saved;
+    const saved = localStorage.getItem("bd-hud-theme");
+    if (saved === "daylight" || saved === "midnight") return saved;
   } catch {
     // ignore storage errors
   }
-  return "daylight";
+  return "midnight";
 }
 
 function getThemeServerSnapshot(): SurfaceTheme {
-  return "daylight";
+  return "midnight";
 }
 
 function getSoundSnapshot(): boolean {
@@ -100,7 +100,7 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
     (next: SurfaceTheme) => {
       document.documentElement.dataset.theme = next;
       try {
-        localStorage.setItem("bd-surface-finish", next);
+        localStorage.setItem("bd-hud-theme", next);
       } catch {
         // ignore storage errors
       }
@@ -113,7 +113,7 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
   );
 
   const toggleTheme = useCallback(() => {
-    setTheme(theme === "daylight" ? "night" : "daylight");
+    setTheme(theme === "midnight" ? "daylight" : "midnight");
   }, [theme, setTheme]);
 
   const setLens = useCallback(

@@ -16,7 +16,6 @@ import {
   type ArtifactCategory,
 } from "@/data/portfolio";
 import { usePortfolio } from "./PortfolioContext";
-import { SectionCrosshairs } from "./RegistrationCrosshair";
 import { ScrambleText } from "./ScrambleText";
 import { SignalNoiseSlider } from "./SignalNoiseSlider";
 import { TiltCard } from "./TiltCard";
@@ -42,15 +41,14 @@ export function ArtifactsSection() {
     <section
       id="artifacts"
       aria-labelledby="artifacts-heading"
-      className="relative border-b border-[var(--border)]"
+      className="relative"
     >
-      <SectionCrosshairs top={false} bottom />
-
-      <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
+      <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
         {/* Section Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8 sm:mb-10">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8 sm:mb-10">
           <div>
             <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.14em] uppercase text-[var(--accent)] mb-3">
+              <span className="h-1.5 w-1.5 rounded-full led-accent" aria-hidden="true" />
               <span>SECTION 02</span>
               <span className="text-[var(--muted)]">{"//"}</span>
               <span className="text-[var(--muted)]">
@@ -59,7 +57,7 @@ export function ArtifactsSection() {
             </div>
             <h2
               id="artifacts-heading"
-              className="font-display font-bold text-3xl sm:text-5xl leading-[1.02] tracking-[-0.035em] text-[var(--ink)]"
+              className="font-syne font-extrabold text-3xl sm:text-5xl leading-[1.03] tracking-[-0.03em] text-[var(--ink)]"
             >
               Deployed Governance Artifacts.
             </h2>
@@ -72,11 +70,11 @@ export function ArtifactsSection() {
           </p>
         </div>
 
-        {/* Physical Archival Clearance Filter Tabs */}
+        {/* Sleek Illuminated Glass Pill Category Filters */}
         <div
           role="tablist"
           aria-label="Filter governance artifacts"
-          className="flex flex-wrap items-end gap-1.5 mb-8 border-b border-[var(--border-strong)] pb-0"
+          className="flex flex-wrap items-center gap-2.5 mb-8"
         >
           {ARTIFACT_CATEGORIES.map((category) => {
             const isActive = activeCategory === category.id;
@@ -87,24 +85,19 @@ export function ArtifactsSection() {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => handleCategoryChange(category.id)}
-                className={`relative px-3.5 py-2.5 font-mono text-[11px] font-semibold tracking-[0.08em] uppercase border border-b-0 cursor-pointer active:translate-y-[1px] ${
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-[11px] font-semibold tracking-[0.08em] uppercase cursor-pointer transition-all duration-200 hover:-translate-y-0.5 active:translate-y-[1px] ${
                   isActive
-                    ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--bg)] -mb-[1px] pb-[11px] z-10"
-                    : "border-[var(--border-strong)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--ink)]"
+                    ? "glass-panel-elevated text-[var(--ink)] border-[var(--accent)]/65 shadow-[var(--pill-shadow)]"
+                    : "glass-pill text-[var(--muted)] hover:text-[var(--ink)]"
                 }`}
               >
-                <span className="inline-flex items-center gap-2">
-                  <span
-                    className={`text-[9px] px-1 py-0.5 border ${
-                      isActive
-                        ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
-                        : "border-[var(--border-strong)] text-[var(--muted)]"
-                    }`}
-                  >
-                    {category.code}
-                  </span>
-                  <span>{category.label}</span>
-                </span>
+                <span
+                  className={`h-1.5 w-1.5 rounded-full transition-all ${
+                    isActive ? "led-accent" : "bg-[var(--muted)]/40"
+                  }`}
+                  aria-hidden="true"
+                />
+                <span>{category.label}</span>
               </button>
             );
           })}
@@ -117,21 +110,19 @@ export function ArtifactsSection() {
             return (
               <TiltCard
                 key={artifact.id}
-                maxTilt={isFlagship ? 1.2 : 2.4}
+                maxTilt={isFlagship ? 1.1 : 2.2}
                 className={isFlagship ? "lg:col-span-2" : "flex"}
               >
-                <article className="w-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] flex flex-col justify-between">
-                  {/* Top Status Strip */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-5 sm:px-6 py-3">
+                <article className="w-full glass-panel rounded-3xl overflow-hidden flex flex-col justify-between">
+                  {/* Top HUD Status Bar */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--glass-border)] px-5 sm:px-7 py-3.5">
                     <span className="font-mono text-[11px] font-bold tracking-[0.12em] uppercase text-[var(--accent)]">
                       {artifact.code}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.12em] uppercase text-[var(--muted)]">
+                    <span className="inline-flex items-center gap-2 rounded-full glass-recessed px-3 py-1 font-mono text-[10px] tracking-[0.12em] uppercase text-[var(--muted)]">
                       <span
-                        className={`h-1.5 w-1.5 ${
-                          isFlagship
-                            ? "bg-[var(--accent)]"
-                            : "bg-[var(--accent-secondary)]"
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          isFlagship ? "led-signal" : "led-accent"
                         }`}
                         aria-hidden="true"
                       />
@@ -143,13 +134,13 @@ export function ArtifactsSection() {
                   <div className="p-5 sm:p-7 flex-1 flex flex-col gap-6">
                     <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5">
                       <div className="max-w-3xl">
-                        <h3 className="font-display font-bold text-2xl sm:text-[1.85rem] leading-[1.1] tracking-[-0.03em] text-[var(--ink)] mb-3">
+                        <h3 className="font-heading font-bold text-2xl sm:text-[1.85rem] leading-[1.12] tracking-[-0.025em] text-[var(--ink)] mb-3">
                           {artifact.title}
                         </h3>
 
                         <p
                           key={`${artifact.id}-${lens}`}
-                          className="lens-animate text-[15px] leading-[1.7] text-[var(--muted)]"
+                          className="lens-animate text-[15px] leading-[1.72] text-[var(--muted)]"
                         >
                           {artifact.description[lens]}
                         </p>
@@ -161,7 +152,7 @@ export function ArtifactsSection() {
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={() => triggerClick("tick")}
-                          className="tactile-btn inline-flex items-center gap-2 border border-[var(--ink)] bg-[var(--ink)] px-4 py-2.5 font-mono text-[11px] font-semibold tracking-[0.09em] uppercase text-[var(--bg)] hover:bg-[var(--accent)] hover:border-[var(--accent)] hover:text-[var(--accent-ink)] shrink-0 self-start"
+                          className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 font-mono text-[11px] font-bold tracking-[0.09em] uppercase text-[var(--accent-ink)] shadow-[var(--accent-glow)] transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-[1px] shrink-0 self-start"
                         >
                           <span>{artifact.liveLabel}</span>
                           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -174,7 +165,7 @@ export function ArtifactsSection() {
                       {artifact.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.1em] uppercase text-[var(--ink)]"
+                          className="glass-recessed rounded-full px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.1em] uppercase text-[var(--ink)]"
                         >
                           <ScrambleText text={tag} triggerKey={lensGeneration} />
                         </span>
@@ -197,10 +188,10 @@ export function ArtifactsSection() {
                     {artifact.id === "mcp-oauth-guardrails" && (
                       <details
                         data-no-tilt="true"
-                        className="editorial-drawer group border border-[var(--border-strong)] bg-[var(--surface)] mt-auto"
+                        className="editorial-drawer group glass-recessed rounded-2xl overflow-hidden mt-auto"
                         onToggle={() => triggerClick("drawer")}
                       >
-                        <summary className="flex items-center justify-between gap-3 px-4 py-3.5 font-mono text-xs font-semibold tracking-[0.08em] uppercase text-[var(--ink)] hover:bg-[var(--surface-recessed)]">
+                        <summary className="flex items-center justify-between gap-3 px-4 py-3.5 font-mono text-xs font-semibold tracking-[0.08em] uppercase text-[var(--ink)] hover:bg-[var(--glass)]">
                           <span className="inline-flex items-center gap-2">
                             <ChevronDown
                               className="h-4 w-4 text-[var(--accent)] transition-transform group-open:rotate-180"
@@ -215,7 +206,7 @@ export function ArtifactsSection() {
                           </span>
                         </summary>
 
-                        <div className="border-t border-[var(--border)] p-4 sm:p-5 bg-[var(--surface-elevated)] space-y-5">
+                        <div className="border-t border-[var(--glass-border)] p-4 sm:p-5 space-y-5">
                           <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
                             {[
                               {
@@ -247,7 +238,7 @@ export function ArtifactsSection() {
                               return (
                                 <div
                                   key={node.step}
-                                  className="relative border border-[var(--border)] bg-[var(--surface)] p-3 flex flex-col gap-1.5"
+                                  className="relative glass-panel rounded-xl p-3 flex flex-col gap-1.5"
                                 >
                                   <div className="flex items-center justify-between">
                                     <span className="font-mono text-[10px] font-bold text-[var(--accent)]">
@@ -266,7 +257,7 @@ export function ArtifactsSection() {
                                   </p>
                                   {i < 3 && (
                                     <ArrowRight
-                                      className="hidden sm:block absolute -right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--accent)] bg-[var(--surface-elevated)] z-10"
+                                      className="hidden sm:block absolute -right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--accent)] z-10"
                                       aria-hidden="true"
                                     />
                                   )}
@@ -276,8 +267,8 @@ export function ArtifactsSection() {
                           </div>
 
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                            <div className="border-l-2 border-[var(--accent)] pl-3">
-                              <div className="font-mono text-[11px] font-semibold uppercase text-[var(--ink)]">
+                            <div className="glass-panel rounded-xl p-3.5">
+                              <div className="font-mono text-[11px] font-semibold uppercase text-[var(--accent)]">
                                 Token Downscoping (RFC 8693)
                               </div>
                               <p className="text-xs text-[var(--muted)] mt-1 leading-relaxed">
@@ -290,8 +281,8 @@ export function ArtifactsSection() {
                                 provenance claims.
                               </p>
                             </div>
-                            <div className="border-l-2 border-[var(--accent-secondary)] pl-3">
-                              <div className="font-mono text-[11px] font-semibold uppercase text-[var(--ink)]">
+                            <div className="glass-panel rounded-xl p-3.5">
+                              <div className="font-mono text-[11px] font-semibold uppercase text-[var(--signal)]">
                                 Human-in-the-Loop (HITL) Interlock
                               </div>
                               <p className="text-xs text-[var(--muted)] mt-1 leading-relaxed">
@@ -309,10 +300,10 @@ export function ArtifactsSection() {
                     {artifact.id === "enterprise-iam-vault" && (
                       <details
                         data-no-tilt="true"
-                        className="editorial-drawer group border border-[var(--border-strong)] bg-[var(--surface)] mt-auto"
+                        className="editorial-drawer group glass-recessed rounded-2xl overflow-hidden mt-auto"
                         onToggle={() => triggerClick("drawer")}
                       >
-                        <summary className="flex items-center justify-between gap-3 px-4 py-3.5 font-mono text-xs font-semibold tracking-[0.08em] uppercase text-[var(--ink)] hover:bg-[var(--surface-recessed)]">
+                        <summary className="flex items-center justify-between gap-3 px-4 py-3.5 font-mono text-xs font-semibold tracking-[0.08em] uppercase text-[var(--ink)] hover:bg-[var(--glass)]">
                           <span className="inline-flex items-center gap-2">
                             <ChevronDown
                               className="h-4 w-4 text-[var(--accent)] transition-transform group-open:rotate-180"
@@ -327,25 +318,25 @@ export function ArtifactsSection() {
                           </span>
                         </summary>
 
-                        <div className="border-t border-[var(--border)] p-4 sm:p-5 bg-[var(--surface-elevated)] space-y-4">
-                          <div className="grid grid-cols-3 border border-[var(--border)] divide-x divide-[var(--border)] bg-[var(--surface)]">
-                            <div className="p-3">
-                              <div className="font-mono text-base sm:text-lg font-bold text-[var(--accent)]">
+                        <div className="border-t border-[var(--glass-border)] p-4 sm:p-5 space-y-4">
+                          <div className="grid grid-cols-3 gap-2.5">
+                            <div className="glass-panel rounded-xl p-3">
+                              <div className="font-mono text-base sm:text-lg font-bold text-[var(--signal)]">
                                 0
                               </div>
                               <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)] mt-0.5">
                                 CUTOVER OUTAGES
                               </div>
                             </div>
-                            <div className="p-3">
-                              <div className="font-mono text-base sm:text-lg font-bold text-[var(--ink)]">
+                            <div className="glass-panel rounded-xl p-3">
+                              <div className="font-mono text-base sm:text-lg font-bold text-[var(--accent)]">
                                 24h
                               </div>
                               <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)] mt-0.5">
                                 DYNAMIC LEASE TTL
                               </div>
                             </div>
-                            <div className="p-3">
+                            <div className="glass-panel rounded-xl p-3">
                               <div className="font-mono text-base sm:text-lg font-bold text-[var(--ink)]">
                                 100%
                               </div>
@@ -355,9 +346,9 @@ export function ArtifactsSection() {
                             </div>
                           </div>
 
-                          <div className="space-y-3 text-xs leading-relaxed text-[var(--muted)]">
-                            <div className="border-l-2 border-[var(--accent)] pl-3">
-                              <span className="font-mono font-semibold uppercase text-[var(--ink)] block mb-0.5">
+                          <div className="space-y-2.5 text-xs leading-relaxed text-[var(--muted)]">
+                            <div className="glass-panel rounded-xl p-3.5">
+                              <span className="font-mono font-semibold uppercase text-[var(--accent)] block mb-0.5">
                                 Secrets Rotation Architecture
                               </span>
                               Migrated legacy application-tier static service credentials
@@ -365,8 +356,8 @@ export function ArtifactsSection() {
                               PAM safes, establishing clear namespace taxonomies by LOB,
                               environment, and risk tier.
                             </div>
-                            <div className="border-l-2 border-[var(--accent-secondary)] pl-3">
-                              <span className="font-mono font-semibold uppercase text-[var(--ink)] block mb-0.5">
+                            <div className="glass-panel rounded-xl p-3.5">
+                              <span className="font-mono font-semibold uppercase text-[var(--signal)] block mb-0.5">
                                 Multi-Team Infrastructure Cutovers &amp; UAT Governance
                               </span>
                               Directed cross-functional IAM, application engineering, and

@@ -1,7 +1,12 @@
 "use client";
 
 import React, { useCallback, useRef, useState } from "react";
-import { AlertTriangle, CheckCircle2, GripVertical, ShieldAlert } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  GripVertical,
+  ShieldAlert,
+} from "lucide-react";
 import { RAW_PERMISSION_JSON } from "@/data/portfolio";
 import { usePortfolio } from "./PortfolioContext";
 
@@ -62,13 +67,13 @@ export function SignalNoiseSlider() {
   return (
     <div
       data-no-tilt="true"
-      className="border border-[var(--border-strong)] bg-[var(--surface)] h-full flex flex-col"
+      className="glass-recessed rounded-2xl overflow-hidden h-full flex flex-col"
     >
       {/* Control Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-3.5 py-2.5 bg-[var(--surface-recessed)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--glass-border)] px-4 py-3">
         <div className="flex items-center gap-2 font-mono text-[10px] sm:text-[11px] font-semibold tracking-[0.1em] uppercase text-[var(--ink)]">
           <span
-            className="h-2 w-2 bg-[var(--accent)] shrink-0"
+            className="h-2 w-2 rounded-full led-accent shrink-0"
             aria-hidden="true"
           />
           <span>SIGNAL-TO-NOISE SPLIT INSPECTOR</span>
@@ -77,8 +82,8 @@ export function SignalNoiseSlider() {
           </span>
         </div>
 
-        {/* Tactile Quick Presets */}
-        <div className="flex items-center gap-1">
+        {/* Illuminated Glass Pill Presets */}
+        <div className="flex items-center gap-1.5">
           {[
             { label: "RAW NOISE", val: 100 },
             { label: "50/50", val: 50 },
@@ -91,10 +96,10 @@ export function SignalNoiseSlider() {
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => setPreset(preset.val)}
-                className={`px-2 py-1 font-mono text-[10px] tracking-[0.08em] uppercase border cursor-pointer active:translate-y-[1px] ${
+                className={`rounded-full px-2.5 py-1 font-mono text-[10px] tracking-[0.07em] uppercase cursor-pointer transition-all duration-200 hover:-translate-y-0.5 active:translate-y-[1px] ${
                   isActive
-                    ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)] font-semibold"
-                    : "border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--ink)] hover:border-[var(--ink)]"
+                    ? "bg-[var(--accent)] text-[var(--accent-ink)] font-bold shadow-[var(--accent-glow)]"
+                    : "glass-panel text-[var(--ink)] hover:border-[var(--accent)]/60"
                 }`}
               >
                 {preset.label}
@@ -111,23 +116,23 @@ export function SignalNoiseSlider() {
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className="relative select-none touch-none overflow-hidden min-h-[400px] sm:min-h-[380px] cursor-ew-resize"
+        className="relative select-none touch-none overflow-hidden min-h-[400px] sm:min-h-[380px] flex-1 cursor-ew-resize"
       >
         {/* RIGHT BASE LAYER: Clean GLASSBOX Structured Risk Summary (SIGNAL) */}
-        <div className="w-full h-full min-h-[400px] sm:min-h-[380px] bg-[var(--surface-elevated)] p-4 sm:p-6 flex flex-col justify-between">
+        <div className="w-full h-full min-h-[400px] sm:min-h-[380px] bg-[var(--glass-elevated)] p-4 sm:p-6 flex flex-col justify-between">
           <div>
             {/* Signal Top Header */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-4 border-b border-[var(--border)]">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-4 border-b border-[var(--glass-border)]">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 border border-[var(--accent)] bg-[var(--accent-soft)] px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.1em] uppercase text-[var(--accent)]">
-                  GLASSBOX // SIGNAL
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/50 bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-[0.1em] uppercase text-[var(--accent)]">
+                  GLASSBOX {"//"} SIGNAL
                 </span>
                 <span className="font-mono text-[11px] font-medium text-[var(--ink)]">
                   sp-rag-orchestrator-prod
                 </span>
               </div>
 
-              <div className="inline-flex items-center gap-1.5 border border-[var(--danger)] bg-[var(--danger-soft)] px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase text-[var(--danger)]">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--danger)]/50 bg-[var(--danger-soft)] px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-[0.08em] uppercase text-[var(--danger)]">
                 <ShieldAlert className="h-3 w-3" aria-hidden="true" />
                 <span>BLAST RADIUS: 92 / 100</span>
               </div>
@@ -135,7 +140,7 @@ export function SignalNoiseSlider() {
 
             {/* Structured Findings Stack */}
             <div className="space-y-2.5">
-              <div className="border border-[var(--border)] bg-[var(--surface)] p-3">
+              <div className="glass-panel rounded-xl p-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-2.5">
                     <AlertTriangle
@@ -153,13 +158,13 @@ export function SignalNoiseSlider() {
                       </p>
                     </div>
                   </div>
-                  <span className="font-mono text-[10px] font-semibold text-[var(--danger)] shrink-0">
+                  <span className="font-mono text-[10px] font-bold text-[var(--danger)] shrink-0">
                     CRIT
                   </span>
                 </div>
               </div>
 
-              <div className="border border-[var(--border)] bg-[var(--surface)] p-3">
+              <div className="glass-panel rounded-xl p-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-2.5">
                     <AlertTriangle
@@ -177,13 +182,13 @@ export function SignalNoiseSlider() {
                       </p>
                     </div>
                   </div>
-                  <span className="font-mono text-[10px] font-semibold text-[var(--warning)] shrink-0">
+                  <span className="font-mono text-[10px] font-bold text-[var(--warning)] shrink-0">
                     HIGH
                   </span>
                 </div>
               </div>
 
-              <div className="border border-[var(--border)] bg-[var(--surface)] p-3">
+              <div className="glass-panel rounded-xl p-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-2.5">
                     <CheckCircle2
@@ -201,7 +206,7 @@ export function SignalNoiseSlider() {
                       </p>
                     </div>
                   </div>
-                  <span className="font-mono text-[10px] font-semibold text-[var(--accent)] shrink-0">
+                  <span className="font-mono text-[10px] font-bold text-[var(--accent)] shrink-0">
                     FIX READY
                   </span>
                 </div>
@@ -210,9 +215,9 @@ export function SignalNoiseSlider() {
           </div>
 
           {/* Signal Bottom Telemetry Bar */}
-          <div className="mt-4 pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-[0.1em] uppercase text-[var(--muted)]">
+          <div className="mt-4 pt-3 border-t border-[var(--glass-border)] flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-[0.1em] uppercase text-[var(--muted)]">
             <span>MAPPED: NIST AI RMF MAP 1.5 · OWASP LLM06</span>
-            <span className="text-[var(--ink)] font-semibold">
+            <span className="text-[var(--ink)] font-bold">
               TRIAGE TIME: 8 SECONDS
             </span>
           </div>
@@ -227,8 +232,8 @@ export function SignalNoiseSlider() {
           className="absolute inset-0 bg-[var(--code-bg)] text-[var(--code-ink)] p-4 sm:p-6 flex flex-col justify-between pointer-events-none"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-[var(--code-border)]">
-            <span className="inline-flex items-center gap-1.5 border border-[var(--code-border)] bg-white/5 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.1em] uppercase text-[#ff7b72]">
-              RAW TELEMETRY // NOISE
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ff4d6d]/40 bg-[#ff4d6d]/15 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-[0.1em] uppercase text-[#ff7b93]">
+              RAW TELEMETRY {"//"} NOISE
             </span>
             <span className="font-mono text-[10px] tracking-[0.08em] uppercase text-[var(--code-muted)]">
               MULTI-CLOUD IAM + MCP DUMP · UNSTRUCTURED
@@ -245,7 +250,7 @@ export function SignalNoiseSlider() {
           </div>
         </div>
 
-        {/* DRAGGABLE VERTICAL HARDWARE DIVIDER */}
+        {/* DRAGGABLE VERTICAL LASER DIVIDER */}
         <div
           role="slider"
           tabIndex={0}
@@ -258,12 +263,15 @@ export function SignalNoiseSlider() {
           style={{ left: `clamp(14px, ${splitPercent}%, calc(100% - 14px))` }}
           className="absolute top-0 bottom-0 -translate-x-1/2 w-8 flex items-center justify-center z-20 cursor-ew-resize group focus-visible:outline-none"
         >
-          {/* Crisp Accent Vertical Hairline */}
-          <div className="w-[2px] h-full bg-[var(--accent)] shadow-[0_0_0_1px_rgba(0,0,0,0.2)]" />
+          {/* Glowing Accent Divider Beam */}
+          <div className="w-[2px] h-full bg-[var(--accent)] shadow-[var(--accent-glow)]" />
 
-          {/* Tactile Knurled Handle */}
-          <div className="absolute top-1/2 -translate-y-1/2 h-11 w-7 border border-[var(--ink)] bg-[var(--surface-elevated)] text-[var(--ink)] flex items-center justify-center tactile-btn group-focus-visible:ring-2 group-focus-visible:ring-[var(--accent)]">
-            <GripVertical className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+          {/* Frosted Glass Drag Handle */}
+          <div className="absolute top-1/2 -translate-y-1/2 h-11 w-7 rounded-full glass-panel-elevated flex items-center justify-center group-focus-visible:ring-2 group-focus-visible:ring-[var(--accent)]">
+            <GripVertical
+              className="h-4 w-4 text-[var(--accent)]"
+              aria-hidden="true"
+            />
           </div>
         </div>
       </div>
