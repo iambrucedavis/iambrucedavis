@@ -1,0 +1,234 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="daylight"] {
+  --bg: #f2f0ea;
+  --bg-translucent: rgba(242, 240, 234, 0.92);
+  --surface: #e5e2d9;
+  --surface-elevated: #f8f7f3;
+  --surface-recessed: #dbd7cc;
+  --ink: #111214;
+  --muted: #4a4d52;
+  --border: #c8c4b8;
+  --border-strong: #9f9a8c;
+  --accent: #ff3b00;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(255, 59, 0, 0.1);
+  --accent-secondary: #0047ff;
+  --accent-secondary-ink: #ffffff;
+  --accent-secondary-soft: rgba(0, 71, 255, 0.09);
+  --hardware-shadow: 0 1px 0 0 rgba(17, 18, 20, 0.2), inset 0 1px 0 0 rgba(255, 255, 255, 0.65);
+  --hardware-shadow-pressed: inset 0 1px 2px 0 rgba(17, 18, 20, 0.22);
+  --code-bg: #111214;
+  --code-ink: #d7dae0;
+  --code-muted: #848a96;
+  --code-border: #2a2d35;
+  --danger: #d92d20;
+  --danger-soft: rgba(217, 45, 32, 0.1);
+  --warning: #b54708;
+  --warning-soft: rgba(181, 71, 8, 0.1);
+  color-scheme: light;
+}
+
+[data-theme="night"] {
+  --bg: #0c0d0f;
+  --bg-translucent: rgba(12, 13, 15, 0.92);
+  --surface: #15171b;
+  --surface-elevated: #1c1f25;
+  --surface-recessed: #08090b;
+  --ink: #f4f3ee;
+  --muted: #9ca0a8;
+  --border: #2a2d35;
+  --border-strong: #454a57;
+  --accent: #ccff00;
+  --accent-ink: #0b0c0e;
+  --accent-soft: rgba(204, 255, 0, 0.12);
+  --accent-secondary: #ff2a5f;
+  --accent-secondary-ink: #ffffff;
+  --accent-secondary-soft: rgba(255, 42, 95, 0.14);
+  --hardware-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.7), inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+  --hardware-shadow-pressed: inset 0 2px 3px 0 rgba(0, 0, 0, 0.65);
+  --code-bg: #07080a;
+  --code-ink: #d7dae0;
+  --code-muted: #707683;
+  --code-border: #23262e;
+  --danger: #ff2a5f;
+  --danger-soft: rgba(255, 42, 95, 0.16);
+  --warning: #f5a623;
+  --warning-soft: rgba(245, 166, 35, 0.15);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-display: var(--font-display), system-ui, sans-serif;
+  --font-sans: var(--font-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--ink);
+  transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Smooth surface theme transitions */
+body,
+header,
+section,
+article,
+aside,
+footer,
+button,
+a {
+  transition-property: background-color, border-color, color, box-shadow, transform, opacity;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Crisp hardware focus ring */
+:where(button, a, summary, [tabindex], input, [role="slider"]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Tactile hardware surface classes (0-2px brutalist corners) */
+.tactile-btn {
+  border-radius: 1px;
+  box-shadow: var(--hardware-shadow);
+}
+
+.tactile-btn:active {
+  transform: translateY(1px);
+  box-shadow: var(--hardware-shadow-pressed);
+}
+
+.tactile-recess {
+  border-radius: 1px;
+  background-color: var(--surface-recessed);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="night"] .tactile-recess {
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.65);
+}
+
+/* Exposed structural drafting grid for hardware panels */
+.architectural-grid {
+  background-image:
+    linear-gradient(to right, var(--border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.architectural-dots {
+  background-image: radial-gradient(var(--border-strong) 0.85px, transparent 0.85px);
+  background-size: 16px 16px;
+}
+
+/* Lens switch cross-fade animation */
+@keyframes lensReveal {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.lens-animate {
+  animation: lensReveal 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Modern native <details> accordion animation */
+details.editorial-drawer > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+details.editorial-drawer > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.editorial-drawer::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+details.editorial-drawer:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  details.editorial-drawer::details-content {
+    transition: block-size 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      content-visibility 260ms allow-discrete,
+      display 260ms allow-discrete;
+  }
+}
+
+/* Native Modal Slide-Over Dossier Dialog */
+dialog.dossier-dialog {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  width: 100dvw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  inset: 0;
+  overflow: hidden;
+}
+
+dialog.dossier-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.dossier-dialog::backdrop {
+  background: rgba(10, 11, 13, 0.62);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  opacity: 0;
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    overlay 220ms allow-discrete,
+    display 220ms allow-discrete;
+}
+
+dialog.dossier-dialog[open]::backdrop {
+  opacity: 1;
+}
+
+dialog.dossier-dialog .dossier-sheet {
+  transform: translateX(100%);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+dialog.dossier-dialog[open] .dossier-sheet {
+  transform: translateX(0);
+}
+
+@starting-style {
+  dialog.dossier-dialog[open]::backdrop {
+    opacity: 0;
+  }
+  dialog.dossier-dialog[open] .dossier-sheet {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

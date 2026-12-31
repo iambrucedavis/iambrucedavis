@@ -1,0 +1,46 @@
+%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj
+4 0 obj << /Length 1431 >> stream
+BT
+/F1 11 Tf
+50 750 Td
+15 TL
+(BRUCE DAVIS // EXECUTIVE BRIEFING RESUME) Tj
+T* (Charlotte, NC | Remote | PMP | ISC2 CC | 15+ Years Enterprise IAM/PAM) Tj
+T* (Email: bruce@iambrucedavis.com | Web: www.iambrucedavis.com | GLASSBOX: glassbox.iambrucedavis.com) Tj
+T* (--------------------------------------------------------------------------------) Tj
+T* (EXECUTIVE SUMMARY) Tj
+T* (Information Architecture & AI Governance specialist combining 15+ years of) Tj
+T* (enterprise Identity & Access Management \(Bank of America, Wells Fargo, Starbucks\)) Tj
+T* (with PMP program delivery and human-centered UX to transform complex AI risk) Tj
+T* (and non-human identity sprawl into auditable executive decisions.) Tj
+T* () Tj
+T* (ENTERPRISE PEDIGREE) Tj
+T* (- Bank of America: Enterprise IAM & HashiCorp Vault Secret Governance) Tj
+T* (- Wells Fargo: IAM & SharePoint UAT Governance & Cutover Delivery) Tj
+T* (- Starbucks: Enterprise Identity Operations) Tj
+T* () Tj
+T* (CORE GOVERNANCE & ARCHITECTURE CAPABILITIES) Tj
+T* (- Non-Human Identity \(NHI\), Entra ID, CyberArk PAM, HashiCorp Vault) Tj
+T* (- AI Security & GRC: NIST AI RMF, ISO 42001, OWASP LLM Top 10, MITRE ATLAS) Tj
+T* (- Agentic Delegation: OAuth 2.0 RFC 8693 Token Exchange & MCP Least-Privilege) Tj
+T* (- Flagship Artifact: GLASSBOX \(https://glassbox.iambrucedavis.com\)) Tj
+T* () Tj
+T* (\(Replace public/resume.pdf with your final formatted PDF resume anytime.\)) Tj
+ET
+endstream endobj
+5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Courier >> endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001723 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+1791
+%%EOF
