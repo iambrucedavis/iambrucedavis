@@ -52,21 +52,21 @@ export function TopologyCanvas() {
     themeRef.current = theme;
     const mats = matsRef.current;
     if (!mats) return;
-    const isMidnight = theme === "midnight";
-    mats.coreMat.color.setHex(isMidnight ? 0x00f0ff : 0x0057ff);
-    mats.cageMat.color.setHex(isMidnight ? 0x00f0ff : 0x0057ff);
-    mats.safeEdgeMat.color.setHex(isMidnight ? 0xccff00 : 0x0057ff);
-    mats.riskEdgeMat.color.setHex(isMidnight ? 0xff4d6d : 0xff3b00);
+    const isNight = theme === "night";
+    mats.coreMat.color.setHex(isNight ? 0xef4444 : 0xd92b2b);
+    mats.cageMat.color.setHex(isNight ? 0xf59e0b : 0xb45309);
+    mats.safeEdgeMat.color.setHex(isNight ? 0xf59e0b : 0xb45309);
+    mats.riskEdgeMat.color.setHex(isNight ? 0xef4444 : 0xd92b2b);
     mats.nodeMats.forEach((m, i) => {
       const isHighRisk = i < 3;
       m.color.setHex(
         isHighRisk
-          ? isMidnight
-            ? 0xff4d6d
-            : 0xff3b00
-          : isMidnight
-            ? 0xf1f5f9
-            : 0x0b0f17
+          ? isNight
+            ? 0xef4444
+            : 0xd92b2b
+          : isNight
+            ? 0xf2f1ed
+            : 0x141413
       );
     });
   }, [theme]);
@@ -107,11 +107,11 @@ export function TopologyCanvas() {
     const cluster = new THREE.Group();
     scene.add(cluster);
 
-    const isMidnight = themeRef.current === "midnight";
+    const isNight = themeRef.current === "night";
 
     const coreGeo = new THREE.OctahedronGeometry(0.42, 0);
     const coreMat = new THREE.MeshBasicMaterial({
-      color: isMidnight ? 0x00f0ff : 0x0057ff,
+      color: isNight ? 0xef4444 : 0xd92b2b,
       wireframe: true,
     });
     disposables.push(coreGeo, coreMat);
@@ -121,7 +121,7 @@ export function TopologyCanvas() {
     const cageGeo = new THREE.IcosahedronGeometry(1.48, 1);
     const cageEdges = new THREE.EdgesGeometry(cageGeo);
     const cageMat = new THREE.LineBasicMaterial({
-      color: isMidnight ? 0x00f0ff : 0x0057ff,
+      color: isNight ? 0xf59e0b : 0xb45309,
       transparent: true,
       opacity: 0.52,
     });
@@ -130,12 +130,12 @@ export function TopologyCanvas() {
     cluster.add(cageMesh);
 
     const safeEdgeMat = new THREE.LineBasicMaterial({
-      color: isMidnight ? 0xccff00 : 0x0057ff,
+      color: isNight ? 0xf59e0b : 0xb45309,
       transparent: true,
       opacity: 0.82,
     });
     const riskEdgeMat = new THREE.LineBasicMaterial({
-      color: isMidnight ? 0xff4d6d : 0xff3b00,
+      color: isNight ? 0xef4444 : 0xd92b2b,
       transparent: true,
       opacity: 0.88,
     });
@@ -166,12 +166,12 @@ export function TopologyCanvas() {
       const isHighRisk = i < 3;
       const mat = new THREE.MeshBasicMaterial({
         color: isHighRisk
-          ? isMidnight
-            ? 0xff4d6d
-            : 0xff3b00
-          : isMidnight
-            ? 0xf1f5f9
-            : 0x0b0f17,
+          ? isNight
+            ? 0xef4444
+            : 0xd92b2b
+          : isNight
+            ? 0xf2f1ed
+            : 0x141413,
       });
       disposables.push(mat);
       nodeMats.push(mat);
@@ -266,8 +266,8 @@ export function TopologyCanvas() {
       });
 
       if (!reducedMotion) {
-        cluster.rotation.y += delta * (isContained ? 0.35 : 0.58);
-        coreMesh.rotation.x = elapsed * 0.7;
+        cluster.rotation.y += delta * (isContained ? 0.32 : 0.55);
+        coreMesh.rotation.x = elapsed * 0.65;
       }
 
       cluster.rotation.x +=
@@ -309,26 +309,26 @@ export function TopologyCanvas() {
       onPointerLeave={() => {
         pointerRef.current = { x: 0, y: 0 };
       }}
-      className="glass-recessed rounded-2xl overflow-hidden flex flex-col justify-between h-full min-h-[400px] sm:min-h-[420px]"
+      className="rounded-[2px] border border-[var(--border)] bg-[var(--surface)] flex flex-col justify-between h-full min-h-[390px] sm:min-h-[410px]"
     >
       {/* Top Bar */}
-      <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-[var(--glass-border)]">
-        <div className="flex items-center gap-2 font-mono text-[10px] font-semibold tracking-[0.1em] uppercase text-[var(--ink)]">
+      <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-[var(--border)] bg-[var(--card)]">
+        <div className="flex items-center gap-2 font-mono text-[10px] font-semibold tracking-[0.11em] uppercase text-[var(--ink)]">
           <span
-            className="h-2 w-2 rounded-full led-accent shrink-0"
+            className="h-2 w-2 bg-[var(--amber)] shrink-0"
             aria-hidden="true"
           />
-          <span>NHI 3D BLAST-RADIUS TOPOLOGY</span>
+          <span>BLAST-RADIUS TOPOLOGY</span>
         </div>
 
         <button
           type="button"
           onClick={toggleContainment}
           aria-pressed={contained}
-          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-bold tracking-[0.08em] uppercase cursor-pointer transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-[1px] ${
+          className={`dossier-btn inline-flex items-center gap-1.5 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase border cursor-pointer ${
             contained
-              ? "bg-[var(--accent)] text-[var(--accent-ink)] shadow-[var(--accent-glow)]"
-              : "bg-[var(--signal)] text-[var(--signal-ink)] shadow-[var(--signal-glow)]"
+              ? "border-[var(--amber)] bg-[var(--amber)] text-[var(--amber-ink)]"
+              : "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
           }`}
         >
           {contained ? (
@@ -339,14 +339,14 @@ export function TopologyCanvas() {
           ) : (
             <>
               <ShieldAlert className="h-3 w-3" aria-hidden="true" />
-              <span>UNCONTAINED</span>
+              <span>EXPOSED</span>
             </>
           )}
         </button>
       </div>
 
       {/* 3D Node Cluster Viewport */}
-      <div className="relative flex-1 min-h-[250px] overflow-hidden">
+      <div className="relative flex-1 min-h-[245px] dossier-dots overflow-hidden">
         {webglReady ? (
           <div
             ref={mountRef}
@@ -361,30 +361,30 @@ export function TopologyCanvas() {
                 cy="110"
                 r={contained ? "58" : "92"}
                 fill="none"
-                stroke="var(--accent)"
+                stroke="var(--amber)"
                 strokeWidth="1.5"
                 strokeDasharray="4 4"
               />
-              <circle cx="110" cy="110" r="14" fill="var(--signal)" />
+              <circle cx="110" cy="110" r="14" fill="var(--accent)" />
             </svg>
           </div>
         )}
 
-        {/* Corner HUD Pills */}
-        <div className="pointer-events-none absolute top-3 left-3 glass-panel rounded-full px-2.5 py-1 font-mono text-[9px] tracking-[0.1em] uppercase">
+        {/* Corner Dossier Tags */}
+        <div className="pointer-events-none absolute top-2.5 left-2.5 rounded-[2px] border border-[var(--border)] bg-[var(--card)]/95 px-2 py-1 font-mono text-[9px] tracking-[0.1em] uppercase">
           <span className="text-[var(--muted)]">STATE: </span>
           <span
             className={
               contained
-                ? "text-[var(--accent)] font-bold"
-                : "text-[var(--signal)] font-bold"
+                ? "text-[var(--amber)] font-bold"
+                : "text-[var(--accent)] font-bold"
             }
           >
             {contained ? "LEAST-PRIVILEGE CAGE" : "WILDCARD ESCALATION"}
           </span>
         </div>
 
-        <div className="pointer-events-none absolute bottom-3 right-3 glass-panel rounded-full px-2.5 py-1 font-mono text-[9px] tracking-[0.1em] uppercase text-[var(--muted)]">
+        <div className="pointer-events-none absolute bottom-2.5 right-2.5 rounded-[2px] border border-[var(--border)] bg-[var(--card)]/95 px-2 py-1 font-mono text-[9px] tracking-[0.1em] uppercase text-[var(--muted)]">
           EXPOSED EDGES:{" "}
           <span className="text-[var(--ink)] font-bold">
             {contained ? "0 / 6" : "3 / 6 CRIT"}
@@ -393,15 +393,15 @@ export function TopologyCanvas() {
       </div>
 
       {/* Node Legend Footer */}
-      <div className="px-4 py-3 border-t border-[var(--glass-border)] space-y-2">
+      <div className="px-3.5 py-3 border-t border-[var(--border)] bg-[var(--card)] space-y-2">
         <div className="flex flex-wrap gap-1.5">
           {NODE_LABELS.map((label, idx) => (
             <span
               key={label}
-              className={`rounded-full px-2 py-0.5 font-mono text-[9px] tracking-[0.08em] uppercase border ${
+              className={`rounded-[2px] border px-1.5 py-0.5 font-mono text-[9px] tracking-[0.08em] uppercase ${
                 !contained && idx < 3
-                  ? "border-[var(--danger)] bg-[var(--danger-soft)] text-[var(--danger)] font-bold"
-                  : "border-[var(--glass-border)] bg-[var(--glass)] text-[var(--muted)]"
+                  ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] font-semibold"
+                  : "border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]"
               }`}
             >
               {label}
@@ -409,7 +409,7 @@ export function TopologyCanvas() {
           ))}
         </div>
         <div className="font-mono text-[9px] tracking-[0.08em] uppercase text-[var(--muted)]">
-          TOGGLE CONTAINMENT TO SIMULATE GLASSBOX SCOPE DOWNSCOPE
+          TOGGLE CONTAINMENT TO SIMULATE SCOPE DOWNSCOPE
         </div>
       </div>
     </div>

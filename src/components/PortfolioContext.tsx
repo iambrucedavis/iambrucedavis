@@ -17,6 +17,8 @@ interface PortfolioContextValue {
   lens: AudienceLens;
   lensGeneration: number;
   setLens: (lens: AudienceLens) => void;
+  declassifiedAll: boolean;
+  toggleDeclassifiedAll: () => void;
   soundEnabled: boolean;
   toggleSound: () => void;
   dossierOpen: boolean;
@@ -45,18 +47,18 @@ function notifyPrefs(): void {
 
 function getThemeSnapshot(): SurfaceTheme {
   const attr = document.documentElement.dataset.theme;
-  if (attr === "daylight" || attr === "midnight") return attr;
+  if (attr === "night" || attr === "daylight") return attr;
   try {
-    const saved = localStorage.getItem("bd-hud-theme");
-    if (saved === "daylight" || saved === "midnight") return saved;
+    const saved = localStorage.getItem("bd-dossier-theme");
+    if (saved === "night" || saved === "daylight") return saved;
   } catch {
     // ignore storage errors
   }
-  return "midnight";
+  return "daylight";
 }
 
 function getThemeServerSnapshot(): SurfaceTheme {
-  return "midnight";
+  return "daylight";
 }
 
 function getSoundSnapshot(): boolean {
@@ -83,8 +85,9 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
     getSoundServerSnapshot
   );
 
-  const [lens, setLensState] = useState<AudienceLens>("plain");
+  const [lens, setLensState] = useState<AudienceLens>("executive");
   const [lensGeneration, setLensGeneration] = useState<number>(0);
+  const [declassifiedAll, setDeclassifiedAll] = useState<boolean>(false);
   const [dossierOpen, setDossierOpen] = useState<boolean>(false);
 
   const triggerClick = useCallback(
@@ -100,7 +103,7 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
     (next: SurfaceTheme) => {
       document.documentElement.dataset.theme = next;
       try {
-        localStorage.setItem("bd-hud-theme", next);
+        localStorage.setItem("bd-dossier-theme", next);
       } catch {
         // ignore storage errors
       }
@@ -113,7 +116,7 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
   );
 
   const toggleTheme = useCallback(() => {
-    setTheme(theme === "midnight" ? "daylight" : "midnight");
+    setTheme(theme === "daylight" ? "night" : "daylight");
   }, [theme, setTheme]);
 
   const setLens = useCallback(
@@ -127,6 +130,13 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
     },
     [lens, soundEnabled]
   );
+
+  const toggleDeclassifiedAll = useCallback(() => {
+    setDeclassifiedAll((prev) => !prev);
+    if (soundEnabled) {
+      playMechanicalClick("toggle");
+    }
+  }, [soundEnabled]);
 
   const toggleSound = useCallback(() => {
     const next = !soundEnabled;
@@ -159,6 +169,8 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
         lens,
         lensGeneration,
         setLens,
+        declassifiedAll,
+        toggleDeclassifiedAll,
         soundEnabled,
         toggleSound,
         dossierOpen,

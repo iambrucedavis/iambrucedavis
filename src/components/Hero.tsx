@@ -1,119 +1,107 @@
 "use client";
 
 import React from "react";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Eye, EyeOff } from "lucide-react";
 import { CONTACT_INFO, HERO_CONTENT } from "@/data/portfolio";
+import { DossierCrosshairs } from "./DossierCrosshairs";
 import { usePortfolio } from "./PortfolioContext";
-import { ScrambleText } from "./ScrambleText";
-import { SpatialHeroCanvas } from "./SpatialHeroCanvas";
+import { RedactionReveal } from "./RedactionReveal";
 
 export function Hero() {
-  const { lens, lensGeneration, triggerClick } = usePortfolio();
+  const { lens, declassifiedAll, toggleDeclassifiedAll, triggerClick } =
+    usePortfolio();
 
   return (
     <section
       id="top"
       aria-labelledby="hero-heading"
-      className="relative overflow-hidden"
+      className="relative border-b border-[var(--border)]"
     >
-      {/* Full-Bleed 3D Spatial Coordinate Grid + Governance Prism Backdrop */}
-      <SpatialHeroCanvas />
+      <DossierCrosshairs bottom />
 
-      {/* Subtle Ambient Atmospheric Rim Over the 3D Space */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[var(--bg)] to-transparent z-[1]"
-      />
-
-      <div className="relative z-10 mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 lg:pt-14 pb-12 sm:pb-16">
-        {/* Floating Spatial Coordinate Status Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-7 sm:mb-9">
-          <div className="glass-panel inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 font-mono text-[10px] sm:text-[11px] font-medium tracking-[0.11em] uppercase text-[var(--ink)]">
-            <span
-              className="h-2 w-2 rounded-full led-accent shrink-0"
-              aria-hidden="true"
-            />
-            <span>{HERO_CONTENT.eyebrow}</span>
-          </div>
-
-          <div className="hidden md:flex items-center gap-2.5 font-mono text-[10px] tracking-[0.12em] uppercase">
-            <span className="glass-panel rounded-full px-3 py-1.5 text-[var(--ink)]">
-              ACTIVE VIEW:{" "}
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 lg:pt-16 pb-12 sm:pb-16">
+        {/* Top Dossier Metadata Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4 mb-8 sm:mb-12">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[11px] font-semibold tracking-[0.11em] uppercase text-[var(--ink)]">
+            <span className="inline-flex items-center gap-2">
               <span
-                className={`font-bold ${
-                  lens === "plain"
-                    ? "text-[var(--accent)]"
-                    : "text-[var(--signal)]"
-                }`}
-              >
-                {lens === "plain" ? "PLAIN ENGLISH" : "TECHNICAL DEEP DIVE"}
-              </span>
+                className="h-2 w-2 bg-[var(--accent)] shrink-0"
+                aria-hidden="true"
+              />
+              <span>{HERO_CONTENT.fileRef}</span>
             </span>
-            <span className="glass-panel rounded-full px-3 py-1.5 text-[var(--muted)]">
-              HUD // 2027.01
+            <span className="text-[var(--border-strong)] hidden sm:inline">
+              |
+            </span>
+            <span className="text-[var(--muted)] font-normal">
+              {HERO_CONTENT.credentialsLine}
             </span>
           </div>
+
+          <span className="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-1 font-mono text-[10px] font-bold tracking-[0.14em] uppercase text-[var(--accent)]">
+            STATUS: DECLASSIFIED
+          </span>
         </div>
 
-        {/* Main Spatial Split: Floating Frosted Hero Card Left + 3D Prism HUD Viewport Right */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
-          {/* Left: Frosted VisionOS Glass Briefing Card floating over the 3D Spatial Grid */}
-          <div className="lg:col-span-7 glass-panel rounded-3xl p-5 sm:p-8 lg:p-10 flex flex-col justify-between gap-7 min-w-0">
-            <div className="space-y-6">
-              <h1
-                id="hero-heading"
-                className="font-syne font-extrabold text-[1.68rem] sm:text-[2.75rem] xl:text-[3.35rem] leading-[1.03] sm:leading-[1.0] tracking-[-0.03em] text-[var(--ink)] break-words"
-              >
-                {HERO_CONTENT.headline}
-              </h1>
+        {/* Main 12-Col Spacious Swiss Editorial Hero */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* Left 8 Cols: Headline, Subheadline, Redaction Reveal Tags, Actions */}
+          <div className="lg:col-span-8 space-y-7">
+            <h1
+              id="hero-heading"
+              className="font-display font-bold text-[2.35rem] sm:text-[3.5rem] lg:text-[4.25rem] leading-[1.02] tracking-[-0.035em] text-[var(--ink)] max-w-[17ch]"
+            >
+              {HERO_CONTENT.headline}
+            </h1>
 
-              {/* Dynamic Dual-Lens Sub-headline */}
-              <div>
-                <div className="mb-2.5 inline-flex items-center gap-2 font-mono text-[10px] font-bold tracking-[0.14em] uppercase text-[var(--muted)]">
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      lens === "plain" ? "led-accent" : "led-signal"
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <span>
-                    {lens === "plain"
-                      ? "PLAIN ENGLISH VIEW"
-                      : "TECHNICAL DEEP DIVE"}
-                  </span>
-                </div>
-                <p
-                  key={lens}
-                  className="lens-animate text-[15px] sm:text-[1.06rem] leading-[1.7] text-[var(--ink)]/90 font-normal max-w-[60ch]"
+            <p className="text-lg sm:text-[1.28rem] leading-[1.6] text-[var(--muted)] max-w-[54ch]">
+              {HERO_CONTENT.subheadline}
+            </p>
+
+            {/* Interactive Redaction Reveal Highlight Strip */}
+            <div className="space-y-2.5 pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 max-w-2xl">
+                <span className="font-mono text-[10px] font-semibold tracking-[0.13em] uppercase text-[var(--muted)]">
+                  CORE INTELLIGENCE DOMAINS {"//"} HOVER OR CLICK TO DECLASSIFY
+                </span>
+                <button
+                  type="button"
+                  onClick={toggleDeclassifiedAll}
+                  className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold tracking-[0.1em] uppercase text-[var(--accent)] hover:underline cursor-pointer"
                 >
-                  {HERO_CONTENT.subheadline[lens]}
-                </p>
+                  {declassifiedAll ? (
+                    <>
+                      <EyeOff className="h-3 w-3" aria-hidden="true" />
+                      <span>REDACT ALL</span>
+                    </>
+                  ) : (
+                    <>
+                      <Eye className="h-3 w-3" aria-hidden="true" />
+                      <span>DECLASSIFY ALL</span>
+                    </>
+                  )}
+                </button>
               </div>
 
-              {/* Framework Tags with ScrambleText Declassification */}
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                <span className="font-mono text-[10px] tracking-[0.12em] uppercase text-[var(--muted)] mr-1">
-                  FRAMEWORKS:
-                </span>
-                {HERO_CONTENT.frameworkTags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="glass-recessed rounded-full px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.1em] uppercase text-[var(--ink)]"
-                  >
-                    <ScrambleText text={tag} triggerKey={lensGeneration} />
-                  </span>
+              <div className="flex flex-wrap gap-2">
+                {HERO_CONTENT.redactedHighlights.map((item) => (
+                  <RedactionReveal
+                    key={item.label}
+                    label={item.label}
+                    tone={item.tone}
+                  />
                 ))}
               </div>
             </div>
 
-            {/* Action Pills */}
-            <div className="flex flex-col sm:flex-row gap-3 pt-1">
+            {/* Primary Actions */}
+            <div className="flex flex-col sm:flex-row gap-3 pt-2">
               <a
-                href="#artifacts"
+                href="#featured"
                 onClick={() => triggerClick("tick")}
-                className="inline-flex items-center justify-between gap-4 rounded-full bg-[var(--accent)] px-6 py-3.5 font-mono text-xs font-bold tracking-[0.09em] uppercase text-[var(--accent-ink)] shadow-[var(--accent-glow)] transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-[1px]"
+                className="dossier-btn inline-flex items-center justify-between gap-4 border border-[var(--ink)] bg-[var(--ink)] px-5 py-3.5 font-mono text-xs font-semibold tracking-[0.09em] uppercase text-[var(--bg)] hover:bg-[var(--accent)] hover:border-[var(--accent)] hover:text-[var(--accent-ink)]"
               >
-                <span>Explore Live Artifacts</span>
+                <span>Inspect GLASSBOX Auditor</span>
                 <ArrowDown className="h-4 w-4 shrink-0" aria-hidden="true" />
               </a>
 
@@ -122,151 +110,93 @@ export function Hero() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => triggerClick("tick")}
-                className="glass-pill inline-flex items-center justify-between gap-4 rounded-full px-6 py-3.5 font-mono text-xs font-semibold tracking-[0.09em] uppercase text-[var(--ink)] hover:border-[var(--signal)]"
+                className="dossier-btn inline-flex items-center justify-between gap-4 border border-[var(--border-strong)] bg-[var(--card)] px-5 py-3.5 font-mono text-xs font-semibold tracking-[0.09em] uppercase text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
               >
-                <span>Launch GLASSBOX Sandbox</span>
-                <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--signal)]" aria-hidden="true" />
+                <span>Launch GLASSBOX Live Demo</span>
+                <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </a>
             </div>
           </div>
 
-          {/* Right: Open Spatial 3D Governance Prism Viewport + 45-Degree SVG HUD Callouts */}
-          <div className="lg:col-span-5 relative min-h-[340px] sm:min-h-[380px] lg:min-h-[460px] flex flex-col justify-between p-4 sm:p-5 rounded-3xl border border-[var(--glass-border)] bg-transparent">
-            {/* Top HUD Telemetry Bar */}
-            <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.11em] uppercase">
-              <span className="glass-panel rounded-full px-3 py-1.5 inline-flex items-center gap-2 text-[var(--ink)] font-semibold">
-                <span className="h-1.5 w-1.5 rounded-full led-accent" aria-hidden="true" />
-                <span>GOVERNANCE PRISM // 3D</span>
-              </span>
-              <span className="glass-panel rounded-full px-3 py-1.5 text-[var(--muted)]">
-                ROT:{" "}
-                <span className="text-[var(--signal)] font-bold">
-                  {lens === "plain" ? "000°" : "180°"}
-                </span>
-              </span>
-            </div>
+          {/* Right 4 Cols: Minimalist Stencil Dossier Summary Plate (5-Second Scan Card) */}
+          <aside className="lg:col-span-4 rounded-[2px] border border-[var(--border)] bg-[var(--card)] overflow-hidden">
+            {/* Subtle Stencil Accent Top Strip */}
+            <div className="h-2.5 stencil-hatch border-b border-[var(--border)]" />
 
-            {/* Clean SVG 45-Degree Angled Telemetry Leader Lines connecting Floating HUD Badges to Prism */}
-            <div className="relative flex-1 my-2 flex items-center justify-between">
-              {/* Left Incoming Telemetry Tag */}
-              <div className="glass-panel rounded-xl px-2.5 py-1.5 font-mono text-[9px] tracking-[0.1em] uppercase self-start mt-4 z-10">
-                <span className="text-[var(--danger)] font-bold">IN //</span>{" "}
-                <span className="text-[var(--ink)]">RAW TELEMETRY</span>
-                <span className="block text-[8px] text-[var(--muted)]">
-                  SHADOW AI SPRAWL
+            <div className="p-5 sm:p-6 space-y-5">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+                <span className="font-mono text-[10px] font-bold tracking-[0.14em] uppercase text-[var(--ink)]">
+                  DOSSIER SUMMARY
+                </span>
+                <span className="font-mono text-[10px] font-semibold tracking-[0.1em] uppercase text-[var(--amber)]">
+                  {lens === "executive" ? "VIEW: EXECUTIVE" : "VIEW: TECHNICAL"}
                 </span>
               </div>
 
-              {/* 45-Degree Angled SVG Leader Lines */}
-              <svg
-                viewBox="0 0 420 260"
-                className="pointer-events-none absolute inset-0 w-full h-full"
-                aria-hidden="true"
-              >
-                {/* Leader 01: TAXONOMY (45-deg elbow from prism top-right beam to badge) */}
-                <polyline
-                  points="210,96 254,52 308,52"
-                  fill="none"
-                  stroke="var(--accent)"
-                  strokeWidth="1.25"
-                  strokeOpacity="0.85"
-                />
-                <circle cx="210" cy="96" r="3.5" fill="var(--accent)" />
-                <circle
-                  cx="210"
-                  cy="96"
-                  r="7"
-                  fill="none"
-                  stroke="var(--accent)"
-                  strokeOpacity="0.4"
-                  strokeWidth="1"
-                />
-
-                {/* Leader 02: SIGNAL (crisp horizontal + 45-deg tick to middle beam) */}
-                <polyline
-                  points="222,130 248,130 264,130 308,130"
-                  fill="none"
-                  stroke="var(--signal)"
-                  strokeWidth="1.25"
-                  strokeOpacity="0.9"
-                />
-                <circle cx="222" cy="130" r="3.5" fill="var(--signal)" />
-                <circle
-                  cx="222"
-                  cy="130"
-                  r="7"
-                  fill="none"
-                  stroke="var(--signal)"
-                  strokeOpacity="0.4"
-                  strokeWidth="1"
-                />
-
-                {/* Leader 03: PROVENANCE (45-deg elbow downward from lower beam to badge) */}
-                <polyline
-                  points="210,164 254,208 308,208"
-                  fill="none"
-                  stroke="var(--ink)"
-                  strokeWidth="1.25"
-                  strokeOpacity="0.65"
-                />
-                <circle cx="210" cy="164" r="3.5" fill="var(--ink)" />
-              </svg>
-
-              {/* Floating Right-Side Output HUD Badges anchored to the 45-deg leaders */}
-              <div className="relative z-10 ml-auto flex flex-col justify-between h-[216px] py-2">
-                <div className="glass-panel-elevated rounded-full px-3 py-1.5 flex items-center gap-2 font-mono text-[10px] font-bold tracking-[0.1em] uppercase text-[var(--ink)]">
-                  <span className="h-1.5 w-1.5 rounded-full led-accent" aria-hidden="true" />
-                  <span>TAXONOMY</span>
+              <dl className="space-y-3.5 font-mono text-xs">
+                <div className="flex items-baseline justify-between gap-3 border-b border-[var(--border)] pb-2.5">
+                  <dt className="text-[10px] tracking-[0.1em] uppercase text-[var(--muted)]">
+                    SPECIALTY
+                  </dt>
+                  <dd className="text-right font-semibold text-[var(--ink)]">
+                    AI Risk &amp; Cloud IAM
+                  </dd>
                 </div>
-
-                <div className="glass-panel-elevated rounded-full px-3 py-1.5 flex items-center gap-2 font-mono text-[10px] font-bold tracking-[0.1em] uppercase text-[var(--ink)]">
-                  <span className="h-1.5 w-1.5 rounded-full led-signal" aria-hidden="true" />
-                  <span>SIGNAL</span>
+                <div className="flex items-baseline justify-between gap-3 border-b border-[var(--border)] pb-2.5">
+                  <dt className="text-[10px] tracking-[0.1em] uppercase text-[var(--muted)]">
+                    EXPERIENCE
+                  </dt>
+                  <dd className="text-right font-semibold text-[var(--ink)]">
+                    15+ Yrs Enterprise IAM
+                  </dd>
                 </div>
-
-                <div className="glass-panel-elevated rounded-full px-3 py-1.5 flex items-center gap-2 font-mono text-[10px] font-bold tracking-[0.1em] uppercase text-[var(--ink)]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--ink)]" aria-hidden="true" />
-                  <span>PROVENANCE</span>
+                <div className="flex items-baseline justify-between gap-3 border-b border-[var(--border)] pb-2.5">
+                  <dt className="text-[10px] tracking-[0.1em] uppercase text-[var(--muted)]">
+                    CREDENTIALS
+                  </dt>
+                  <dd className="text-right font-semibold text-[var(--ink)]">
+                    PMP · ISC2 CC
+                  </dd>
                 </div>
+                <div className="flex items-baseline justify-between gap-3">
+                  <dt className="text-[10px] tracking-[0.1em] uppercase text-[var(--muted)]">
+                    FLAGSHIP TOOL
+                  </dt>
+                  <dd className="text-right font-semibold text-[var(--accent)]">
+                    GLASSBOX (LIVE)
+                  </dd>
+                </div>
+              </dl>
+
+              <div className="pt-3 border-t border-[var(--border)] flex items-center justify-between font-mono text-[10px] tracking-[0.1em] uppercase text-[var(--muted)]">
+                <span>LOCATION: CHARLOTTE, NC</span>
+                <span className="text-[var(--ink)] font-semibold">REMOTE OK</span>
               </div>
             </div>
-
-            {/* Bottom Coordinate Readout Pill */}
-            <div className="glass-panel rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[9px] sm:text-[10px] tracking-[0.1em] uppercase text-[var(--muted)]">
-              <span>
-                LATTICE:{" "}
-                <span className="text-[var(--ink)] font-bold">
-                  {lens === "plain"
-                    ? "PLAIN OVERVIEW"
-                    : "TECHNICAL LATTICE"}
-                </span>
-              </span>
-              <span>XYZ PARALLAX ACTIVE</span>
-            </div>
-          </div>
+          </aside>
         </div>
 
-        {/* Floating Enterprise Pedigree Glass Dock */}
-        <div className="mt-8 sm:mt-10 glass-panel rounded-2xl p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-[var(--glass-border)]">
+        {/* Clean 3-Column Verified Tenure Strip */}
+        <div className="mt-12 sm:mt-16 rounded-[2px] border border-[var(--border)] bg-[var(--card)]">
+          <div className="border-b border-[var(--border)] bg-[var(--surface)] px-4 py-2 flex items-center justify-between">
             <span className="font-mono text-[10px] font-semibold tracking-[0.14em] uppercase text-[var(--muted)]">
-              PROVEN ACCESS SECURITY TRACK RECORD {"//"} 15+ YEARS IN PRODUCTION
+              VERIFIED PRODUCTION TENURE {"//"} ENTERPRISE IAM &amp; ACCESS DELIVERY
             </span>
-            <span className="font-mono text-[10px] font-semibold tracking-[0.12em] uppercase text-[var(--accent)] hidden sm:inline">
+            <span className="font-mono text-[10px] font-semibold tracking-[0.12em] uppercase text-[var(--ink)] hidden sm:inline">
               15+ YEARS
             </span>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[var(--border)]">
             {HERO_CONTENT.pedigree.map((item) => (
               <div
                 key={item.org}
-                className="glass-recessed rounded-xl px-4 py-3.5 flex flex-col justify-between gap-1 hover:-translate-y-0.5 transition-transform duration-200"
+                className="px-5 py-4 sm:py-5 flex flex-col justify-between gap-1 bg-[var(--card)] hover:bg-[var(--surface)]"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-heading text-sm sm:text-[15px] font-bold tracking-[0.12em] uppercase text-[var(--ink)]">
+                  <span className="font-display text-sm sm:text-[15px] font-bold tracking-[0.12em] uppercase text-[var(--ink)]">
                     {item.org}
                   </span>
-                  <span className="font-mono text-[10px] tracking-[0.1em] text-[var(--accent)]">
+                  <span className="font-mono text-[10px] tracking-[0.1em] text-[var(--muted)]">
                     {item.code}
                   </span>
                 </div>

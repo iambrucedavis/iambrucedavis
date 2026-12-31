@@ -3,22 +3,14 @@ import {
   JetBrains_Mono,
   Plus_Jakarta_Sans,
   Space_Grotesk,
-  Syne,
 } from "next/font/google";
 import "./globals.css";
 import { PortfolioProvider } from "@/components/PortfolioContext";
 
-const syne = Syne({
-  variable: "--font-syne",
-  subsets: ["latin"],
-  weight: ["700", "800"],
-  display: "swap",
-});
-
 const spaceGrotesk = Space_Grotesk({
-  variable: "--font-heading",
+  variable: "--font-display",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["500", "600", "700"],
   display: "swap",
 });
 
@@ -38,36 +30,36 @@ const jetBrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title:
-    "BD // IA-GRC.27 — Bruce Davis | Making AI & Digital Risk Simple to See and Easy to Fix",
+    "Bruce Davis // Cyber Threat Intelligence & Interactive Security Design",
   description:
-    "Portfolio of Bruce Davis — PMP, ISC2 CC, 15+ years protecting business access at Bank of America, Wells Fargo, and Starbucks. Visual AI security tools and practical safeguards for any organization.",
+    "FILE REF: IBD-2026 — Bruce Davis turns breaking cyber threats and complex identity risks into clear, interactive visual tools that help teams see—and stop—modern attacks.",
   metadataBase: new URL("https://www.iambrucedavis.com"),
   openGraph: {
     title:
-      "BD // IA-GRC.27 — Bruce Davis | Making AI & Digital Risk Simple to See and Easy to Fix",
+      "Bruce Davis // Cyber Threat Intelligence & Interactive Security Design",
     description:
-      "Visual, easy-to-use AI and digital access security tools that show any organization where it is exposed and how to lock it down.",
+      "Interactive AI & cloud security tools, GLASSBOX permission auditor, and practical threat intelligence briefs.",
     url: "https://www.iambrucedavis.com",
-    siteName: "BD // IA-GRC.27",
+    siteName: "Bruce Davis // IBD-2026",
     type: "website",
   },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#07090E" },
-    { media: "(prefers-color-scheme: light)", color: "#EAEFF5" },
+    { media: "(prefers-color-scheme: light)", color: "#F5F4F0" },
+    { media: "(prefers-color-scheme: dark)", color: "#111214" },
   ],
 };
 
 const themeInitScript = `
 (function() {
   try {
-    var saved = localStorage.getItem('bd-hud-theme');
-    var theme = (saved === 'daylight' || saved === 'midnight') ? saved : 'midnight';
+    var saved = localStorage.getItem('bd-dossier-theme');
+    var theme = (saved === 'night' || saved === 'daylight') ? saved : 'daylight';
     document.documentElement.dataset.theme = theme;
   } catch (e) {
-    document.documentElement.dataset.theme = 'midnight';
+    document.documentElement.dataset.theme = 'daylight';
   }
 })();
 `;
@@ -80,9 +72,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme="midnight"
+      data-theme="daylight"
       suppressHydrationWarning
-      className={`${syne.variable} ${spaceGrotesk.variable} ${plusJakartaSans.variable} ${jetBrainsMono.variable} h-full scroll-smooth antialiased`}
+      className={`${spaceGrotesk.variable} ${plusJakartaSans.variable} ${jetBrainsMono.variable} h-full scroll-smooth antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
