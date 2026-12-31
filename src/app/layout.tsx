@@ -5,6 +5,7 @@ import {
   Space_Grotesk,
 } from "next/font/google";
 import "./globals.css";
+import { ContactDrawer } from "@/components/ContactDrawer";
 import { PortfolioProvider } from "@/components/PortfolioContext";
 
 const spaceGrotesk = Space_Grotesk({
@@ -29,38 +30,23 @@ const jetBrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Bruce Davis // Security & Threat Design",
+  title: "Bruce Eric Davis — Cyber Threat Intelligence Analyst",
   description:
-    "Bruce Davis turns breaking cyber threats and complex identity risks into clear, interactive visual tools that help teams see—and stop—modern attacks.",
+    "Cyber Threat Intelligence Analyst with 15+ years of enterprise IAM and security delivery across Bank of America, Wells Fargo, and Starbucks. Tracking OAuth abuse, identity threats, and enterprise AI risk.",
   metadataBase: new URL("https://www.iambrucedavis.com"),
   openGraph: {
-    title: "Bruce Davis // Security & Threat Design",
+    title: "Bruce Eric Davis — Cyber Threat Intelligence Analyst",
     description:
-      "Cyber threat intelligence, interactive AI & cloud security tools, and 15+ years of enterprise IAM architecture.",
+      "Cyber threat intelligence portfolio covering identity-based attacks, Shadow AI vendor risk, and MITRE ATT&CK / ATLAS attack-chain analysis.",
     url: "https://www.iambrucedavis.com",
-    siteName: "Bruce Davis // Security & Threat Design",
+    siteName: "Bruce Eric Davis — Cyber Threat Intelligence Analyst",
     type: "website",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F3F4F6" },
-    { media: "(prefers-color-scheme: dark)", color: "#0B0B0E" },
-  ],
+  themeColor: "#08090D",
 };
-
-const themeInitScript = `
-(function() {
-  try {
-    var saved = localStorage.getItem('bd-gallery-theme');
-    var theme = (saved === 'dark' || saved === 'light') ? saved : 'light';
-    document.documentElement.dataset.theme = theme;
-  } catch (e) {
-    document.documentElement.dataset.theme = 'light';
-  }
-})();
-`;
 
 export default function RootLayout({
   children,
@@ -70,15 +56,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme="light"
-      suppressHydrationWarning
+      data-theme="dark"
       className={`${spaceGrotesk.variable} ${plusJakartaSans.variable} ${jetBrainsMono.variable} h-full scroll-smooth antialiased`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-      </head>
-      <body className="min-h-full flex flex-col bg-[var(--bg)] text-[var(--ink)] font-sans selection:bg-[var(--accent)] selection:text-[var(--accent-ink)]">
-        <PortfolioProvider>{children}</PortfolioProvider>
+      <body className="min-h-full flex flex-col bg-[var(--bg)] text-[var(--ink)] font-sans selection:bg-[var(--crimson)] selection:text-white overflow-x-clip">
+        <PortfolioProvider>
+          {children}
+          <ContactDrawer />
+        </PortfolioProvider>
       </body>
     </html>
   );

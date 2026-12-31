@@ -1,10 +1,10 @@
 {
   "schemaVersion": "1.0.0",
-  "title": "PULSE — Visual Breach & Adversary Time-Scrubber",
+  "title": "NIGHTWATCH — Interactive Adversary Attack-Chain Replay",
   "campaigns": [
     {
       "id": "pulse-01-oauth-trap",
-      "code": "PULSE // 01",
+      "code": "NW // 01",
       "title": "The OAuth Token Trap",
       "subtitle": "Bypassing MFA via Third-Party App Consent",
       "framework": "MITRE ATT&CK // T1528",
@@ -60,7 +60,7 @@
     },
     {
       "id": "pulse-02-prompt-injection",
-      "code": "PULSE // 02",
+      "code": "NW // 02",
       "title": "Hijacking the Assistant",
       "subtitle": "Indirect Prompt Injection in Enterprise AI",
       "framework": "MITRE ATLAS // AML.T0051",
@@ -116,7 +116,7 @@
     },
     {
       "id": "pulse-03-helpdesk-escalation",
-      "code": "PULSE // 03",
+      "code": "NW // 03",
       "title": "The Help-Desk Pivot",
       "subtitle": "Social Engineering to Cloud Super-Admin",
       "framework": "MITRE ATT&CK // T1078",
