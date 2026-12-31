@@ -18,12 +18,12 @@ export function Footer() {
   const stencilFound = discoveredEggs.includes("footer-stencil");
 
   return (
-    <footer className="mt-auto bg-[var(--surface)]">
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 pt-10 pb-20 sm:py-12 space-y-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 pb-6 border-b border-[var(--border)]">
+    <footer className="mt-auto">
+      <div className="mx-auto max-w-[1280px] px-5 sm:px-8 pt-12 pb-24 space-y-8">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-center gap-3">
             <span
-              className="h-2.5 w-2.5 bg-[var(--accent)] shrink-0"
+              className="h-2 w-2 bg-[var(--accent)] shrink-0"
               aria-hidden="true"
             />
             <span className="font-mono text-xs font-bold tracking-[0.1em] uppercase text-[var(--ink)]">
@@ -31,16 +31,16 @@ export function Footer() {
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-4">
             <button
               type="button"
               onClick={toggleSound}
               aria-pressed={soundEnabled}
-              className="gallery-control inline-flex items-center gap-2 border-[1.5px] border-[var(--tag-border)] bg-[var(--card)] px-3 py-1.5 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-[2px] bg-[var(--surface)] px-3 py-1.5 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase text-[var(--ink)] hover:text-[var(--interactive)] cursor-pointer"
             >
               {soundEnabled ? (
                 <Volume2
-                  className="h-3.5 w-3.5 text-[var(--accent)]"
+                  className="h-3.5 w-3.5 text-[var(--interactive)]"
                   aria-hidden="true"
                 />
               ) : (
@@ -55,7 +55,7 @@ export function Footer() {
             <button
               type="button"
               onClick={openContact}
-              className="gallery-control border-[1.5px] border-[var(--tag-border)] bg-[var(--card)] px-3 py-1.5 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
+              className="font-mono text-[11px] font-semibold tracking-[0.08em] uppercase text-[var(--ink)] hover:text-[var(--interactive)] cursor-pointer"
             >
               CONTACT &amp; RESUME ↗
             </button>
@@ -64,26 +64,25 @@ export function Footer() {
               href="#top"
               onClick={() => triggerClick("tick")}
               aria-label="Back to top"
-              className="gallery-control inline-flex items-center justify-center border-[1.5px] border-[var(--tag-border)] bg-[var(--card)] p-1.5 text-[var(--ink)] hover:border-[var(--accent)]"
+              className="inline-flex items-center justify-center rounded-[2px] bg-[var(--surface)] p-2 text-[var(--ink)] hover:text-[var(--interactive)]"
             >
               <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>
         </div>
 
-        {/* Bottom Bar + Easter Egg #3 Hidden Footer Spray-Can Stencil */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 font-mono text-[11px] tracking-[0.08em] uppercase text-[var(--muted)] pr-0 sm:pr-44">
+        {/* Bottom Bar + Easter Egg #3 Hidden Footer Stencil Spray-Can */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-[11px] tracking-[0.08em] uppercase text-[var(--muted)]">
           <div className="inline-flex items-center gap-3">
             <span>© 2026 {CONTACT_INFO.name.toUpperCase()}</span>
 
-            {/* Easter Egg #3: Subtle Hidden Stencil Spray-Can Motif */}
             <button
               type="button"
               onClick={() => discoverEgg("footer-stencil")}
               aria-label="Hidden stencil spray-can mark"
               title={
                 stencilFound
-                  ? "Stencil mark discovered (3/3)"
+                  ? "Stencil mark discovered"
                   : "Curious mark — click to inspect"
               }
               className={`group inline-flex items-center gap-1.5 rounded-[2px] px-1.5 py-0.5 cursor-pointer transition-opacity ${
@@ -113,12 +112,12 @@ export function Footer() {
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-5">
             <a
               href={CONTACT_INFO.glassbox}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[var(--accent)]"
+              className="hover:text-[var(--interactive)]"
             >
               GLASSBOX ↗
             </a>
@@ -126,7 +125,7 @@ export function Footer() {
               href={CONTACT_INFO.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[var(--accent)]"
+              className="hover:text-[var(--interactive)]"
             >
               GITHUB ↗
             </a>
@@ -134,7 +133,7 @@ export function Footer() {
               href={CONTACT_INFO.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[var(--accent)]"
+              className="hover:text-[var(--interactive)]"
             >
               LINKEDIN ↗
             </a>

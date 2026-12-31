@@ -10,7 +10,7 @@ export function EasterEggHud() {
   const unlocked = count >= 3;
 
   return (
-    <div className="fixed bottom-4 right-4 z-30">
+    <div className="fixed bottom-5 right-5 z-30">
       <button
         type="button"
         onClick={() => {
@@ -20,30 +20,29 @@ export function EasterEggHud() {
         aria-label={
           unlocked
             ? "Open unlocked Lab Vault drawer (3 of 3 Easter eggs discovered)"
-            : `Hidden stencil Easter eggs discovered: ${count} of 3`
+            : `Hidden secrets discovered: ${count} of 3`
         }
         title={
           unlocked
-            ? "All 3 stencil secrets found — open Lab Vault"
-            : "Find 3 hidden stencil secrets on this page to unlock the Lab Vault"
+            ? "All 3 secrets found — open Lab Vault"
+            : "Explore the 3D artwork & footer to unlock the hidden Lab Vault"
         }
-        className={`rounded-[2px] border-[1.5px] px-3 py-2 font-mono text-[10px] font-bold tracking-[0.1em] uppercase inline-flex items-center gap-2.5 shadow-[3px_3px_0_0_var(--tag-shadow)] transition-all ${
+        className={`rounded-[2px] px-3.5 py-2 font-mono text-[10px] font-semibold tracking-[0.11em] uppercase inline-flex items-center gap-2.5 backdrop-blur-md transition-all ${
           unlocked
-            ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)] cursor-pointer hover:-translate-x-[1px] hover:-translate-y-[1px]"
-            : "border-[var(--tag-border)] bg-[var(--card)] text-[var(--ink)] cursor-default"
+            ? "bg-[var(--accent)] text-[var(--accent-ink)] shadow-lg cursor-pointer hover:-translate-y-0.5"
+            : "bg-[var(--card)]/90 text-[var(--muted)] shadow-[var(--card-shadow)] cursor-default"
         }`}
       >
         {unlocked ? (
           <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         ) : (
-          <Lock className="h-3 w-3 text-[var(--muted)] shrink-0" aria-hidden="true" />
+          <Lock className="h-3 w-3 shrink-0 opacity-70" aria-hidden="true" />
         )}
 
         <span>
           {unlocked ? "LAB VAULT UNLOCKED" : `DISCOVERED: ${count}/3`}
         </span>
 
-        {/* 3 Minimal Discovery Pips */}
         <span className="inline-flex items-center gap-1" aria-hidden="true">
           {[0, 1, 2].map((idx) => (
             <span
@@ -53,7 +52,7 @@ export function EasterEggHud() {
                   ? unlocked
                     ? "bg-[var(--accent-ink)]"
                     : "bg-[var(--accent)]"
-                  : "bg-[var(--border)]"
+                  : "bg-[var(--muted)]/30"
               }`}
             />
           ))}

@@ -88,8 +88,8 @@ export const EXHIBITION_PROJECTS: ExhibitionProject[] = [
         "Interactive MITRE ATT&CK and ATLAS kill-chain visualizer from compromise to containment.",
     },
     tags: ["MITRE ATT&CK", "ATLAS", "TIMELINE"],
-    actionLabel: "Scrub Timeline",
-    href: "#pulse",
+    actionLabel: "Launch PULSE Scrubber",
+    href: "/projects/pulse",
     external: false,
   },
 ];

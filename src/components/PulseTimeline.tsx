@@ -1,593 +1,311 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Pause, Play } from "lucide-react";
-import { PULSE_SCENARIOS } from "@/data/portfolio";
+import Link from "next/link";
+import { ArrowUpRight, Pause, Play, Shield, Terminal } from "lucide-react";
+import {
+  getCampaignTabLabel,
+  getMilestoneScrubValue,
+  PULSE_CAMPAIGNS,
+  resolveScrubState,
+} from "@/lib/pulse";
 import { usePortfolio } from "./PortfolioContext";
-
-type Phase = "secure" | "breach" | "locked";
-
-function getPhase(val: number): Phase {
-  if (val < 33) return "secure";
-  if (val < 69) return "breach";
-  return "locked";
-}
+import { PulseSpatialStage } from "./PulseSpatialStage";
 
 export function PulseTimeline() {
-  const { theme, lens, triggerClick } = usePortfolio();
-  const isXray = theme === "dark";
+  const { theme, lens, pulseScrub, setPulseScrub, triggerClick } =
+    usePortfolio();
 
-  const [scenarioIndex, setScenarioIndex] = useState<number>(0);
-  const [scrub, setScrub] = useState<number>(50);
+  const [campaignIdx, setCampaignIdx] = useState<number>(0);
   const [playing, setPlaying] = useState<boolean>(false);
 
-  const scenario = PULSE_SCENARIOS[scenarioIndex];
-  const phase = getPhase(scrub);
-  const stage = scenario.stages[phase];
+  // Use shared PortfolioContext pulseScrub (0..100) mapped cleanly onto 0..300
+  const scrub = Math.round(pulseScrub * 3);
+  const campaign = PULSE_CAMPAIGNS[campaignIdx] ?? PULSE_CAMPAIGNS[0];
+  const stepCount = campaign.timeline.length;
+  const { stepIndex, segmentProgress } = resolveScrubState(scrub, stepCount);
+  const activeStep = campaign.timeline[stepIndex] ?? campaign.timeline[0];
 
   useEffect(() => {
     if (!playing) return;
     const id = window.setInterval(() => {
-      setScrub((prev) => (prev >= 100 ? 0 : prev + 2));
-    }, 65);
+      setPulseScrub((prev) => (prev >= 100 ? 0 : Math.min(100, prev + 1)));
+    }, 55);
     return () => window.clearInterval(id);
-  }, [playing]);
+  }, [playing, setPulseScrub]);
 
-  const snapTo = (target: number) => {
+  const snapToStep = (idx: number) => {
     setPlaying(false);
     triggerClick("tick");
-    setScrub(target);
+    const target300 = getMilestoneScrubValue(idx, stepCount);
+    setPulseScrub(Math.round((target300 / 300) * 100));
   };
 
-  const isBreach = phase === "breach";
-  const isLocked = phase === "locked";
+  const handleSelectNode = (nodeIdx: number) => {
+    const targetStep =
+      nodeIdx === 0
+        ? 1
+        : nodeIdx === 1
+          ? stepIndex === 1
+            ? 2
+            : 1
+          : stepIndex === 2
+            ? 3
+            : 2;
+    snapToStep(Math.min(stepCount - 1, targetStep));
+  };
 
-  const breachFlowA = isBreach
-    ? Math.min(1, Math.max(0.25, (scrub - 20) / 30))
-    : 0;
-  const breachFlowB = isBreach
-    ? Math.min(1, Math.max(0.15, (scrub - 35) / 28))
-    : 0;
-
-  const alertColor = isXray ? "#EF4444" : "#E11D48";
-  const safePathColor = isXray ? "#EAB308" : "#2563EB";
-  const nodeStroke = isBreach
-    ? alertColor
-    : isXray
-      ? "#EAB308"
-      : "var(--ink)";
+  const isAlert =
+    activeStep.status === "COMPROMISED" || activeStep.status === "CRITICAL";
+  const isLocked = activeStep.status === "LOCKED DOWN";
+  const scrubberAccentVar = isLocked
+    ? "var(--contained)"
+    : isAlert
+      ? "var(--alert)"
+      : "var(--interactive)";
 
   return (
-    <section
-      id="pulse"
-      aria-labelledby="pulse-heading"
-      className="border-b border-[var(--border)]"
-    >
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-14 sm:py-18">
-        {/* Compact Header + Scenario Switcher */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8">
+    <section id="pulse" aria-labelledby="pulse-heading">
+      <div className="mx-auto max-w-[1280px] px-5 sm:px-8 py-20 lg:py-28 space-y-8">
+        {/* Clean Header + Direct Route CTA */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div>
-            <div className="font-mono text-xs font-semibold tracking-[0.12em] uppercase text-[var(--accent)] mb-2">
-              02 // PULSE — ATTACK TIME-SCRUBBER
+            <div className="font-mono text-[11px] font-semibold tracking-[0.14em] uppercase text-[var(--accent)] mb-2.5">
+              02 {"//"} PULSE — BREAKING-BREACH TIME-SCRUBBER
             </div>
             <h2
               id="pulse-heading"
-              className="font-display font-bold text-3xl sm:text-4xl leading-none tracking-[-0.03em] text-[var(--ink)]"
+              className="font-display font-bold text-3xl sm:text-[2.65rem] leading-[1.04] tracking-[-0.03em] text-[var(--ink)]"
             >
               Scrub Through an Attack in Seconds.
             </h2>
           </div>
 
-          <div
-            role="tablist"
-            aria-label="Attack timeline scenarios"
-            className="flex flex-wrap gap-2"
+          <Link
+            href={`/projects/pulse?campaign=${campaign.id}`}
+            onClick={() => triggerClick("tick")}
+            className="primary-cta self-start lg:self-auto inline-flex items-center gap-2.5 px-4 py-2.5 font-mono text-[11px] font-semibold tracking-[0.09em] uppercase shrink-0"
           >
-            {PULSE_SCENARIOS.map((item, idx) => {
-              const active = idx === scenarioIndex;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => {
-                    triggerClick("tick");
-                    setScenarioIndex(idx);
-                    setPlaying(false);
-                  }}
-                  className={`gallery-control border-[1.5px] px-3 py-1.5 font-mono text-[10px] font-semibold tracking-[0.09em] uppercase cursor-pointer ${
-                    active
-                      ? "border-[var(--interactive)] bg-[var(--interactive)] text-[var(--interactive-ink)]"
-                      : "border-[var(--border)] bg-[var(--card)] text-[var(--muted)] hover:border-[var(--interactive)] hover:text-[var(--ink)]"
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
+            <span>OPEN FULL PULSE SCRUBBER</span>
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
         </div>
 
-        {/* Visual Interactive Timeline Stage */}
-        <div className="spatial-card rounded-[2px] border-[1.5px] border-[var(--tag-border)] shadow-[5px_5px_0_0_var(--frame-shadow)] overflow-hidden">
-          {/* Status Strip */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface)] px-5 py-3 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.1em]">
-            <div className="flex items-center gap-2.5">
-              <span
-                className={`h-2.5 w-2.5 ${
-                  isBreach
-                    ? "bg-[var(--alert)]"
-                    : isLocked
-                      ? "bg-[var(--interactive)]"
-                      : "bg-[var(--muted)]"
-                }`}
-                aria-hidden="true"
-              />
-              <span className="font-bold text-[var(--ink)]">
-                {stage.timestamp}
-              </span>
-              <span className="text-[var(--border)]">|</span>
-              <span
-                className={`font-semibold ${
-                  isBreach
-                    ? "text-[var(--alert)]"
-                    : isLocked
-                      ? "text-[var(--interactive)]"
-                      : "text-[var(--muted)]"
-                }`}
-              >
-                {stage.status}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <span className="text-[var(--muted)] hidden sm:inline">
-                {scenario.framework}
-              </span>
+        {/* 3 Crisp Horizontal Campaign Selector Tabs with Severity Tags */}
+        <div
+          role="tablist"
+          aria-label="Breaking breach campaigns"
+          className="grid grid-cols-1 md:grid-cols-3 gap-3"
+        >
+          {PULSE_CAMPAIGNS.map((item, idx) => {
+            const active = idx === campaignIdx;
+            const isCritical = item.severity === "CRITICAL";
+            return (
               <button
+                key={item.id}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 onClick={() => {
                   triggerClick("tick");
-                  setPlaying((p) => !p);
+                  setCampaignIdx(idx);
+                  setPlaying(false);
+                  setPulseScrub(34);
                 }}
-                aria-pressed={playing}
-                className={`gallery-control inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase cursor-pointer ${
-                  playing
-                    ? "border-[var(--interactive)] bg-[var(--interactive)] text-[var(--interactive-ink)]"
-                    : "border-[var(--tag-border)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--interactive)]"
+                className={`text-left rounded-[2px] px-4 py-3 flex items-center justify-between gap-2.5 cursor-pointer border-b-2 transition-all ${
+                  active
+                    ? "pedestal-card border-b-[var(--interactive)]"
+                    : "bg-transparent border-b-[var(--border)] hover:bg-[var(--card)]/60"
                 }`}
               >
-                {playing ? (
-                  <>
-                    <Pause className="h-3 w-3" aria-hidden="true" />
-                    <span>PAUSE</span>
-                  </>
-                ) : (
-                  <>
-                    <Play className="h-3 w-3" aria-hidden="true" />
-                    <span>PLAY</span>
-                  </>
-                )}
+                <span
+                  className={`font-mono text-[10.5px] font-bold tracking-[0.06em] uppercase truncate ${
+                    active ? "text-[var(--ink)]" : "text-[var(--muted)]"
+                  }`}
+                >
+                  {getCampaignTabLabel(item)}
+                </span>
+                <span
+                  className={`shrink-0 rounded-[2px] px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-[0.1em] uppercase ${
+                    isCritical
+                      ? "bg-[var(--alert-soft)] text-[var(--alert)]"
+                      : "bg-[var(--warning-soft)] text-[var(--warning)]"
+                  }`}
+                >
+                  {item.severity}
+                </span>
               </button>
-            </div>
-          </div>
+            );
+          })}
+        </div>
 
-          {/* Mode-Shifting 3-Node Visual Stencil Diagram */}
-          <div className="gallery-halftone px-4 sm:px-8 py-6 sm:py-8">
-            <svg
-              viewBox="0 0 880 220"
-              className="w-full h-auto max-h-[240px] overflow-visible"
-              role="img"
-              aria-label={`Three-node attack diagram for ${scenario.label} at ${stage.timestamp}: ${scenario.nodes.join(" to ")}`}
+        {/* Open-Space Floating 3D Spatial Stage (Zero Heavy Box Borders) */}
+        <PulseSpatialStage
+          campaign={campaign}
+          stepIndex={stepIndex}
+          segmentProgress={segmentProgress}
+          theme={theme}
+          compact
+          onSelectNode={handleSelectNode}
+        />
+
+        {/* Interactive Horizontal Time-Scrubber + Milestones + Auto-Play + Bold 1-Sentence Caption */}
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div
+              className="relative flex-1 min-w-[220px] flex items-center h-9"
+              style={
+                {
+                  "--scrubber-accent": scrubberAccentVar,
+                } as React.CSSProperties
+              }
             >
-              {/* Hidden Tactical Gold Laser Alignment Guides (Illuminated in Dark X-Ray Mode) */}
-              {isXray && (
-                <g stroke="#EAB308" strokeOpacity="0.22" strokeWidth="1">
-                  <line x1="36" y1="26" x2="844" y2="26" strokeDasharray="4 6" />
-                  <line x1="36" y1="196" x2="844" y2="196" strokeDasharray="4 6" />
-                  <line x1="140" y1="16" x2="140" y2="206" strokeDasharray="3 5" />
-                  <line x1="440" y1="16" x2="440" y2="206" strokeDasharray="3 5" />
-                  <line x1="740" y1="16" x2="740" y2="206" strokeDasharray="3 5" />
-                  <text
-                    x="40"
-                    y="18"
-                    fill="#EAB308"
-                    fontFamily="var(--font-mono), monospace"
-                    fontSize="8.5"
-                    stroke="none"
-                  >
-                    X-RAY TELEMETRY // SCRUB {scrub}%
-                  </text>
-                </g>
-              )}
-
-              {/* Connecting Conduit 1 -> 2 */}
-              <line
-                x1="210"
-                y1="96"
-                x2="370"
-                y2="96"
-                stroke={isXray ? "rgba(234,179,8,0.32)" : "var(--border)"}
-                strokeWidth="3"
-                strokeDasharray="6 5"
+              <div className="pointer-events-none absolute inset-x-0 h-[6px] rounded-full bg-[var(--surface)]" />
+              <div
+                className="pointer-events-none absolute left-0 h-[6px] rounded-full"
+                style={{
+                  width: `${pulseScrub}%`,
+                  backgroundColor: scrubberAccentVar,
+                }}
               />
-              {isBreach && (
-                <line
-                  x1="210"
-                  y1="96"
-                  x2={210 + 160 * breachFlowA}
-                  y2="96"
-                  stroke={alertColor}
-                  strokeWidth="4"
-                />
-              )}
-              {!isBreach && (
-                <line
-                  x1="210"
-                  y1="96"
-                  x2="370"
-                  y2="96"
-                  stroke={safePathColor}
-                  strokeWidth={isLocked ? "3" : "2"}
-                  strokeOpacity={isLocked ? "1" : "0.55"}
-                />
-              )}
-
-              {/* Connecting Conduit 2 -> 3 */}
-              <line
-                x1="510"
-                y1="96"
-                x2="670"
-                y2="96"
-                stroke={isXray ? "rgba(234,179,8,0.32)" : "var(--border)"}
-                strokeWidth="3"
-                strokeDasharray="6 5"
-              />
-              {isBreach && (
-                <line
-                  x1="510"
-                  y1="96"
-                  x2={510 + 160 * breachFlowB}
-                  y2="96"
-                  stroke={alertColor}
-                  strokeWidth="4"
-                />
-              )}
-              {!isBreach && (
-                <line
-                  x1="510"
-                  y1="96"
-                  x2="670"
-                  y2="96"
-                  stroke={safePathColor}
-                  strokeWidth={isLocked ? "3" : "2"}
-                  strokeOpacity={isLocked ? "1" : "0.55"}
-                />
-              )}
-
-              {/* Containment Firewall Gates at T+18m LOCKED DOWN */}
-              {isLocked && (
-                <g>
-                  <rect x="284" y="64" width="12" height="64" fill={safePathColor} />
-                  <rect x="288" y="72" width="4" height="48" fill="var(--card)" />
-                  <rect x="584" y="64" width="12" height="64" fill={safePathColor} />
-                  <rect x="588" y="72" width="4" height="48" fill="var(--card)" />
-                  <text
-                    x="290"
-                    y="52"
-                    textAnchor="middle"
-                    fill={safePathColor}
-                    fontFamily="var(--font-mono), monospace"
-                    fontSize="9"
-                    fontWeight="700"
-                  >
-                    GATE 01
-                  </text>
-                  <text
-                    x="590"
-                    y="52"
-                    textAnchor="middle"
-                    fill={safePathColor}
-                    fontFamily="var(--font-mono), monospace"
-                    fontSize="9"
-                    fontWeight="700"
-                  >
-                    GATE 02
-                  </text>
-                </g>
-              )}
-
-              {/* Breach Pulse Packets */}
-              {isBreach && (
-                <g>
-                  <circle
-                    cx={210 + 160 * breachFlowA}
-                    cy="96"
-                    r="6"
-                    fill={alertColor}
-                  />
-                  <circle
-                    cx={510 + 160 * breachFlowB}
-                    cy="96"
-                    r="6"
-                    fill={alertColor}
-                  />
-                </g>
-              )}
-
-              {/* NODE 01: IDENTITY TOKEN */}
-              <g transform="translate(140 96)">
-                {isBreach && (
-                  <circle
-                    r="58"
-                    fill={alertColor}
-                    fillOpacity="0.1"
-                    stroke={alertColor}
-                    strokeWidth="1.5"
-                    strokeDasharray="4 3"
-                  />
-                )}
-                <rect
-                  x="-54"
-                  y="-44"
-                  width="108"
-                  height="88"
-                  rx="2"
-                  fill="var(--card)"
-                  stroke={nodeStroke}
-                  strokeWidth="2.2"
-                />
-                <circle
-                  cx="-12"
-                  cy="-4"
-                  r="11"
-                  fill="none"
-                  stroke={isBreach ? alertColor : safePathColor}
-                  strokeWidth="3"
-                />
-                <line
-                  x1="-1"
-                  y1="-4"
-                  x2="24"
-                  y2="-4"
-                  stroke={isBreach ? alertColor : safePathColor}
-                  strokeWidth="3"
-                />
-                <line
-                  x1="14"
-                  y1="-4"
-                  x2="14"
-                  y2="6"
-                  stroke={isBreach ? alertColor : safePathColor}
-                  strokeWidth="3"
-                />
-                <line
-                  x1="22"
-                  y1="-4"
-                  x2="22"
-                  y2="8"
-                  stroke={isBreach ? alertColor : safePathColor}
-                  strokeWidth="3"
-                />
-                <text
-                  y="32"
-                  textAnchor="middle"
-                  fill="var(--ink)"
-                  fontFamily="var(--font-mono), monospace"
-                  fontSize="10"
-                  fontWeight="700"
-                >
-                  {scenario.nodes[0]}
-                </text>
-                <text
-                  y="72"
-                  textAnchor="middle"
-                  fill={isBreach ? alertColor : safePathColor}
-                  fontFamily="var(--font-mono), monospace"
-                  fontSize="10"
-                  fontWeight="700"
-                >
-                  {stage.telemetry[0]}
-                </text>
-              </g>
-
-              {/* NODE 02: CLOUD API */}
-              <g transform="translate(440 96)">
-                {isBreach && (
-                  <circle
-                    r="60"
-                    fill={alertColor}
-                    fillOpacity="0.12"
-                    stroke={alertColor}
-                    strokeWidth="1.5"
-                    strokeDasharray="4 3"
-                  />
-                )}
-                <rect
-                  x="-54"
-                  y="-44"
-                  width="108"
-                  height="88"
-                  rx="2"
-                  fill="var(--card)"
-                  stroke={nodeStroke}
-                  strokeWidth="2.2"
-                />
-                <path
-                  d="M-18 -14 L-28 -4 L-18 6 M18 -14 L28 -4 L18 6"
-                  fill="none"
-                  stroke={isBreach ? alertColor : safePathColor}
-                  strokeWidth="3"
-                  strokeLinecap="square"
-                />
-                <circle
-                  cx="0"
-                  cy="-4"
-                  r="6"
-                  fill={isBreach ? alertColor : safePathColor}
-                />
-                <text
-                  y="32"
-                  textAnchor="middle"
-                  fill="var(--ink)"
-                  fontFamily="var(--font-mono), monospace"
-                  fontSize="10"
-                  fontWeight="700"
-                >
-                  {scenario.nodes[1]}
-                </text>
-                <text
-                  y="72"
-                  textAnchor="middle"
-                  fill={isBreach ? alertColor : safePathColor}
-                  fontFamily="var(--font-mono), monospace"
-                  fontSize="10"
-                  fontWeight="700"
-                >
-                  {stage.telemetry[1]}
-                </text>
-              </g>
-
-              {/* NODE 03: VAULT */}
-              <g transform="translate(740 96)">
-                {isBreach && (
-                  <circle
-                    r="60"
-                    fill={alertColor}
-                    fillOpacity="0.14"
-                    stroke={alertColor}
-                    strokeWidth="1.8"
-                  />
-                )}
-                {isLocked && (
-                  <rect
-                    x="-62"
-                    y="-52"
-                    width="124"
-                    height="104"
-                    rx="2"
-                    fill="none"
-                    stroke={safePathColor}
-                    strokeWidth="1.5"
-                    strokeDasharray="5 3"
-                  />
-                )}
-                <rect
-                  x="-54"
-                  y="-44"
-                  width="108"
-                  height="88"
-                  rx="2"
-                  fill="var(--card)"
-                  stroke={nodeStroke}
-                  strokeWidth="2.2"
-                />
-                <path
-                  d={
-                    isBreach
-                      ? "M-9 -12 L-9 -22 A9 9 0 0 1 9 -22 L9 -17"
-                      : "M-9 -10 L-9 -20 A9 9 0 0 1 9 -20 L9 -10"
-                  }
-                  fill="none"
-                  stroke={isBreach ? alertColor : safePathColor}
-                  strokeWidth="3"
-                />
-                <rect
-                  x="-14"
-                  y="-10"
-                  width="28"
-                  height="22"
-                  fill={isBreach ? alertColor : safePathColor}
-                />
-                <circle cx="0" cy="1" r="3" fill="var(--card)" />
-                <text
-                  y="32"
-                  textAnchor="middle"
-                  fill="var(--ink)"
-                  fontFamily="var(--font-mono), monospace"
-                  fontSize="10"
-                  fontWeight="700"
-                >
-                  {scenario.nodes[2]}
-                </text>
-                <text
-                  y="72"
-                  textAnchor="middle"
-                  fill={isBreach ? alertColor : safePathColor}
-                  fontFamily="var(--font-mono), monospace"
-                  fontSize="10"
-                  fontWeight="700"
-                >
-                  {stage.telemetry[2]}
-                </text>
-              </g>
-            </svg>
-          </div>
-
-          {/* Interactive Draggable Time Scrubber + 3 Clickable Milestones + 12-Word Caption */}
-          <div className="border-t border-[var(--border)] bg-[var(--surface)] px-5 sm:px-7 py-5 space-y-4">
-            <div className="space-y-2.5">
+              <div className="pointer-events-none absolute inset-x-0 flex items-center justify-between px-[8px]">
+                {campaign.timeline.map((m, idx) => {
+                  const passed = idx <= stepIndex;
+                  return (
+                    <span
+                      key={`teaser-tick-${campaign.id}-${m.time}`}
+                      className={`h-2.5 w-2.5 rounded-[1px] border ${
+                        passed
+                          ? "border-[var(--bg)]"
+                          : "border-[var(--border-strong)] bg-[var(--card)]"
+                      }`}
+                      style={
+                        passed
+                          ? { backgroundColor: scrubberAccentVar }
+                          : undefined
+                      }
+                    />
+                  );
+                })}
+              </div>
               <input
                 type="range"
                 min={0}
                 max={100}
-                value={scrub}
+                step={1}
+                value={pulseScrub}
                 onChange={(e) => {
                   setPlaying(false);
-                  setScrub(Number(e.target.value));
+                  setPulseScrub(Number(e.target.value));
                 }}
-                aria-label="Attack timeline time scrubber"
-                className="w-full h-2 appearance-none bg-[var(--surface-recessed)] border border-[var(--border)] rounded-[2px] cursor-ew-resize accent-[var(--interactive)]"
+                aria-label="Homepage attack timeline scrubber"
+                aria-valuetext={`${activeStep.time} ${activeStep.phase} — ${activeStep.status}`}
+                className="pulse-scrubber relative z-10 w-full h-9 cursor-ew-resize"
               />
-
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { label: "T-00: SECURE", val: 0, id: "secure" as const },
-                  {
-                    label: "T+04m: TOKEN HIJACKED",
-                    val: 50,
-                    id: "breach" as const,
-                  },
-                  {
-                    label: "T+18m: LOCKED DOWN",
-                    val: 100,
-                    id: "locked" as const,
-                  },
-                ].map((m) => {
-                  const active = phase === m.id;
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => snapTo(m.val)}
-                      aria-pressed={active}
-                      className={`gallery-control border-[1.5px] px-2 sm:px-3 py-2 font-mono text-[9.5px] sm:text-[11px] font-bold tracking-[0.06em] uppercase text-center cursor-pointer ${
-                        active
-                          ? m.id === "breach"
-                            ? "border-[var(--alert)] bg-[var(--alert)] text-white"
-                            : "border-[var(--interactive)] bg-[var(--interactive)] text-[var(--interactive-ink)]"
-                          : "border-[var(--border)] bg-[var(--card)] text-[var(--muted)] hover:border-[var(--interactive)] hover:text-[var(--ink)]"
-                      }`}
-                    >
-                      {m.label}
-                    </button>
-                  );
-                })}
-              </div>
             </div>
 
-            <div className="pt-2 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <p
-                key={`${scenario.id}-${phase}-${lens}`}
-                className="lens-animate text-sm sm:text-[15px] font-medium text-[var(--ink)]"
+            <button
+              type="button"
+              onClick={() => {
+                triggerClick("toggle");
+                if (!playing && pulseScrub >= 98) {
+                  setPulseScrub(0);
+                }
+                setPlaying((p) => !p);
+              }}
+              aria-pressed={playing}
+              className={`inline-flex items-center gap-1.5 rounded-[2px] px-3.5 py-1.5 font-mono text-[10px] font-bold tracking-[0.09em] uppercase cursor-pointer shrink-0 ${
+                playing
+                  ? "bg-[var(--alert)] text-white"
+                  : "bg-[var(--surface)] text-[var(--ink)] hover:text-[var(--interactive)]"
+              }`}
+            >
+              {playing ? (
+                <>
+                  <Pause className="h-3 w-3" aria-hidden="true" />
+                  <span>PAUSE</span>
+                </>
+              ) : (
+                <>
+                  <Play className="h-3 w-3" aria-hidden="true" />
+                  <span>AUTO-PLAY SEQUENCE</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* 4 Clickable Milestone Nodes */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            {campaign.timeline.map((milestone, idx) => {
+              const active = idx === stepIndex;
+              const mAlert =
+                milestone.status === "COMPROMISED" ||
+                milestone.status === "CRITICAL";
+              const mLocked = milestone.status === "LOCKED DOWN";
+              return (
+                <button
+                  key={`teaser-${campaign.id}-${milestone.time}`}
+                  type="button"
+                  onClick={() => snapToStep(idx)}
+                  aria-pressed={active}
+                  className={`rounded-[2px] px-3 py-2 font-mono text-[10px] font-bold tracking-[0.07em] uppercase text-left cursor-pointer transition-all ${
+                    active
+                      ? mLocked
+                        ? "bg-[var(--contained)] text-white"
+                        : mAlert
+                          ? "bg-[var(--alert)] text-white"
+                          : "bg-[var(--interactive)] text-[var(--interactive-ink)]"
+                      : "bg-[var(--surface)]/75 text-[var(--muted)] hover:bg-[var(--card)] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  <span className="block text-[9px] opacity-80">
+                    {milestone.time}
+                  </span>
+                  <span className="block truncate mt-0.5">{milestone.phase}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Highlighted MITRE Tag + Bold Single-Sentence Caption + Full Stage Link */}
+          <div className="pt-4 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-2">
+              <span
+                key={`teaser-mitre-${campaign.id}-${stepIndex}-${lens}`}
+                className={`lens-animate inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-[0.09em] uppercase ${
+                  isLocked
+                    ? "bg-[var(--contained-soft)] text-[var(--contained)]"
+                    : isAlert
+                      ? "bg-[var(--alert-soft)] text-[var(--alert)]"
+                      : "bg-[var(--interactive-soft)] text-[var(--interactive)]"
+                }`}
               >
-                {stage.caption[lens]}
-              </p>
-              <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)] shrink-0">
-                {lens === "executive" ? "EXECUTIVE" : "TECHNICAL"}
+                {lens === "technical" ? (
+                  <Terminal className="h-3 w-3 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Shield className="h-3 w-3 shrink-0" aria-hidden="true" />
+                )}
+                <span>{activeStep.mitreTag}</span>
               </span>
+
+              <p
+                key={`teaser-caption-${campaign.id}-${stepIndex}-${lens}`}
+                className="lens-animate font-display font-bold text-base sm:text-xl leading-snug text-[var(--ink)] max-w-[62ch]"
+              >
+                {lens === "executive"
+                  ? activeStep.executiveCaption
+                  : activeStep.technicalCaption}
+              </p>
             </div>
+
+            <Link
+              href={`/projects/pulse?campaign=${campaign.id}`}
+              onClick={() => triggerClick("tick")}
+              className="font-mono text-[10.5px] font-bold tracking-[0.09em] uppercase text-[var(--interactive)] hover:opacity-80 inline-flex items-center gap-1 shrink-0"
+            >
+              <span>FULL STAGE</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { ArrowUpRight, ScanEye, Sun } from "lucide-react";
 import { usePortfolio } from "./PortfolioContext";
 
@@ -8,17 +9,17 @@ export function Header() {
   const { theme, toggleTheme, lens, setLens, openContact } = usePortfolio();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg-translucent)] backdrop-blur-md">
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 bg-[var(--bg-translucent)] backdrop-blur-xl">
+      <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
         {/* Primary Header Row */}
-        <div className="flex h-15 sm:h-16 items-center justify-between gap-2 sm:gap-4">
+        <div className="flex h-16 sm:h-18 items-center justify-between gap-3">
           {/* Top-Left Clean Brand Mark */}
-          <a
-            href="#top"
-            className="group inline-flex items-center gap-2 font-mono text-[11px] sm:text-xs font-bold tracking-[0.06em] sm:tracking-[0.1em] uppercase text-[var(--ink)] shrink-0"
+          <Link
+            href="/"
+            className="group inline-flex items-center gap-2.5 font-mono text-[11px] sm:text-xs font-bold tracking-[0.08em] uppercase text-[var(--ink)] shrink-0"
           >
             <span
-              className="inline-block h-2.5 w-2.5 bg-[var(--accent)] shrink-0 transition-transform group-hover:rotate-45"
+              className="inline-block h-2 w-2 bg-[var(--accent)] shrink-0 transition-transform group-hover:rotate-45"
               aria-hidden="true"
             />
             <span>BRUCE DAVIS</span>
@@ -31,24 +32,24 @@ export function Header() {
             <span className="hidden sm:inline text-[var(--muted)] font-medium group-hover:text-[var(--ink)]">
               SECURITY &amp; THREAT DESIGN
             </span>
-          </a>
+          </Link>
 
-          {/* Center Clean Gallery Audience Toggle [ EXECUTIVE | TECHNICAL ] (Desktop) */}
+          {/* Center Whisper-Quiet Surface Segmented Switch [ EXECUTIVE | TECHNICAL ] */}
           <div
             className="hidden lg:flex items-center"
             role="radiogroup"
             aria-label="Audience Framing"
           >
-            <div className="inline-flex items-center rounded-[2px] border-[1.5px] border-[var(--tag-border)] bg-[var(--card)] overflow-hidden divide-x divide-[var(--tag-border)]">
+            <div className="inline-flex items-center rounded-[2px] bg-[var(--surface)] p-0.5">
               <button
                 type="button"
                 role="radio"
                 aria-checked={lens === "executive"}
                 onClick={() => setLens("executive")}
-                className={`px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-[0.09em] uppercase cursor-pointer ${
+                className={`rounded-[2px] px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-[0.08em] uppercase cursor-pointer ${
                   lens === "executive"
-                    ? "bg-[var(--interactive)] text-[var(--interactive-ink)]"
-                    : "bg-[var(--card)] text-[var(--muted)] hover:text-[var(--ink)]"
+                    ? "bg-[var(--card)] text-[var(--ink)] shadow-sm"
+                    : "text-[var(--muted)] hover:text-[var(--ink)]"
                 }`}
               >
                 EXECUTIVE
@@ -58,10 +59,10 @@ export function Header() {
                 role="radio"
                 aria-checked={lens === "technical"}
                 onClick={() => setLens("technical")}
-                className={`px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-[0.09em] uppercase cursor-pointer ${
+                className={`rounded-[2px] px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-[0.08em] uppercase cursor-pointer ${
                   lens === "technical"
-                    ? "bg-[var(--interactive)] text-[var(--interactive-ink)]"
-                    : "bg-[var(--card)] text-[var(--muted)] hover:text-[var(--ink)]"
+                    ? "bg-[var(--card)] text-[var(--ink)] shadow-sm"
+                    : "text-[var(--muted)] hover:text-[var(--ink)]"
                 }`}
               >
                 TECHNICAL
@@ -69,8 +70,8 @@ export function Header() {
             </div>
           </div>
 
-          {/* Top-Right Mode-Shift Switch (DAYLIGHT <-> OBSIDIAN X-RAY) + Contact */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Top-Right Mode-Shift Switch (DAYLIGHT <-> X-RAY) + Contact */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <button
               type="button"
               onClick={toggleTheme}
@@ -79,15 +80,18 @@ export function Header() {
                   ? "Obsidian & Gold X-Ray dark mode"
                   : "Concrete & Gallery Stencil light mode"
               }`}
-              title="Switch Gallery Daylight ↔ Obsidian X-Ray Mode"
-              className={`gallery-control inline-flex items-center gap-1.5 border-[1.5px] px-2.5 sm:px-3 py-1.5 font-mono text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] uppercase cursor-pointer ${
+              title="Toggle Gallery Daylight ↔ Obsidian X-Ray"
+              className={`inline-flex items-center gap-1.5 rounded-[2px] px-3 py-1.5 font-mono text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] uppercase cursor-pointer ${
                 theme === "dark"
-                  ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
-                  : "border-[var(--tag-border)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--interactive)] hover:text-[var(--interactive)]"
+                  ? "bg-[var(--accent-soft)] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+                  : "bg-[var(--surface)] text-[var(--ink)] hover:text-[var(--interactive)]"
               }`}
             >
               {theme === "light" ? (
-                <Sun className="h-3.5 w-3.5 text-[var(--interactive)]" aria-hidden="true" />
+                <Sun
+                  className="h-3.5 w-3.5 text-[var(--interactive)]"
+                  aria-hidden="true"
+                />
               ) : (
                 <ScanEye className="h-3.5 w-3.5" aria-hidden="true" />
               )}
@@ -97,7 +101,7 @@ export function Header() {
             <button
               type="button"
               onClick={openContact}
-              className="gallery-control inline-flex items-center gap-1 border-[1.5px] border-[var(--ink)] bg-[var(--ink)] px-3 sm:px-3.5 py-1.5 font-mono text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] uppercase text-[var(--bg)] hover:bg-[var(--accent)] hover:border-[var(--accent)] hover:text-[var(--accent-ink)] cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-[2px] px-2.5 sm:px-3 py-1.5 font-mono text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] uppercase text-[var(--ink)] hover:text-[var(--interactive)] cursor-pointer"
             >
               <span>CONTACT</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -106,12 +110,12 @@ export function Header() {
         </div>
 
         {/* Mobile / Tablet Audience Switch Row */}
-        <div className="flex lg:hidden items-center justify-between gap-2 border-t border-[var(--border)] py-2">
+        <div className="flex lg:hidden items-center justify-between gap-2 pb-2.5">
           <span className="font-mono text-[10px] font-semibold tracking-[0.1em] uppercase text-[var(--muted)] shrink-0">
             VIEW
           </span>
           <div
-            className="grid grid-cols-2 flex-1 max-w-xs rounded-[2px] border-[1.5px] border-[var(--tag-border)] bg-[var(--card)] overflow-hidden divide-x divide-[var(--tag-border)]"
+            className="grid grid-cols-2 flex-1 max-w-xs rounded-[2px] bg-[var(--surface)] p-0.5"
             role="radiogroup"
             aria-label="Audience Framing Mobile"
           >
@@ -120,10 +124,10 @@ export function Header() {
               role="radio"
               aria-checked={lens === "executive"}
               onClick={() => setLens("executive")}
-              className={`px-2 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase text-center cursor-pointer ${
+              className={`rounded-[2px] px-2 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase text-center cursor-pointer ${
                 lens === "executive"
-                  ? "bg-[var(--interactive)] text-[var(--interactive-ink)]"
-                  : "bg-[var(--card)] text-[var(--muted)]"
+                  ? "bg-[var(--card)] text-[var(--ink)] shadow-sm"
+                  : "text-[var(--muted)]"
               }`}
             >
               EXECUTIVE
@@ -133,10 +137,10 @@ export function Header() {
               role="radio"
               aria-checked={lens === "technical"}
               onClick={() => setLens("technical")}
-              className={`px-2 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase text-center cursor-pointer ${
+              className={`rounded-[2px] px-2 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase text-center cursor-pointer ${
                 lens === "technical"
-                  ? "bg-[var(--interactive)] text-[var(--interactive-ink)]"
-                  : "bg-[var(--card)] text-[var(--muted)]"
+                  ? "bg-[var(--card)] text-[var(--ink)] shadow-sm"
+                  : "text-[var(--muted)]"
               }`}
             >
               TECHNICAL

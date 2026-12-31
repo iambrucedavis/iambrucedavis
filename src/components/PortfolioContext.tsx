@@ -18,6 +18,8 @@ interface PortfolioContextValue {
   toggleTheme: () => void;
   lens: AudienceLens;
   setLens: (lens: AudienceLens) => void;
+  pulseScrub: number;
+  setPulseScrub: React.Dispatch<React.SetStateAction<number>>;
   soundEnabled: boolean;
   toggleSound: () => void;
   contactOpen: boolean;
@@ -92,6 +94,7 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
   );
 
   const [lens, setLensState] = useState<AudienceLens>("executive");
+  const [pulseScrub, setPulseScrub] = useState<number>(50);
   const [contactOpen, setContactOpen] = useState<boolean>(false);
   const [discoveredEggs, setDiscoveredEggs] = useState<EasterEggId[]>([]);
   const [lastDiscovered, setLastDiscovered] = useState<EasterEggId | null>(null);
@@ -195,6 +198,8 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
         toggleTheme,
         lens,
         setLens,
+        pulseScrub,
+        setPulseScrub,
         soundEnabled,
         toggleSound,
         contactOpen,

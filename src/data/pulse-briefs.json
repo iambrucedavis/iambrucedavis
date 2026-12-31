@@ -1,0 +1,174 @@
+{
+  "schemaVersion": "1.0.0",
+  "title": "PULSE — Visual Breach & Adversary Time-Scrubber",
+  "campaigns": [
+    {
+      "id": "pulse-01-oauth-trap",
+      "code": "PULSE // 01",
+      "title": "The OAuth Token Trap",
+      "subtitle": "Bypassing MFA via Third-Party App Consent",
+      "framework": "MITRE ATT&CK // T1528",
+      "severity": "CRITICAL",
+      "bluf": "Attackers bypass strong MFA by tricking users into approving over-privileged OAuth apps—gaining silent, persistent cloud access without passwords.",
+      "nodes": [
+        { "id": "user", "label": "Executive Identity", "type": "identity" },
+        { "id": "oauth", "label": "Rogue OAuth App", "type": "bridge" },
+        { "id": "vault", "label": "Cloud Mail & Drive", "type": "target" }
+      ],
+      "timeline": [
+        {
+          "time": "T-00:00",
+          "phase": "BASELINE",
+          "status": "SECURE",
+          "activeNode": "user",
+          "attackEdge": null,
+          "executiveCaption": "MFA and Conditional Access policies protect direct user sign-ins normally.",
+          "technicalCaption": "Entra ID enforces FIDO2 MFA on interactive logins; OAuth user-consent remains unrestricted.",
+          "mitreTag": "BASELINE // ZERO TRUST"
+        },
+        {
+          "time": "T+03:15",
+          "phase": "ENTRY",
+          "status": "COMPROMISED",
+          "activeNode": "oauth",
+          "attackEdge": "user->oauth",
+          "executiveCaption": "An employee clicks a deceptive app-consent prompt, handing a third-party app long-term access keys.",
+          "technicalCaption": "Adversary triggers OAuth 2.0 authorization code flow requesting Mail.ReadWrite and offline_access.",
+          "mitreTag": "T1528 // STEAL APPLICATION ACCESS TOKEN"
+        },
+        {
+          "time": "T+14:40",
+          "phase": "EXFILTRATION",
+          "status": "CRITICAL",
+          "activeNode": "vault",
+          "attackEdge": "oauth->vault",
+          "executiveCaption": "The attacker silently reads sensitive emails and files using the stolen app token—never triggering an MFA alert.",
+          "technicalCaption": "Refresh token replayed via Microsoft Graph API from external ASN; bypasses password reset.",
+          "mitreTag": "T1114.002 // REMOTE EMAIL COLLECTION"
+        },
+        {
+          "time": "T+28:00",
+          "phase": "CONTAINMENT",
+          "status": "LOCKED DOWN",
+          "activeNode": "vault",
+          "attackEdge": "mitigated",
+          "executiveCaption": "Admin consent locks down unverified apps and revokes active tokens, severing attacker access immediately.",
+          "technicalCaption": "Disable user OAuth consent, revoke Service Principal refresh tokens, and enforce CA app-governance policy.",
+          "mitreTag": "CONTROL // NIST PR.AC-4"
+        }
+      ]
+    },
+    {
+      "id": "pulse-02-prompt-injection",
+      "code": "PULSE // 02",
+      "title": "Hijacking the Assistant",
+      "subtitle": "Indirect Prompt Injection in Enterprise AI",
+      "framework": "MITRE ATLAS // AML.T0051",
+      "severity": "HIGH",
+      "bluf": "Hidden instructions inside external documents can hijack autonomous AI assistants—turning helpful summarization tools into silent data-exfiltration agents.",
+      "nodes": [
+        { "id": "doc", "label": "Untrusted Invite / Doc", "type": "entry" },
+        { "id": "agent", "label": "Enterprise AI Agent", "type": "bridge" },
+        { "id": "mcp", "label": "Connected CRM & Tools", "type": "target" }
+      ],
+      "timeline": [
+        {
+          "time": "T-00:00",
+          "phase": "BASELINE",
+          "status": "SECURE",
+          "activeNode": "agent",
+          "attackEdge": null,
+          "executiveCaption": "The AI assistant summarizes internal files and schedules meetings within standard user permissions.",
+          "technicalCaption": "LLM agent connected via MCP server with inherited user RBAC scopes and unrestricted external web fetch.",
+          "mitreTag": "BASELINE // AGENTIC WORKFLOW"
+        },
+        {
+          "time": "T+01:10",
+          "phase": "INJECTION",
+          "status": "COMPROMISED",
+          "activeNode": "doc",
+          "attackEdge": "doc->agent",
+          "executiveCaption": "An external document containing invisible white-on-white instructions is ingested by the AI assistant.",
+          "technicalCaption": "Indirect prompt injection payload parsed inside context window, overriding system prompt boundaries.",
+          "mitreTag": "AML.T0051 // INDIRECT PROMPT INJECTION"
+        },
+        {
+          "time": "T+02:05",
+          "phase": "TOOL ABUSE",
+          "status": "CRITICAL",
+          "activeNode": "mcp",
+          "attackEdge": "agent->mcp",
+          "executiveCaption": "Tricked by the hidden prompt, the AI queries confidential deal records and encodes them into an outbound link.",
+          "technicalCaption": "Agent invokes CRM read tool and exfiltrates JSON payload via markdown image-render URL parameter.",
+          "mitreTag": "AML.T0024 // EXFILTRATION VIA ML TOOL"
+        },
+        {
+          "time": "T+09:30",
+          "phase": "CONTAINMENT",
+          "status": "LOCKED DOWN",
+          "activeNode": "mcp",
+          "attackEdge": "mitigated",
+          "executiveCaption": "Downscoped AI permissions and human-in-the-loop approval gates block unauthorized external data transfers.",
+          "technicalCaption": "Enforce least-privilege MCP tool scopes, strip external markdown image rendering, and gate write/egress actions.",
+          "mitreTag": "CONTROL // NIST AI RMF GOVERN"
+        }
+      ]
+    },
+    {
+      "id": "pulse-03-helpdesk-escalation",
+      "code": "PULSE // 03",
+      "title": "The Help-Desk Pivot",
+      "subtitle": "Social Engineering to Cloud Super-Admin",
+      "framework": "MITRE ATT&CK // T1078",
+      "severity": "CRITICAL",
+      "bluf": "Modern ransomware groups skip malware entirely—impersonating employees at the IT help desk to reset MFA and hijack privileged cloud roles.",
+      "nodes": [
+        { "id": "helpdesk", "label": "IT Support Verification", "type": "entry" },
+        { "id": "idp", "label": "Identity Provider (IdP)", "type": "bridge" },
+        { "id": "cloud", "label": "Production Cloud Tenant", "type": "target" }
+      ],
+      "timeline": [
+        {
+          "time": "T-00:00",
+          "phase": "BASELINE",
+          "status": "SECURE",
+          "activeNode": "idp",
+          "attackEdge": null,
+          "executiveCaption": "Cloud admin accounts are protected by MFA, but IT help-desk recovery relies on basic employee data.",
+          "technicalCaption": "Privileged roles gated behind SSO; help-desk MFA reset workflow lacks phishing-resistant verification.",
+          "mitreTag": "BASELINE // IAM RECOVERY FLOW"
+        },
+        {
+          "time": "T+06:20",
+          "phase": "VISHING",
+          "status": "COMPROMISED",
+          "activeNode": "helpdesk",
+          "attackEdge": "helpdesk->idp",
+          "executiveCaption": "Using public OSINT details, an attacker calls the help desk and convinces support to register a new MFA device.",
+          "technicalCaption": "Adversary leverages OSINT bio data to pass knowledge-based verification and enroll rogue authenticator.",
+          "mitreTag": "T1656 // IMPERSONATION & MFA RESET"
+        },
+        {
+          "time": "T+19:00",
+          "phase": "ESCALATION",
+          "status": "CRITICAL",
+          "activeNode": "cloud",
+          "attackEdge": "idp->cloud",
+          "executiveCaption": "With control of the account, the attacker elevates cloud privileges and accesses production snapshots.",
+          "technicalCaption": "Session hijacked to assume Global Admin / Cloud IAM role and enumerate backup storage buckets.",
+          "mitreTag": "T1078.004 // VALID CLOUD ACCOUNTS"
+        },
+        {
+          "time": "T+45:00",
+          "phase": "CONTAINMENT",
+          "status": "LOCKED DOWN",
+          "activeNode": "cloud",
+          "attackEdge": "mitigated",
+          "executiveCaption": "Video-verified identity checks, Privileged Access Management (PAM), and phishing-resistant keys close the gap.",
+          "technicalCaption": "Enforce FIDO2 hardware keys, PIM/PAM just-in-time elevation, and live video verification for MFA resets.",
+          "mitreTag": "CONTROL // PAM & ZERO TRUST"
+        }
+      ]
+    }
+  ]
+}

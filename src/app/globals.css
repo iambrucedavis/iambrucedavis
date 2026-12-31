@@ -3,30 +3,33 @@
 :root,
 [data-theme="light"] {
   --bg: #f3f4f6;
-  --bg-translucent: rgba(243, 244, 246, 0.92);
+  --bg-translucent: rgba(243, 244, 246, 0.86);
   --card: #ffffff;
-  --card-shadow: 0 12px 32px -12px rgba(17, 19, 21, 0.12),
-    0 2px 6px -1px rgba(17, 19, 21, 0.06);
-  --surface: #ebedf0;
-  --surface-recessed: #dfe2e7;
-  --border: #d5d9e0;
-  --border-strong: #111315;
+  --card-shadow: 0 24px 60px -24px rgba(17, 19, 21, 0.11),
+    0 4px 16px -4px rgba(17, 19, 21, 0.05);
+  --card-shadow-hover: 0 32px 72px -22px rgba(17, 19, 21, 0.16),
+    0 8px 22px -6px rgba(37, 99, 235, 0.08);
+  --surface: #e9ecef;
+  --surface-recessed: #dfe3e8;
+  --border: rgba(17, 19, 21, 0.08);
+  --border-strong: rgba(17, 19, 21, 0.16);
   --ink: #111315;
   --muted: #4b5563;
   --accent: #e11d48;
   --accent-ink: #ffffff;
-  --accent-soft: rgba(225, 29, 72, 0.09);
+  --accent-soft: rgba(225, 29, 72, 0.08);
   --interactive: #2563eb;
   --interactive-ink: #ffffff;
-  --interactive-soft: rgba(37, 99, 235, 0.1);
+  --interactive-soft: rgba(37, 99, 235, 0.09);
   --alert: #e11d48;
   --alert-soft: rgba(225, 29, 72, 0.1);
+  --contained: #059669;
+  --contained-soft: rgba(5, 150, 105, 0.11);
   --warning: #b45309;
   --warning-soft: rgba(180, 83, 9, 0.1);
   --tag-bg: #ffffff;
-  --tag-border: #111315;
-  --tag-shadow: #111315;
-  --frame-shadow: rgba(17, 19, 21, 0.92);
+  --tag-border: rgba(17, 19, 21, 0.16);
+  --tag-shadow: rgba(17, 19, 21, 0.1);
   --code-bg: #0b0b0e;
   --code-ink: #f4f4f5;
   --code-muted: #9ca3af;
@@ -36,14 +39,17 @@
 
 [data-theme="dark"] {
   --bg: #0b0b0e;
-  --bg-translucent: rgba(11, 11, 14, 0.92);
+  --bg-translucent: rgba(11, 11, 14, 0.86);
   --card: #141418;
-  --card-shadow: 0 18px 44px -16px rgba(0, 0, 0, 0.8),
-    0 0 0 1px rgba(234, 179, 8, 0.06);
-  --surface: #101014;
-  --surface-recessed: #070709;
-  --border: rgba(234, 179, 8, 0.18);
-  --border-strong: #eab308;
+  --card-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.82),
+    inset 0 1px 0 0 rgba(234, 179, 8, 0.09);
+  --card-shadow-hover: 0 32px 76px -20px rgba(0, 0, 0, 0.92),
+    0 0 0 1px rgba(234, 179, 8, 0.24),
+    inset 0 1px 0 0 rgba(234, 179, 8, 0.16);
+  --surface: #111116;
+  --surface-recessed: #08080b;
+  --border: rgba(234, 179, 8, 0.15);
+  --border-strong: rgba(234, 179, 8, 0.34);
   --ink: #f4f4f5;
   --muted: #9ca3af;
   --accent: #eab308;
@@ -54,12 +60,13 @@
   --interactive-soft: rgba(234, 179, 8, 0.14);
   --alert: #ef4444;
   --alert-soft: rgba(239, 68, 68, 0.15);
+  --contained: #10b981;
+  --contained-soft: rgba(16, 185, 129, 0.14);
   --warning: #eab308;
   --warning-soft: rgba(234, 179, 8, 0.14);
   --tag-bg: #141418;
-  --tag-border: rgba(234, 179, 8, 0.45);
-  --tag-shadow: rgba(234, 179, 8, 0.32);
-  --frame-shadow: rgba(234, 179, 8, 0.26);
+  --tag-border: rgba(234, 179, 8, 0.25);
+  --tag-shadow: rgba(0, 0, 0, 0.45);
   --code-bg: #070709;
   --code-ink: #f4f4f5;
   --code-muted: #9ca3af;
@@ -76,8 +83,8 @@
 html {
   background-color: var(--bg);
   color: var(--ink);
-  transition: background-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 body {
@@ -94,7 +101,7 @@ footer,
 button,
 a {
   transition-property: background-color, border-color, color, box-shadow, transform, opacity;
-  transition-duration: 200ms;
+  transition-duration: 220ms;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -103,54 +110,77 @@ a {
   outline-offset: 2px;
 }
 
-/* Elevated gallery card with soft spatial shadow in Light & hairline gold in Obsidian Dark */
-.spatial-card {
+/* Museum pedestal surface: borderless ambient shadow in Daylight, tonal obsidian luminance in X-Ray */
+.pedestal-card {
   background-color: var(--card);
-  border: 1px solid var(--border);
   box-shadow: var(--card-shadow);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms ease;
 }
 
-/* Neo-brutalist gallery tag: crisp 1.5px border + playful 3px offset shadow */
-.gallery-tag {
+[data-theme="dark"] .pedestal-card {
+  border: 1px solid rgba(234, 179, 8, 0.14);
+}
+
+.pedestal-card:hover {
+  box-shadow: var(--card-shadow-hover);
+}
+
+/* Soft architectural skill chip — open, scannable, zero brick clutter */
+.skill-chip {
   border-radius: 2px;
-  border: 1.5px solid var(--tag-border);
-  background-color: var(--tag-bg);
+  background-color: var(--card);
   color: var(--ink);
-  box-shadow: 3px 3px 0 0 var(--tag-shadow);
-  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 160ms ease,
-    color 160ms ease;
+  box-shadow: 0 2px 10px -3px rgba(17, 19, 21, 0.08);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease,
+    color 180ms ease;
 }
 
-.gallery-tag:hover {
-  transform: translate(-1.5px, -1.5px);
-  border-color: var(--interactive);
-  box-shadow: 4.5px 4.5px 0 0 var(--interactive);
+[data-theme="dark"] .skill-chip {
+  background-color: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 1px rgba(234, 179, 8, 0.16);
 }
 
-/* Sharp gallery CTA button with offset lift */
-.gallery-cta {
+.skill-chip:hover {
+  transform: translateY(-2px);
+  color: var(--interactive);
+}
+
+/* Primary gallery CTA with soft spatial elevation */
+.primary-cta {
   border-radius: 2px;
-  box-shadow: 3px 3px 0 0 var(--tag-shadow);
-  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 160ms ease,
-    border-color 160ms ease,
-    color 160ms ease;
+  background-color: var(--interactive);
+  color: var(--interactive-ink);
+  box-shadow: 0 10px 26px -10px rgba(37, 99, 235, 0.45);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease,
+    opacity 160ms ease;
 }
 
-.gallery-cta:hover {
-  transform: translate(-1.5px, -1.5px);
-  box-shadow: 4.5px 4.5px 0 0 var(--interactive);
+[data-theme="dark"] .primary-cta {
+  box-shadow: 0 10px 28px -10px rgba(234, 179, 8, 0.35);
 }
 
-.gallery-cta:active {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0 0 var(--tag-shadow);
+.primary-cta:hover {
+  transform: translateY(-2px);
 }
 
-/* Crisp gallery control button */
+.primary-cta:active {
+  transform: translateY(0px);
+}
+
+/* Subtle tactical gold coordinate field in Dark X-Ray only */
+.xray-stage-bg {
+  background: transparent;
+}
+
+[data-theme="dark"] .xray-stage-bg {
+  background-image:
+    radial-gradient(circle at 50% 45%, rgba(234, 179, 8, 0.06), transparent 64%);
+}
+
 .gallery-control {
   border-radius: 2px;
   transition: transform 140ms ease, border-color 160ms ease, background-color 160ms ease, color 160ms ease;
@@ -160,16 +190,36 @@ a {
   transform: translateY(1px);
 }
 
-/* Halftone dot field in Light -> Tactical Gold coordinate grid in Obsidian X-Ray Dark */
+.gallery-tag {
+  border-radius: 2px;
+  background-color: var(--card);
+  color: var(--ink);
+  box-shadow: 0 2px 10px -3px rgba(17, 19, 21, 0.08);
+}
+
+[data-theme="dark"] .gallery-tag {
+  background-color: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 1px rgba(234, 179, 8, 0.16);
+}
+
+.gallery-cta {
+  border-radius: 2px;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+}
+
+.gallery-cta:hover {
+  transform: translateY(-2px);
+}
+
 .gallery-halftone {
-  background-image: radial-gradient(rgba(17, 19, 21, 0.14) 1px, transparent 1px);
-  background-size: 14px 14px;
+  background-image: radial-gradient(rgba(17, 19, 21, 0.1) 1px, transparent 1px);
+  background-size: 16px 16px;
 }
 
 [data-theme="dark"] .gallery-halftone {
   background-image:
-    linear-gradient(to right, rgba(234, 179, 8, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(234, 179, 8, 0.08) 1px, transparent 1px);
+    linear-gradient(to right, rgba(234, 179, 8, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(234, 179, 8, 0.07) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
@@ -187,6 +237,71 @@ a {
 
 .lens-animate {
   animation: lensReveal 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Tactile PULSE Horizontal Time-Scrubber Range Input */
+input[type="range"].pulse-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+}
+
+input[type="range"].pulse-scrubber::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: transparent;
+}
+
+input[type="range"].pulse-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 26px;
+  margin-top: -10px;
+  border-radius: 2px;
+  border: 2px solid var(--scrubber-accent, var(--interactive));
+  background: var(--card);
+  box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.28);
+  cursor: ew-resize;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+input[type="range"].pulse-scrubber::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+input[type="range"].pulse-scrubber::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: transparent;
+}
+
+input[type="range"].pulse-scrubber::-moz-range-thumb {
+  width: 20px;
+  height: 26px;
+  border-radius: 2px;
+  border: 2px solid var(--scrubber-accent, var(--interactive));
+  background: var(--card);
+  box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.28);
+  cursor: ew-resize;
+}
+
+@keyframes pulseBeacon {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.35);
+  }
+}
+
+.pulse-beacon {
+  animation: pulseBeacon 1.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
 /* Native Modal Slide-Over Drawer */
@@ -210,8 +325,8 @@ dialog.dossier-dialog:modal {
 }
 
 dialog.dossier-dialog::backdrop {
-  background: rgba(11, 11, 14, 0.62);
-  backdrop-filter: blur(3px);
+  background: rgba(11, 11, 14, 0.58);
+  backdrop-filter: blur(4px);
   overflow: hidden;
   overscroll-behavior: contain;
   opacity: 0;
