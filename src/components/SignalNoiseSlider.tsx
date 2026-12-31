@@ -124,7 +124,7 @@ export function SignalNoiseSlider() {
             {/* Signal Top Header */}
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3.5 border-b border-[var(--border)]">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center rounded-[2px] border border-[var(--amber)] bg-[var(--amber-soft)] px-2 py-0.5 font-mono text-[10px] font-bold tracking-[0.1em] uppercase text-[var(--amber)]">
+                <span className="inline-flex items-center rounded-[2px] border border-[var(--tag-border)] bg-[var(--surface)] px-2 py-0.5 font-mono text-[10px] font-bold tracking-[0.1em] uppercase text-[var(--ink)]">
                   GLASSBOX {"//"} SIGNAL
                 </span>
                 <span className="font-mono text-[11px] font-medium text-[var(--ink)]">
@@ -168,7 +168,7 @@ export function SignalNoiseSlider() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-2.5">
                     <AlertTriangle
-                      className="h-4 w-4 text-[var(--amber)] shrink-0 mt-0.5"
+                      className="h-4 w-4 text-[var(--warning)] shrink-0 mt-0.5"
                       aria-hidden="true"
                     />
                     <div>
@@ -182,7 +182,7 @@ export function SignalNoiseSlider() {
                       </p>
                     </div>
                   </div>
-                  <span className="font-mono text-[10px] font-bold text-[var(--amber)] shrink-0">
+                  <span className="font-mono text-[10px] font-bold text-[var(--warning)] shrink-0">
                     HIGH
                   </span>
                 </div>
@@ -264,7 +264,7 @@ export function SignalNoiseSlider() {
           className="absolute top-0 bottom-0 -translate-x-1/2 w-8 flex items-center justify-center z-20 cursor-ew-resize group focus-visible:outline-none"
         >
           <div className="w-[2px] h-full bg-[var(--accent)]" />
-          <div className="absolute top-1/2 -translate-y-1/2 h-10 w-6 rounded-[2px] border border-[var(--ink)] bg-[var(--card)] flex items-center justify-center dossier-btn group-focus-visible:ring-2 group-focus-visible:ring-[var(--accent)]">
+          <div className="absolute top-1/2 -translate-y-1/2 h-10 w-6 rounded-[2px] border-[1.5px] border-[var(--tag-border)] bg-[var(--card)] flex items-center justify-center shadow-[2px_2px_0_0_var(--tag-shadow)] group-focus-visible:ring-2 group-focus-visible:ring-[var(--accent)]">
             <GripVertical
               className="h-3.5 w-3.5 text-[var(--accent)]"
               aria-hidden="true"

@@ -52,22 +52,14 @@ export function TopologyCanvas() {
     themeRef.current = theme;
     const mats = matsRef.current;
     if (!mats) return;
-    const isNight = theme === "night";
-    mats.coreMat.color.setHex(isNight ? 0xef4444 : 0xd92b2b);
-    mats.cageMat.color.setHex(isNight ? 0xf59e0b : 0xb45309);
-    mats.safeEdgeMat.color.setHex(isNight ? 0xf59e0b : 0xb45309);
-    mats.riskEdgeMat.color.setHex(isNight ? 0xef4444 : 0xd92b2b);
+    const isDark = theme === "dark";
+    mats.coreMat.color.setHex(0xe11d48);
+    mats.cageMat.color.setHex(isDark ? 0xf5f6f8 : 0x111215);
+    mats.safeEdgeMat.color.setHex(isDark ? 0xf5f6f8 : 0x111215);
+    mats.riskEdgeMat.color.setHex(0xe11d48);
     mats.nodeMats.forEach((m, i) => {
       const isHighRisk = i < 3;
-      m.color.setHex(
-        isHighRisk
-          ? isNight
-            ? 0xef4444
-            : 0xd92b2b
-          : isNight
-            ? 0xf2f1ed
-            : 0x141413
-      );
+      m.color.setHex(isHighRisk ? 0xe11d48 : isDark ? 0xf5f6f8 : 0x111215);
     });
   }, [theme]);
 
@@ -107,11 +99,11 @@ export function TopologyCanvas() {
     const cluster = new THREE.Group();
     scene.add(cluster);
 
-    const isNight = themeRef.current === "night";
+    const isDark = themeRef.current === "dark";
 
     const coreGeo = new THREE.OctahedronGeometry(0.42, 0);
     const coreMat = new THREE.MeshBasicMaterial({
-      color: isNight ? 0xef4444 : 0xd92b2b,
+      color: 0xe11d48,
       wireframe: true,
     });
     disposables.push(coreGeo, coreMat);
@@ -121,23 +113,23 @@ export function TopologyCanvas() {
     const cageGeo = new THREE.IcosahedronGeometry(1.48, 1);
     const cageEdges = new THREE.EdgesGeometry(cageGeo);
     const cageMat = new THREE.LineBasicMaterial({
-      color: isNight ? 0xf59e0b : 0xb45309,
+      color: isDark ? 0xf5f6f8 : 0x111215,
       transparent: true,
-      opacity: 0.52,
+      opacity: 0.45,
     });
     disposables.push(cageGeo, cageEdges, cageMat);
     const cageMesh = new THREE.LineSegments(cageEdges, cageMat);
     cluster.add(cageMesh);
 
     const safeEdgeMat = new THREE.LineBasicMaterial({
-      color: isNight ? 0xf59e0b : 0xb45309,
+      color: isDark ? 0xf5f6f8 : 0x111215,
       transparent: true,
-      opacity: 0.82,
+      opacity: 0.72,
     });
     const riskEdgeMat = new THREE.LineBasicMaterial({
-      color: isNight ? 0xef4444 : 0xd92b2b,
+      color: 0xe11d48,
       transparent: true,
-      opacity: 0.88,
+      opacity: 0.9,
     });
     disposables.push(safeEdgeMat, riskEdgeMat);
 
@@ -165,13 +157,7 @@ export function TopologyCanvas() {
     nodeDirections.forEach((dir, i) => {
       const isHighRisk = i < 3;
       const mat = new THREE.MeshBasicMaterial({
-        color: isHighRisk
-          ? isNight
-            ? 0xef4444
-            : 0xd92b2b
-          : isNight
-            ? 0xf2f1ed
-            : 0x141413,
+        color: isHighRisk ? 0xe11d48 : isDark ? 0xf5f6f8 : 0x111215,
       });
       disposables.push(mat);
       nodeMats.push(mat);
@@ -315,7 +301,7 @@ export function TopologyCanvas() {
       <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-[var(--border)] bg-[var(--card)]">
         <div className="flex items-center gap-2 font-mono text-[10px] font-semibold tracking-[0.11em] uppercase text-[var(--ink)]">
           <span
-            className="h-2 w-2 bg-[var(--amber)] shrink-0"
+            className="h-2 w-2 bg-[var(--accent)] shrink-0"
             aria-hidden="true"
           />
           <span>BLAST-RADIUS TOPOLOGY</span>
@@ -325,9 +311,9 @@ export function TopologyCanvas() {
           type="button"
           onClick={toggleContainment}
           aria-pressed={contained}
-          className={`dossier-btn inline-flex items-center gap-1.5 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase border cursor-pointer ${
+          className={`gallery-control inline-flex items-center gap-1.5 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase border cursor-pointer ${
             contained
-              ? "border-[var(--amber)] bg-[var(--amber)] text-[var(--amber-ink)]"
+              ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--bg)]"
               : "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
           }`}
         >
@@ -346,7 +332,7 @@ export function TopologyCanvas() {
       </div>
 
       {/* 3D Node Cluster Viewport */}
-      <div className="relative flex-1 min-h-[245px] dossier-dots overflow-hidden">
+      <div className="relative flex-1 min-h-[245px] gallery-halftone overflow-hidden">
         {webglReady ? (
           <div
             ref={mountRef}
@@ -376,7 +362,7 @@ export function TopologyCanvas() {
           <span
             className={
               contained
-                ? "text-[var(--amber)] font-bold"
+                ? "text-[var(--ink)] font-bold"
                 : "text-[var(--accent)] font-bold"
             }
           >

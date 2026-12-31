@@ -6,7 +6,7 @@ import { CONTACT_INFO, HERO_CONTENT } from "@/data/portfolio";
 import { usePortfolio } from "./PortfolioContext";
 
 export function Footer() {
-  const { theme, soundEnabled, toggleSound, openDossier, triggerClick } =
+  const { theme, soundEnabled, toggleSound, openContact, triggerClick } =
     usePortfolio();
 
   return (
@@ -15,12 +15,12 @@ export function Footer() {
         {/* Top Footer Control Row */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-8 border-b border-[var(--border)]">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 font-mono text-xs font-bold tracking-[0.12em] uppercase text-[var(--ink)]">
+            <div className="inline-flex items-center gap-2 font-mono text-xs font-bold tracking-[0.1em] uppercase text-[var(--ink)]">
               <span
-                className="h-2.5 w-2.5 rounded-[1px] bg-[var(--accent)]"
+                className="h-2.5 w-2.5 bg-[var(--accent)]"
                 aria-hidden="true"
               />
-              <span>{HERO_CONTENT.fileRef}</span>
+              <span>{HERO_CONTENT.brandMark}</span>
             </div>
             <p className="text-sm text-[var(--muted)] max-w-md">
               Cyber Threat Intelligence &amp; Interactive Security Design.
@@ -28,13 +28,13 @@ export function Footer() {
             </p>
           </div>
 
-          {/* Utility Controls: Audio Mute Toggle + Dossier + Top */}
+          {/* Utility Controls */}
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={toggleSound}
               aria-pressed={soundEnabled}
-              className="dossier-btn inline-flex items-center gap-2 border border-[var(--border-strong)] bg-[var(--card)] px-3.5 py-2 font-mono text-[11px] font-semibold tracking-[0.08em] uppercase text-[var(--ink)] hover:border-[var(--ink)] cursor-pointer"
+              className="gallery-control inline-flex items-center gap-2 border-[1.5px] border-[var(--tag-border)] bg-[var(--card)] px-3.5 py-2 font-mono text-[11px] font-semibold tracking-[0.08em] uppercase text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer"
             >
               {soundEnabled ? (
                 <Volume2
@@ -47,29 +47,29 @@ export function Footer() {
                   aria-hidden="true"
                 />
               )}
-              <span>SWITCH AUDIO: {soundEnabled ? "ON" : "MUTED"}</span>
+              <span>AUDIO: {soundEnabled ? "ON" : "MUTED"}</span>
             </button>
 
             <button
               type="button"
-              onClick={openDossier}
-              className="dossier-btn border border-[var(--border-strong)] bg-[var(--card)] px-3.5 py-2 font-mono text-[11px] font-semibold tracking-[0.08em] uppercase text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
+              onClick={openContact}
+              className="gallery-control border-[1.5px] border-[var(--tag-border)] bg-[var(--card)] px-3.5 py-2 font-mono text-[11px] font-semibold tracking-[0.08em] uppercase text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
             >
-              CONTACT DOSSIER ↗
+              CONTACT &amp; RESUME ↗
             </button>
 
             <a
               href="#top"
               onClick={() => triggerClick("tick")}
               aria-label="Back to top"
-              className="dossier-btn inline-flex items-center justify-center border border-[var(--border-strong)] bg-[var(--card)] p-2 text-[var(--ink)] hover:border-[var(--ink)]"
+              className="gallery-control inline-flex items-center justify-center border-[1.5px] border-[var(--tag-border)] bg-[var(--card)] p-2 text-[var(--ink)] hover:border-[var(--accent)]"
             >
               <ArrowUp className="h-4 w-4" aria-hidden="true" />
             </a>
           </div>
         </div>
 
-        {/* Expandable System Colophon & Provenance Drawer */}
+        {/* Expandable Site Colophon & Provenance */}
         <details
           className="editorial-drawer group rounded-[2px] border border-[var(--border)] bg-[var(--card)]"
           onToggle={() => triggerClick("drawer")}
@@ -80,17 +80,17 @@ export function Footer() {
                 className="h-4 w-4 text-[var(--accent)] transition-transform group-open:rotate-180"
                 aria-hidden="true"
               />
-              <span>SYSTEM COLOPHON &amp; PROVENANCE</span>
+              <span>SITE COLOPHON &amp; BUILD NOTES</span>
             </span>
             <span className="text-[10px] text-[var(--muted)] hidden sm:inline">
-              DECLASSIFIED EDITORIAL SYSTEM
+              HUMAN-DESIGNED · AI-COMPILED
             </span>
           </summary>
 
           <div className="border-t border-[var(--border)] p-5 sm:p-6 grid grid-cols-1 md:grid-cols-3 gap-6 text-xs leading-[1.7] text-[var(--muted)]">
             <div className="space-y-2">
-              <div className="font-mono text-[10px] font-bold tracking-[0.14em] uppercase text-[var(--accent)]">
-                01 {"//"} HUMAN AUTHORSHIP &amp; RESEARCH
+              <div className="font-mono text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--accent)]">
+                01 {"//"} AUTHORSHIP &amp; RESEARCH
               </div>
               <p>
                 Bruce Davis designed the information architecture, threat briefs
@@ -101,30 +101,30 @@ export function Footer() {
             </div>
 
             <div className="space-y-2">
-              <div className="font-mono text-[10px] font-bold tracking-[0.14em] uppercase text-[var(--amber)]">
-                02 {"//"} AI-ASSISTED COMPILATION
+              <div className="font-mono text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--ink)]">
+                02 {"//"} ENGINEERING WORKFLOW
               </div>
               <p>
-                Bruce orchestrated AI engineering tools to compile the Next.js
-                App Router, TypeScript, Tailwind CSS, Three.js blast-radius
-                topology, and Web Audio micro-interactions—reviewing every
-                technical claim and interaction directly.
+                Bruce orchestrated AI coding tools to compile the Next.js App
+                Router, TypeScript, Tailwind CSS, Three.js blast-radius
+                topology, and custom stencil graphics—reviewing every security
+                claim and interaction directly.
               </p>
             </div>
 
             <div className="space-y-2">
-              <div className="font-mono text-[10px] font-bold tracking-[0.14em] uppercase text-[var(--ink)]">
-                03 {"//"} DOSSIER VISUAL SPECIFICATION
+              <div className="font-mono text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--ink)]">
+                03 {"//"} VISUAL SYSTEM
               </div>
               <ul className="font-mono text-[11px] space-y-1 text-[var(--ink)]/90">
                 <li>DISPLAY: Space Grotesk</li>
                 <li>BODY: Plus Jakarta Sans</li>
-                <li>METADATA: JetBrains Mono</li>
+                <li>MONO: JetBrains Mono</li>
                 <li>
                   THEME:{" "}
-                  {theme === "daylight"
-                    ? "Daylight Dossier (#F5F4F0 / #D92B2B / #B45309)"
-                    : "Night Operations (#111214 / #EF4444 / #F59E0B)"}
+                  {theme === "light"
+                    ? "Gallery Light (#FAFAFA / #111215 / #E11D48)"
+                    : "Studio Dark (#0D0E11 / #F5F6F8 / #E11D48)"}
                 </li>
               </ul>
             </div>
@@ -133,9 +133,7 @@ export function Footer() {
 
         {/* Bottom Copyright Bar */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-1 font-mono text-[11px] tracking-[0.08em] uppercase text-[var(--muted)]">
-          <span>
-            © 2026 {CONTACT_INFO.name.toUpperCase()} · FILE REF IBD-2026
-          </span>
+          <span>© 2026 {CONTACT_INFO.name.toUpperCase()}</span>
           <div className="flex flex-wrap items-center gap-4">
             <a
               href={CONTACT_INFO.glassbox}

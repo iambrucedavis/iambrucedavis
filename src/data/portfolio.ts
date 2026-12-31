@@ -1,5 +1,5 @@
 export type AudienceLens = "executive" | "technical";
-export type SurfaceTheme = "daylight" | "night";
+export type SurfaceTheme = "light" | "dark";
 
 export interface DualCopy {
   executive: string;
@@ -7,48 +7,49 @@ export interface DualCopy {
 }
 
 export const HERO_CONTENT = {
-  fileRef: "FILE REF: IBD-2026 // CHARLOTTE, NC",
-  credentialsLine: "PMP • ISC2 CC • 15+ YRS ENTERPRISE IAM & SECURITY DESIGN",
+  brandMark: "BRUCE DAVIS // SECURITY & THREAT DESIGN",
+  eyebrow:
+    "CHARLOTTE, NC • PMP • ISC2 CC • 15+ YRS ENTERPRISE IAM & SECURITY ARCHITECTURE",
   headline: "Cyber Threat Intelligence & Interactive Security Design.",
   subheadline:
     "I turn breaking cyber threats and complex identity risks into clear, interactive visual tools that help teams see—and stop—modern attacks.",
-  redactedHighlights: [
-    { label: "MITRE ATT&CK", tone: "crimson" as const },
-    { label: "MITRE ATLAS", tone: "amber" as const },
-    { label: "NIST AI RMF", tone: "crimson" as const },
-    { label: "ENTRA ID · PAM", tone: "neutral" as const },
-    { label: "HASHICORP VAULT", tone: "neutral" as const },
+  skills: [
+    "IDENTITY & IAM",
+    "AI AGENT SECURITY",
+    "THREAT INTELLIGENCE",
+    "CLOUD GOVERNANCE",
+    "HASHICORP VAULT",
   ],
   pedigree: [
     {
       org: "BANK OF AMERICA",
       role: "Enterprise IAM & HashiCorp Vault",
-      code: "TENURE 01",
+      code: "01",
     },
     {
       org: "WELLS FARGO",
       role: "IAM & SharePoint UAT",
-      code: "TENURE 02",
+      code: "02",
     },
     {
       org: "STARBUCKS",
       role: "Enterprise Identity Operations",
-      code: "TENURE 03",
+      code: "03",
     },
   ],
 } as const;
 
 export const FEATURED_PROJECT = {
-  fileCode: "EXHIBIT 01 // FEATURED PROJECT",
+  sectionCode: "01 // FEATURED PROJECT",
   status: "LIVE INTERACTIVE DEMO",
   title: "GLASSBOX — Interactive AI & Cloud Permission Auditor",
   liveUrl: "https://glassbox.iambrucedavis.com",
-  liveLabel: "Launch Live Demo",
+  liveLabel: "Launch GLASSBOX Live Demo",
   tags: [
-    { label: "NON-HUMAN IDENTITY", tone: "crimson" as const },
-    { label: "OWASP LLM06", tone: "amber" as const },
-    { label: "ENTRA ID / GCP", tone: "neutral" as const },
-    { label: "MCP GUARDRAILS", tone: "neutral" as const },
+    "NON-HUMAN IDENTITY",
+    "OWASP LLM06",
+    "ENTRA ID / GCP",
+    "MCP GUARDRAILS",
   ],
   framing: {
     executive:
@@ -75,29 +76,29 @@ export const FEATURED_PROJECT = {
   ],
 } as const;
 
-export interface SupportingDossier {
+export interface SupportingProject {
   id: string;
-  fileCode: string;
+  code: string;
   title: string;
-  frameworkTag: string;
+  tag: string;
   summary: DualCopy;
   drawerLabel: string;
   bullets: { heading: string; detail: DualCopy }[];
 }
 
-export const SUPPORTING_DOSSIERS: SupportingDossier[] = [
+export const SUPPORTING_PROJECTS: SupportingProject[] = [
   {
     id: "mcp-oauth-guardrails",
-    fileCode: "EXHIBIT 02 // AGENTIC AI",
+    code: "02 // AGENTIC AI",
     title: "AI Agent & MCP Permission Guardrails",
-    frameworkTag: "RFC 8693 · HITL",
+    tag: "RFC 8693 · HITL",
     summary: {
       executive:
         "Keeps autonomous AI assistants within strict boundaries—issuing short-lived access passes and pausing for human approval before sending data, moving money, or modifying files.",
       technical:
         "Enforces OAuth 2.0 RFC 8693 Token Exchange with explicit actor (act) claims across MCP servers, downscoping permissions per tool call with cryptographic human-in-the-loop gates.",
     },
-    drawerLabel: "OPEN ARCHITECTURE BRIEF // RFC 8693 & HITL",
+    drawerLabel: "VIEW ARCHITECTURE DETAILS // RFC 8693 & HITL",
     bullets: [
       {
         heading: "Short-Lived Scoped Tokens",
@@ -121,16 +122,16 @@ export const SUPPORTING_DOSSIERS: SupportingDossier[] = [
   },
   {
     id: "enterprise-vault-governance",
-    fileCode: "EXHIBIT 03 // ENTERPRISE IAM",
+    code: "03 // ENTERPRISE IAM",
     title: "Password & HashiCorp Vault Access Governance",
-    frameworkTag: "VAULT · CYBERARK · PMP",
+    tag: "VAULT · CYBERARK · PMP",
     summary: {
       executive:
         "15+ years modernizing business access at Bank of America, Wells Fargo, and Starbucks—eliminating static passwords, rotating keys automatically, and delivering zero-downtime cutovers.",
       technical:
         "Architected dynamic secret rotation pipelines using HashiCorp Vault engines and CyberArk PAM safes, reconciling service accounts through structured SharePoint UAT gates and audit traceability.",
     },
-    drawerLabel: "OPEN DELIVERY BRIEF // VAULT & CUTOVERS",
+    drawerLabel: "VIEW DELIVERY CASE STUDY // VAULT & CUTOVERS",
     bullets: [
       {
         heading: "Automated Secret Lifecycle",
@@ -160,7 +161,6 @@ export interface IntelligenceBrief {
   categoryLabel: string;
   title: string;
   framework: string;
-  frameworkTone: "crimson" | "amber";
   techniqueId: string;
   severity: "CRITICAL" | "HIGH";
   summary: DualCopy;
@@ -177,7 +177,6 @@ export const INTELLIGENCE_BRIEFS: IntelligenceBrief[] = [
     title:
       "Brief 01: The OAuth Token Trap — How Attackers Bypass MFA in Cloud Apps",
     framework: "MITRE ATT&CK",
-    frameworkTone: "crimson",
     techniqueId: "T1528 · STEAL APPLICATION ACCESS TOKEN",
     severity: "CRITICAL",
     summary: {
@@ -207,7 +206,6 @@ export const INTELLIGENCE_BRIEFS: IntelligenceBrief[] = [
     title:
       "Brief 02: Hijacking the Assistant — Indirect Prompt Injection in Enterprise AI",
     framework: "MITRE ATLAS",
-    frameworkTone: "amber",
     techniqueId: "AML.T0051.001 · INDIRECT PROMPT INJECTION",
     severity: "CRITICAL",
     summary: {
@@ -237,7 +235,6 @@ export const INTELLIGENCE_BRIEFS: IntelligenceBrief[] = [
     title:
       "Brief 03: Shadow AI & Vendor Risk — Vetting New AI Tools Before Adoption",
     framework: "NIST AI RMF",
-    frameworkTone: "crimson",
     techniqueId: "MAP 4.1 · THIRD-PARTY AI RISK",
     severity: "HIGH",
     summary: {

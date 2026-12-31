@@ -1,0 +1,125 @@
+{
+  "schemaVersion": "1.0.0",
+  "framework": "NIST AI RMF 1.0 / MITRE ATLAS / OSINT Vetting",
+  "vendors": [
+    {
+      "id": "v-01-notepulse",
+      "codename": "DOSSIER // SV-01",
+      "vendorName": "NotePulse AI",
+      "category": "Autonomous Meeting & CRM Assistant",
+      "requestedBy": "Enterprise Sales & Executive Ops",
+      "verdict": "BLOCK",
+      "riskScore": 84,
+      "executiveSummary": "High-risk Shadow AI tool requesting unrestricted read/write access to executive calendars, emails, and CRM records while retaining customer audio transcripts for model training by default.",
+      "technicalSummary": "OAuth consent screen requests offline_access, Mail.ReadWrite, and Calendars.ReadWrite across all tenant users. Privacy policy permits secondary model fine-tuning unless an Enterprise DPA is manually executed.",
+      "osintSignals": [
+        {
+          "source": "WHOIS & Corporate Registry",
+          "finding": "Domain registered 7 months ago; parent holding entity domiciled outside primary data residency jurisdiction.",
+          "severity": "HIGH"
+        },
+        {
+          "source": "Public Breach & CVE Telemetry",
+          "finding": "Exposed S3 staging bucket disclosed by independent researcher 60 days ago; no public SOC 2 Type II attestation.",
+          "severity": "CRITICAL"
+        },
+        {
+          "source": "Sub-Processor Footprint",
+          "finding": "Routes audio transcription through 3 unlisted third-party inference APIs without zero-data-retention agreements.",
+          "severity": "HIGH"
+        }
+      ],
+      "permissionBlastRadius": [
+        {
+          "scope": "Mail.ReadWrite (Tenant-Wide)",
+          "risk": "Allows silent exfiltration or modification of executive correspondence if vendor OAuth token is compromised.",
+          "mitreMapping": "MITRE ATT&CK T1528 (Steal Application Access Token)"
+        },
+        {
+          "scope": "Unfiltered Prompt Context Ingestion",
+          "risk": "External calendar invites containing hidden instructions could trigger indirect prompt injection and data forwarding.",
+          "mitreMapping": "MITRE ATLAS AML.T0051 (LLM Prompt Injection)"
+        }
+      ],
+      "guardrails": [
+        "Block unverified OAuth app consent in Entra ID immediately.",
+        "Require signed Zero-Data-Retention (ZDR) addendum before pilot review.",
+        "Restrict pilot deployment to isolated sandbox accounts with read-only calendar scopes."
+      ]
+    },
+    {
+      "id": "v-02-codeforge",
+      "codename": "DOSSIER // SV-02",
+      "vendorName": "CodeForge Copilot Pro",
+      "category": "IDE Autonomous Code & Repo Agent",
+      "requestedBy": "Platform Engineering",
+      "verdict": "APPROVE WITH GUARDRAILS",
+      "riskScore": 46,
+      "executiveSummary": "Reputable engineering tool with strong encryption and SOC 2 compliance, but requires strict repository scoping so proprietary source code and secrets are not indexed into shared cloud context.",
+      "technicalSummary": "Supports SAML SSO and Zero-Data-Retention inference endpoints, but default agent mode allows arbitrary terminal command execution and broad GitHub organization token inheritance.",
+      "osintSignals": [
+        {
+          "source": "Corporate & Security Posture",
+          "finding": "Established 4-year vendor with verified SOC 2 Type II, ISO 27001, and active bug bounty program.",
+          "severity": "LOW"
+        },
+        {
+          "source": "Threat Advisory Feed",
+          "finding": "Recent advisory noted malicious repository config files could hijack autonomous agent shell commands.",
+          "severity": "MEDIUM"
+        }
+      ],
+      "permissionBlastRadius": [
+        {
+          "scope": "GitHub Org Repo Read/Write",
+          "risk": "Over-scoped developer PATs allow the agent to read private infrastructure-as-code repositories.",
+          "mitreMapping": "MITRE ATT&CK T1552 (Unsecured Credentials)"
+        },
+        {
+          "scope": "Autonomous Shell Execution",
+          "risk": "Prompt injection inside untrusted README files can execute local developer workstation commands.",
+          "mitreMapping": "MITRE ATLAS AML.T0054 (LLM Jailbreak / Tool Abuse)"
+        }
+      ],
+      "guardrails": [
+        "Enforce Enterprise Zero-Data-Retention (ZDR) toggle via central admin policy.",
+        "Disable autonomous shell execution; require human-in-the-loop approval for all terminal commands.",
+        "Scope repository access strictly to non-production feature branches."
+      ]
+    },
+    {
+      "id": "v-03-finbrief",
+      "codename": "DOSSIER // SV-03",
+      "vendorName": "FinBrief Analyst AI",
+      "category": "Financial Document & Earnings Summarizer",
+      "requestedBy": "Corporate Strategy & FP&A",
+      "verdict": "APPROVE",
+      "riskScore": 18,
+      "executiveSummary": "Low-risk, single-tenant SaaS deployment with verified zero-data-retention guarantees, customer-managed encryption keys, and strictly read-only document ingestion.",
+      "technicalSummary": "Runs inside isolated VPC inference containers with no external network egress, strict RBAC document partitioning, and verified NIST AI RMF alignment.",
+      "osintSignals": [
+        {
+          "source": "Compliance & Audit Registry",
+          "finding": "Verified SOC 2 Type II, ISO 42001 (AI Management), and clean 3-year public security history.",
+          "severity": "LOW"
+        },
+        {
+          "source": "Data Lineage Check",
+          "finding": "Zero third-party sub-processors for model inference; all embeddings purged immediately upon session close.",
+          "severity": "LOW"
+        }
+      ],
+      "permissionBlastRadius": [
+        {
+          "scope": "Scoped SharePoint Folder Read-Only",
+          "risk": "Minimal blast radius; access restricted strictly to pre-approved public/internal financial folders.",
+          "mitreMapping": "MITRE ATLAS AML.T0024 (Exfiltration via ML Inference API — Mitigated)"
+        }
+      ],
+      "guardrails": [
+        "Enforce SSO via Entra ID with Conditional Access device compliance.",
+        "Maintain read-only RBAC group mapping for quarterly financial review folders."
+      ]
+    }
+  ]
+}

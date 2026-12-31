@@ -15,15 +15,12 @@ interface PortfolioContextValue {
   setTheme: (theme: SurfaceTheme) => void;
   toggleTheme: () => void;
   lens: AudienceLens;
-  lensGeneration: number;
   setLens: (lens: AudienceLens) => void;
-  declassifiedAll: boolean;
-  toggleDeclassifiedAll: () => void;
   soundEnabled: boolean;
   toggleSound: () => void;
-  dossierOpen: boolean;
-  openDossier: () => void;
-  closeDossier: () => void;
+  contactOpen: boolean;
+  openContact: () => void;
+  closeContact: () => void;
   triggerClick: (kind?: ClickKind) => void;
 }
 
@@ -47,18 +44,18 @@ function notifyPrefs(): void {
 
 function getThemeSnapshot(): SurfaceTheme {
   const attr = document.documentElement.dataset.theme;
-  if (attr === "night" || attr === "daylight") return attr;
+  if (attr === "dark" || attr === "light") return attr;
   try {
-    const saved = localStorage.getItem("bd-dossier-theme");
-    if (saved === "night" || saved === "daylight") return saved;
+    const saved = localStorage.getItem("bd-gallery-theme");
+    if (saved === "dark" || saved === "light") return saved;
   } catch {
     // ignore storage errors
   }
-  return "daylight";
+  return "light";
 }
 
 function getThemeServerSnapshot(): SurfaceTheme {
-  return "daylight";
+  return "light";
 }
 
 function getSoundSnapshot(): boolean {
@@ -86,9 +83,7 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
   );
 
   const [lens, setLensState] = useState<AudienceLens>("executive");
-  const [lensGeneration, setLensGeneration] = useState<number>(0);
-  const [declassifiedAll, setDeclassifiedAll] = useState<boolean>(false);
-  const [dossierOpen, setDossierOpen] = useState<boolean>(false);
+  const [contactOpen, setContactOpen] = useState<boolean>(false);
 
   const triggerClick = useCallback(
     (kind: ClickKind = "toggle") => {
@@ -103,7 +98,7 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
     (next: SurfaceTheme) => {
       document.documentElement.dataset.theme = next;
       try {
-        localStorage.setItem("bd-dossier-theme", next);
+        localStorage.setItem("bd-gallery-theme", next);
       } catch {
         // ignore storage errors
       }
@@ -116,27 +111,19 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
   );
 
   const toggleTheme = useCallback(() => {
-    setTheme(theme === "daylight" ? "night" : "daylight");
+    setTheme(theme === "light" ? "dark" : "light");
   }, [theme, setTheme]);
 
   const setLens = useCallback(
     (next: AudienceLens) => {
       if (next === lens) return;
       setLensState(next);
-      setLensGeneration((g) => g + 1);
       if (soundEnabled) {
         playMechanicalClick("toggle");
       }
     },
     [lens, soundEnabled]
   );
-
-  const toggleDeclassifiedAll = useCallback(() => {
-    setDeclassifiedAll((prev) => !prev);
-    if (soundEnabled) {
-      playMechanicalClick("toggle");
-    }
-  }, [soundEnabled]);
 
   const toggleSound = useCallback(() => {
     const next = !soundEnabled;
@@ -151,13 +138,13 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
     }
   }, [soundEnabled]);
 
-  const openDossier = useCallback(() => {
+  const openContact = useCallback(() => {
     if (soundEnabled) playMechanicalClick("drawer");
-    setDossierOpen(true);
+    setContactOpen(true);
   }, [soundEnabled]);
 
-  const closeDossier = useCallback(() => {
-    setDossierOpen(false);
+  const closeContact = useCallback(() => {
+    setContactOpen(false);
   }, []);
 
   return (
@@ -167,15 +154,12 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
         setTheme,
         toggleTheme,
         lens,
-        lensGeneration,
         setLens,
-        declassifiedAll,
-        toggleDeclassifiedAll,
         soundEnabled,
         toggleSound,
-        dossierOpen,
-        openDossier,
-        closeDossier,
+        contactOpen,
+        openContact,
+        closeContact,
         triggerClick,
       }}
     >

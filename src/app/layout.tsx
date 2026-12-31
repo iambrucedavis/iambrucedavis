@@ -29,37 +29,35 @@ const jetBrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title:
-    "Bruce Davis // Cyber Threat Intelligence & Interactive Security Design",
+  title: "Bruce Davis // Security & Threat Design",
   description:
-    "FILE REF: IBD-2026 — Bruce Davis turns breaking cyber threats and complex identity risks into clear, interactive visual tools that help teams see—and stop—modern attacks.",
+    "Bruce Davis turns breaking cyber threats and complex identity risks into clear, interactive visual tools that help teams see—and stop—modern attacks.",
   metadataBase: new URL("https://www.iambrucedavis.com"),
   openGraph: {
-    title:
-      "Bruce Davis // Cyber Threat Intelligence & Interactive Security Design",
+    title: "Bruce Davis // Security & Threat Design",
     description:
-      "Interactive AI & cloud security tools, GLASSBOX permission auditor, and practical threat intelligence briefs.",
+      "Cyber threat intelligence, interactive AI & cloud security tools, and 15+ years of enterprise IAM architecture.",
     url: "https://www.iambrucedavis.com",
-    siteName: "Bruce Davis // IBD-2026",
+    siteName: "Bruce Davis // Security & Threat Design",
     type: "website",
   },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F5F4F0" },
-    { media: "(prefers-color-scheme: dark)", color: "#111214" },
+    { media: "(prefers-color-scheme: light)", color: "#FAFAFA" },
+    { media: "(prefers-color-scheme: dark)", color: "#0D0E11" },
   ],
 };
 
 const themeInitScript = `
 (function() {
   try {
-    var saved = localStorage.getItem('bd-dossier-theme');
-    var theme = (saved === 'night' || saved === 'daylight') ? saved : 'daylight';
+    var saved = localStorage.getItem('bd-gallery-theme');
+    var theme = (saved === 'dark' || saved === 'light') ? saved : 'light';
     document.documentElement.dataset.theme = theme;
   } catch (e) {
-    document.documentElement.dataset.theme = 'daylight';
+    document.documentElement.dataset.theme = 'light';
   }
 })();
 `;
@@ -72,7 +70,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme="daylight"
+      data-theme="light"
       suppressHydrationWarning
       className={`${spaceGrotesk.variable} ${plusJakartaSans.variable} ${jetBrainsMono.variable} h-full scroll-smooth antialiased`}
     >

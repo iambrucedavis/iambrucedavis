@@ -2,10 +2,8 @@
 
 import React from "react";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
-import { FEATURED_PROJECT, SUPPORTING_DOSSIERS } from "@/data/portfolio";
-import { DossierCrosshairs } from "./DossierCrosshairs";
+import { FEATURED_PROJECT, SUPPORTING_PROJECTS } from "@/data/portfolio";
 import { usePortfolio } from "./PortfolioContext";
-import { RedactionReveal } from "./RedactionReveal";
 import { SignalNoiseSlider } from "./SignalNoiseSlider";
 import { TopologyCanvas } from "./TopologyCanvas";
 
@@ -16,18 +14,14 @@ export function FeaturedArtifactSection() {
     <section
       id="featured"
       aria-labelledby="featured-heading"
-      className="relative border-b border-[var(--border)]"
+      className="border-b border-[var(--border)]"
     >
-      <DossierCrosshairs bottom />
-
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-10">
           <div>
-            <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.14em] uppercase text-[var(--accent)] mb-2.5">
-              <span>SECTION 01</span>
-              <span className="text-[var(--muted)]">{"//"}</span>
-              <span className="text-[var(--muted)]">FEATURED ARTIFACT</span>
+            <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.12em] uppercase text-[var(--accent)] mb-2.5">
+              <span>{FEATURED_PROJECT.sectionCode}</span>
             </div>
             <h2
               id="featured-heading"
@@ -39,26 +33,27 @@ export function FeaturedArtifactSection() {
 
           <p className="font-mono text-xs text-[var(--muted)] max-w-md leading-relaxed">
             Built to close the gap between raw cloud permissions and clear
-            decision-making—flip between Executive and Technical framing below.
+            decision-making—toggle between Executive and Technical framing below.
           </p>
         </div>
 
         {/* Flagship Featured Project Card: GLASSBOX */}
-        <article className="relative rounded-[2px] border border-[var(--border)] bg-[var(--card)]">
-          {/* Card Dossier Header + Dual Executive vs. Technical Switch */}
+        <article className="rounded-[2px] border-[1.5px] border-[var(--tag-border)] bg-[var(--card)] shadow-[5px_5px_0_0_var(--frame-shadow)]">
+          {/* Card Header + Inline Executive / Technical Framing Toggle */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface)] px-5 sm:px-7 py-3.5">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="font-mono text-[11px] font-bold tracking-[0.12em] uppercase text-[var(--accent)]">
-                {FEATURED_PROJECT.fileCode}
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="h-2 w-2 bg-[var(--accent)]" aria-hidden="true" />
+              <span className="font-mono text-[11px] font-bold tracking-[0.11em] uppercase text-[var(--ink)]">
+                GLASSBOX
               </span>
-              <span className="rounded-[2px] border border-[var(--amber)] bg-[var(--amber-soft)] px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.1em] uppercase text-[var(--amber)]">
+              <span className="rounded-[2px] border border-[var(--accent)] bg-[var(--accent-soft)] px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.09em] uppercase text-[var(--accent)]">
                 {FEATURED_PROJECT.status}
               </span>
             </div>
 
-            {/* Inline Executive vs. Technical Framing Toggle */}
+            {/* Crisp Modern Gallery Framing Switch */}
             <div
-              className="inline-flex items-center rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)] p-0.5"
+              className="inline-flex items-center rounded-[2px] border-[1.5px] border-[var(--tag-border)] bg-[var(--card)] overflow-hidden divide-x divide-[var(--tag-border)]"
               role="radiogroup"
               aria-label="GLASSBOX Framing Mode"
             >
@@ -67,26 +62,26 @@ export function FeaturedArtifactSection() {
                 role="radio"
                 aria-checked={lens === "executive"}
                 onClick={() => setLens("executive")}
-                className={`rounded-[2px] px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase cursor-pointer ${
+                className={`px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase cursor-pointer ${
                   lens === "executive"
                     ? "bg-[var(--ink)] text-[var(--bg)]"
-                    : "text-[var(--muted)] hover:text-[var(--ink)]"
+                    : "bg-[var(--card)] text-[var(--muted)] hover:text-[var(--ink)]"
                 }`}
               >
-                EXECUTIVE FRAMING
+                EXECUTIVE
               </button>
               <button
                 type="button"
                 role="radio"
                 aria-checked={lens === "technical"}
                 onClick={() => setLens("technical")}
-                className={`rounded-[2px] px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase cursor-pointer ${
+                className={`px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase cursor-pointer ${
                   lens === "technical"
                     ? "bg-[var(--ink)] text-[var(--bg)]"
-                    : "text-[var(--muted)] hover:text-[var(--ink)]"
+                    : "bg-[var(--card)] text-[var(--muted)] hover:text-[var(--ink)]"
                 }`}
               >
-                TECHNICAL FRAMING
+                TECHNICAL
               </button>
             </div>
           </div>
@@ -112,22 +107,22 @@ export function FeaturedArtifactSection() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => triggerClick("tick")}
-                className="dossier-btn inline-flex items-center gap-2 border border-[var(--accent)] bg-[var(--accent)] px-5 py-3 font-mono text-xs font-semibold tracking-[0.09em] uppercase text-[var(--accent-ink)] hover:opacity-90 shrink-0 self-start"
+                className="gallery-cta inline-flex items-center gap-2 border-[1.5px] border-[var(--accent)] bg-[var(--accent)] px-5 py-3 font-mono text-xs font-semibold tracking-[0.09em] uppercase text-[var(--accent-ink)] shrink-0 self-start"
               >
                 <span>{FEATURED_PROJECT.liveLabel}</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
 
-            {/* Highlight Tags with Interactive Redaction Reveal */}
-            <div className="flex flex-wrap items-center gap-2">
-              {FEATURED_PROJECT.tags.map((tag, idx) => (
-                <RedactionReveal
-                  key={tag.label}
-                  label={tag.label}
-                  tone={tag.tone}
-                  defaultRevealed={idx < 2}
-                />
+            {/* Always-Visible Neo-Brutalist Project Tags */}
+            <div className="flex flex-wrap items-center gap-2.5">
+              {FEATURED_PROJECT.tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="gallery-tag inline-flex items-center px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.09em] uppercase cursor-default"
+                >
+                  {tag}
+                </span>
               ))}
             </div>
 
@@ -160,34 +155,32 @@ export function FeaturedArtifactSection() {
           </div>
         </article>
 
-        {/* Supporting Exhibits (2-Column Compact Dossiers) */}
-        <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {SUPPORTING_DOSSIERS.map((exhibit) => (
+        {/* Supporting Projects (2-Column Grid) */}
+        <div className="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {SUPPORTING_PROJECTS.map((project) => (
             <article
-              key={exhibit.id}
+              key={project.id}
               className="rounded-[2px] border border-[var(--border)] bg-[var(--card)] flex flex-col justify-between"
             >
               <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-5 py-3">
                 <span className="font-mono text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--ink)]">
-                  {exhibit.fileCode}
+                  {project.code}
                 </span>
-                <RedactionReveal
-                  label={exhibit.frameworkTag}
-                  tone="amber"
-                  defaultRevealed
-                />
+                <span className="gallery-tag px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase cursor-default">
+                  {project.tag}
+                </span>
               </div>
 
               <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-5">
                 <div className="space-y-2.5">
                   <h3 className="font-display font-bold text-xl leading-snug tracking-[-0.02em] text-[var(--ink)]">
-                    {exhibit.title}
+                    {project.title}
                   </h3>
                   <p
-                    key={`${exhibit.id}-${lens}`}
+                    key={`${project.id}-${lens}`}
                     className="lens-animate text-sm leading-[1.68] text-[var(--muted)]"
                   >
-                    {exhibit.summary[lens]}
+                    {project.summary[lens]}
                   </p>
                 </div>
 
@@ -201,12 +194,12 @@ export function FeaturedArtifactSection() {
                         className="h-4 w-4 text-[var(--accent)] transition-transform group-open:rotate-180"
                         aria-hidden="true"
                       />
-                      <span>{exhibit.drawerLabel}</span>
+                      <span>{project.drawerLabel}</span>
                     </span>
                   </summary>
 
                   <div className="border-t border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
-                    {exhibit.bullets.map((b) => (
+                    {project.bullets.map((b) => (
                       <div
                         key={b.heading}
                         className="border-l-2 border-[var(--accent)] pl-3"

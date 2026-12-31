@@ -1,163 +1,109 @@
 "use client";
 
 import React from "react";
-import { ArrowUpRight, Eye, EyeOff } from "lucide-react";
+import { ArrowUpRight, Moon, Sun } from "lucide-react";
 import { usePortfolio } from "./PortfolioContext";
 
 export function Header() {
-  const {
-    theme,
-    toggleTheme,
-    lens,
-    setLens,
-    declassifiedAll,
-    toggleDeclassifiedAll,
-    openDossier,
-  } = usePortfolio();
+  const { theme, toggleTheme, lens, setLens, openContact } = usePortfolio();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg-translucent)] backdrop-blur-sm">
+    <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg-translucent)] backdrop-blur-md">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         {/* Primary Header Row */}
-        <div className="flex h-14 sm:h-16 items-center justify-between gap-2 sm:gap-3">
-          {/* Top-Left Dossier Identity */}
+        <div className="flex h-15 sm:h-16 items-center justify-between gap-2 sm:gap-4">
+          {/* Top-Left Clean Brand Mark */}
           <a
             href="#top"
-            className="group inline-flex items-center gap-2 font-mono text-[11px] sm:text-xs font-bold tracking-[0.06em] sm:tracking-[0.12em] uppercase text-[var(--ink)] shrink-0"
+            className="group inline-flex items-center gap-2 font-mono text-[11px] sm:text-xs font-bold tracking-[0.06em] sm:tracking-[0.1em] uppercase text-[var(--ink)] shrink-0"
           >
             <span
-              className="inline-block h-2.5 w-2.5 rounded-[1px] bg-[var(--accent)] shrink-0"
+              className="inline-block h-2.5 w-2.5 bg-[var(--accent)] shrink-0 transition-transform group-hover:rotate-45"
               aria-hidden="true"
             />
             <span>BRUCE DAVIS</span>
-            <span className="text-[var(--muted)] hidden sm:inline" aria-hidden="true">
+            <span
+              className="hidden sm:inline text-[var(--muted)] font-normal"
+              aria-hidden="true"
+            >
               {"//"}
             </span>
-            <span className="text-[var(--muted)] hidden sm:inline group-hover:text-[var(--ink)]">
-              IBD-2026
+            <span className="hidden sm:inline text-[var(--muted)] font-medium group-hover:text-[var(--ink)]">
+              SECURITY &amp; THREAT DESIGN
             </span>
           </a>
 
-          {/* Center Tactile Audience Switch (Desktop) */}
+          {/* Center Clean Gallery Audience Toggle [ EXECUTIVE | TECHNICAL ] (Desktop) */}
           <div
             className="hidden lg:flex items-center"
             role="radiogroup"
             aria-label="Audience Framing"
           >
-            <div className="inline-flex items-center rounded-[2px] border border-[var(--border)] bg-[var(--surface)] p-0.5">
+            <div className="inline-flex items-center rounded-[2px] border-[1.5px] border-[var(--tag-border)] bg-[var(--card)] overflow-hidden divide-x divide-[var(--tag-border)]">
               <button
                 type="button"
                 role="radio"
                 aria-checked={lens === "executive"}
                 onClick={() => setLens("executive")}
-                className={`rounded-[2px] px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-[0.09em] uppercase cursor-pointer active:translate-y-[1px] ${
+                className={`px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-[0.09em] uppercase cursor-pointer ${
                   lens === "executive"
-                    ? "bg-[var(--card)] text-[var(--ink)] border border-[var(--ink)] dossier-btn"
-                    : "text-[var(--muted)] hover:text-[var(--ink)] border border-transparent"
+                    ? "bg-[var(--ink)] text-[var(--bg)]"
+                    : "bg-[var(--card)] text-[var(--muted)] hover:text-[var(--ink)]"
                 }`}
               >
-                <span className="inline-flex items-center gap-2">
-                  <span
-                    className={`h-1.5 w-1.5 ${
-                      lens === "executive"
-                        ? "bg-[var(--accent)]"
-                        : "bg-[var(--border-strong)]"
-                    }`}
-                    aria-hidden="true"
-                  />
-                  EXECUTIVE
-                </span>
+                EXECUTIVE
               </button>
               <button
                 type="button"
                 role="radio"
                 aria-checked={lens === "technical"}
                 onClick={() => setLens("technical")}
-                className={`rounded-[2px] px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-[0.09em] uppercase cursor-pointer active:translate-y-[1px] ${
+                className={`px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-[0.09em] uppercase cursor-pointer ${
                   lens === "technical"
-                    ? "bg-[var(--card)] text-[var(--ink)] border border-[var(--ink)] dossier-btn"
-                    : "text-[var(--muted)] hover:text-[var(--ink)] border border-transparent"
+                    ? "bg-[var(--ink)] text-[var(--bg)]"
+                    : "bg-[var(--card)] text-[var(--muted)] hover:text-[var(--ink)]"
                 }`}
               >
-                <span className="inline-flex items-center gap-2">
-                  <span
-                    className={`h-1.5 w-1.5 ${
-                      lens === "technical"
-                        ? "bg-[var(--amber)]"
-                        : "bg-[var(--border-strong)]"
-                    }`}
-                    aria-hidden="true"
-                  />
-                  TECHNICAL
-                </span>
+                TECHNICAL
               </button>
             </div>
           </div>
 
-          {/* Top-Right Controls: Redaction Toggle + Surface Finish + Dossier */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={toggleDeclassifiedAll}
-              aria-pressed={declassifiedAll}
-              title={
-                declassifiedAll
-                  ? "Re-apply redaction bars to highlight tags"
-                  : "Declassify all redacted highlight tags"
-              }
-              className={`dossier-btn hidden md:inline-flex items-center gap-1.5 border px-2.5 py-1.5 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase cursor-pointer ${
-                declassifiedAll
-                  ? "border-[var(--amber)] bg-[var(--amber-soft)] text-[var(--amber)]"
-                  : "border-[var(--border)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--ink)]"
-              }`}
-            >
-              {declassifiedAll ? (
-                <EyeOff className="h-3 w-3" aria-hidden="true" />
-              ) : (
-                <Eye className="h-3 w-3 text-[var(--accent)]" aria-hidden="true" />
-              )}
-              <span>{declassifiedAll ? "REDACT TAGS" : "DECLASSIFY"}</span>
-            </button>
-
+          {/* Top-Right Theme Switch (LIGHT / DARK) + Contact */}
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={toggleTheme}
-              aria-label={`Switch theme to ${
-                theme === "daylight" ? "Night Operations" : "Daylight Dossier"
-              }`}
-              title="Toggle Theme (Daylight Dossier / Night Operations)"
-              className="dossier-btn inline-flex items-center gap-1.5 border border-[var(--border-strong)] bg-[var(--card)] px-2 sm:px-3 py-1.5 font-mono text-[10px] sm:text-[11px] font-semibold tracking-[0.05em] sm:tracking-[0.08em] uppercase text-[var(--ink)] hover:border-[var(--ink)] cursor-pointer"
+              aria-label={`Switch to ${theme === "light" ? "Dark" : "Light"} mode`}
+              title="Toggle Light / Dark Theme"
+              className="gallery-control inline-flex items-center gap-1.5 border-[1.5px] border-[var(--tag-border)] bg-[var(--card)] px-2.5 sm:px-3 py-1.5 font-mono text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] uppercase text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
             >
-              <span
-                className={`h-2 w-2 shrink-0 ${
-                  theme === "daylight" ? "bg-[var(--amber)]" : "bg-[var(--accent)]"
-                }`}
-                aria-hidden="true"
-              />
-              <span className="hidden sm:inline">
-                {theme === "daylight" ? "DAYLIGHT" : "NIGHT OPS"}
-              </span>
-              <span className="sm:hidden">
-                {theme === "daylight" ? "DAY" : "NIGHT"}
-              </span>
+              {theme === "light" ? (
+                <Sun className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+              ) : (
+                <Moon className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+              )}
+              <span>{theme === "light" ? "LIGHT" : "DARK"}</span>
             </button>
 
             <button
               type="button"
-              onClick={openDossier}
-              className="dossier-btn inline-flex items-center gap-1 border border-[var(--ink)] bg-[var(--ink)] px-2.5 sm:px-3.5 py-1.5 font-mono text-[10px] sm:text-[11px] font-semibold tracking-[0.05em] sm:tracking-[0.08em] uppercase text-[var(--bg)] hover:bg-[var(--accent)] hover:border-[var(--accent)] hover:text-[var(--accent-ink)] cursor-pointer"
+              onClick={openContact}
+              className="gallery-control inline-flex items-center gap-1 border-[1.5px] border-[var(--ink)] bg-[var(--ink)] px-3 sm:px-3.5 py-1.5 font-mono text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] uppercase text-[var(--bg)] hover:bg-[var(--accent)] hover:border-[var(--accent)] hover:text-[var(--accent-ink)] cursor-pointer"
             >
-              <span className="hidden sm:inline">BRIEFING DOSSIER</span>
-              <span className="sm:hidden">DOSSIER</span>
-              <ArrowUpRight className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+              <span>CONTACT</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
         </div>
 
-        {/* Mobile / Tablet Compact Framing Row */}
+        {/* Mobile / Tablet Audience Switch Row */}
         <div className="flex lg:hidden items-center justify-between gap-2 border-t border-[var(--border)] py-2">
+          <span className="font-mono text-[10px] font-semibold tracking-[0.1em] uppercase text-[var(--muted)] shrink-0">
+            VIEW
+          </span>
           <div
-            className="grid grid-cols-2 flex-1 rounded-[2px] border border-[var(--border)] bg-[var(--surface)] p-0.5"
+            className="grid grid-cols-2 flex-1 max-w-xs rounded-[2px] border-[1.5px] border-[var(--tag-border)] bg-[var(--card)] overflow-hidden divide-x divide-[var(--tag-border)]"
             role="radiogroup"
             aria-label="Audience Framing Mobile"
           >
@@ -166,10 +112,10 @@ export function Header() {
               role="radio"
               aria-checked={lens === "executive"}
               onClick={() => setLens("executive")}
-              className={`rounded-[2px] px-2 py-1 font-mono text-[10px] font-semibold tracking-[0.06em] uppercase text-center cursor-pointer ${
+              className={`px-2 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase text-center cursor-pointer ${
                 lens === "executive"
-                  ? "bg-[var(--card)] text-[var(--ink)] border border-[var(--ink)]"
-                  : "text-[var(--muted)] border border-transparent"
+                  ? "bg-[var(--ink)] text-[var(--bg)]"
+                  : "bg-[var(--card)] text-[var(--muted)]"
               }`}
             >
               EXECUTIVE
@@ -179,24 +125,15 @@ export function Header() {
               role="radio"
               aria-checked={lens === "technical"}
               onClick={() => setLens("technical")}
-              className={`rounded-[2px] px-2 py-1 font-mono text-[10px] font-semibold tracking-[0.06em] uppercase text-center cursor-pointer ${
+              className={`px-2 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase text-center cursor-pointer ${
                 lens === "technical"
-                  ? "bg-[var(--card)] text-[var(--ink)] border border-[var(--ink)]"
-                  : "text-[var(--muted)] border border-transparent"
+                  ? "bg-[var(--ink)] text-[var(--bg)]"
+                  : "bg-[var(--card)] text-[var(--muted)]"
               }`}
             >
               TECHNICAL
             </button>
           </div>
-
-          <button
-            type="button"
-            onClick={toggleDeclassifiedAll}
-            aria-pressed={declassifiedAll}
-            className="dossier-btn border border-[var(--border-strong)] bg-[var(--card)] px-2.5 py-1.5 font-mono text-[10px] font-semibold tracking-[0.06em] uppercase text-[var(--ink)] shrink-0 cursor-pointer"
-          >
-            {declassifiedAll ? "REDACT" : "REVEAL"}
-          </button>
         </div>
       </div>
     </header>

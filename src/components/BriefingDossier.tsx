@@ -14,7 +14,7 @@ import { CONTACT_INFO, HERO_CONTENT } from "@/data/portfolio";
 import { usePortfolio } from "./PortfolioContext";
 
 export function BriefingDossier() {
-  const { dossierOpen, closeDossier, triggerClick } = usePortfolio();
+  const { contactOpen, closeContact, triggerClick } = usePortfolio();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
@@ -23,14 +23,14 @@ export function BriefingDossier() {
     const dialog = dialogRef.current;
     if (!dialog) return;
 
-    if (dossierOpen) {
+    if (contactOpen) {
       if (!dialog.open) {
         dialog.showModal();
       }
     } else if (dialog.open) {
       dialog.close();
     }
-  }, [dossierOpen]);
+  }, [contactOpen]);
 
   const handleCopyEmail = async () => {
     triggerClick("tick");
@@ -53,49 +53,49 @@ export function BriefingDossier() {
   const handleBackdropClick = (e: React.MouseEvent<HTMLDialogElement>) => {
     if (sheetRef.current && !sheetRef.current.contains(e.target as Node)) {
       triggerClick("drawer");
-      closeDossier();
+      closeContact();
     }
   };
 
   const handleCancel = (e: React.SyntheticEvent<HTMLDialogElement>) => {
     e.preventDefault();
     triggerClick("drawer");
-    closeDossier();
+    closeContact();
   };
 
   return (
     <dialog
       ref={dialogRef}
-      aria-labelledby="dossier-title"
+      aria-labelledby="contact-drawer-title"
       onClick={handleBackdropClick}
       onCancel={handleCancel}
-      onClose={closeDossier}
+      onClose={closeContact}
       className="dossier-dialog"
     >
       <div className="relative h-full w-full">
         <div
           ref={sheetRef}
-          className="dossier-sheet fixed inset-y-0 right-0 h-full w-full max-w-[460px] border-l border-[var(--border)] bg-[var(--bg)] text-[var(--ink)] flex flex-col justify-between overflow-y-auto"
+          className="dossier-sheet fixed inset-y-0 right-0 h-full w-full max-w-[460px] border-l-[1.5px] border-[var(--tag-border)] bg-[var(--bg)] text-[var(--ink)] flex flex-col justify-between overflow-y-auto"
         >
           <div>
             {/* Top Bar */}
-            <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-[var(--border)] bg-[var(--surface)] px-6 py-4">
-              <div className="flex items-center gap-2 font-mono text-xs font-bold tracking-[0.12em] uppercase">
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-[var(--border)] bg-[var(--card)] px-6 py-4">
+              <div className="flex items-center gap-2 font-mono text-xs font-bold tracking-[0.11em] uppercase">
                 <span
                   className="h-2 w-2 bg-[var(--accent)]"
                   aria-hidden="true"
                 />
-                <span id="dossier-title">BRIEFING DOSSIER</span>
+                <span id="contact-drawer-title">CONTACT &amp; RESUME</span>
               </div>
 
               <button
                 type="button"
                 onClick={() => {
                   triggerClick("drawer");
-                  closeDossier();
+                  closeContact();
                 }}
-                aria-label="Close Briefing Dossier"
-                className="dossier-btn inline-flex items-center gap-1.5 border border-[var(--border-strong)] bg-[var(--card)] px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.1em] uppercase text-[var(--ink)] hover:border-[var(--ink)] cursor-pointer"
+                aria-label="Close Contact Drawer"
+                className="gallery-control inline-flex items-center gap-1.5 border-[1.5px] border-[var(--tag-border)] bg-[var(--card)] px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.1em] uppercase text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
               >
                 <span>ESC</span>
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -105,8 +105,8 @@ export function BriefingDossier() {
             {/* Identity Profile Block */}
             <div className="p-6 border-b border-[var(--border)] bg-[var(--card)] space-y-4">
               <div>
-                <p className="font-mono text-[10px] font-bold tracking-[0.14em] uppercase text-[var(--accent)] mb-1.5">
-                  {HERO_CONTENT.fileRef}
+                <p className="font-mono text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--accent)] mb-1.5">
+                  {HERO_CONTENT.brandMark}
                 </p>
                 <h2 className="font-display font-bold text-3xl tracking-[-0.03em] text-[var(--ink)] leading-tight">
                   {CONTACT_INFO.name}
@@ -120,11 +120,11 @@ export function BriefingDossier() {
                 {CONTACT_INFO.welcomeNote}
               </p>
 
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 {CONTACT_INFO.credentials.map((cred) => (
                   <span
                     key={cred}
-                    className="rounded-[2px] border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.09em] uppercase text-[var(--ink)]"
+                    className="gallery-tag px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase cursor-default"
                   >
                     {cred}
                   </span>
@@ -134,8 +134,8 @@ export function BriefingDossier() {
 
             {/* One-Click Email Copy */}
             <div className="p-6 border-b border-[var(--border)] space-y-3">
-              <div className="font-mono text-[10px] font-bold tracking-[0.14em] uppercase text-[var(--muted)]">
-                DIRECT DISPATCH {"//"} ONE-CLICK COPY
+              <div className="font-mono text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--muted)]">
+                DIRECT EMAIL
               </div>
 
               <div className="rounded-[2px] border border-[var(--border)] bg-[var(--card)] p-3 flex items-center justify-between gap-3">
@@ -152,9 +152,9 @@ export function BriefingDossier() {
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className={`dossier-btn inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-[10px] font-bold tracking-[0.09em] uppercase border shrink-0 cursor-pointer ${
+                  className={`gallery-control inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-[10px] font-bold tracking-[0.09em] uppercase border shrink-0 cursor-pointer ${
                     copied
-                      ? "border-[var(--amber)] bg-[var(--amber)] text-[var(--amber-ink)]"
+                      ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
                       : "border-[var(--ink)] bg-[var(--ink)] text-[var(--bg)] hover:bg-[var(--accent)] hover:border-[var(--accent)] hover:text-[var(--accent-ink)]"
                   }`}
                 >
@@ -175,8 +175,8 @@ export function BriefingDossier() {
 
             {/* 1-Page Resume Download */}
             <div className="p-6 border-b border-[var(--border)] space-y-3">
-              <div className="font-mono text-[10px] font-bold tracking-[0.14em] uppercase text-[var(--muted)]">
-                QUICK OVERVIEW &amp; BACKGROUND
+              <div className="font-mono text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--muted)]">
+                RESUME
               </div>
 
               <a
@@ -185,20 +185,20 @@ export function BriefingDossier() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => triggerClick("tick")}
-                className="dossier-btn w-full inline-flex items-center justify-between gap-3 border border-[var(--accent)] bg-[var(--accent)] px-4 py-3.5 font-mono text-xs font-semibold tracking-[0.09em] uppercase text-[var(--accent-ink)] hover:opacity-90"
+                className="gallery-cta w-full inline-flex items-center justify-between gap-3 border-[1.5px] border-[var(--accent)] bg-[var(--accent)] px-4 py-3.5 font-mono text-xs font-semibold tracking-[0.09em] uppercase text-[var(--accent-ink)]"
               >
                 <span className="inline-flex items-center gap-2.5">
                   <FileDown className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Download 1-Page Resume (PDF)</span>
                 </span>
-                <span className="text-[10px] opacity-80">PDF</span>
+                <span className="text-[10px] opacity-85">PDF</span>
               </a>
             </div>
 
             {/* Verified External Channels */}
             <div className="p-6 space-y-3">
-              <div className="font-mono text-[10px] font-bold tracking-[0.14em] uppercase text-[var(--muted)]">
-                VERIFIED CHANNELS
+              <div className="font-mono text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--muted)]">
+                LINKS
               </div>
 
               <div className="space-y-2.5">
@@ -207,7 +207,7 @@ export function BriefingDossier() {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => triggerClick("tick")}
-                  className="dossier-btn flex items-center justify-between gap-3 border border-[var(--border)] bg-[var(--card)] px-4 py-3 hover:border-[var(--ink)]"
+                  className="gallery-control flex items-center justify-between gap-3 border border-[var(--border)] bg-[var(--card)] px-4 py-3 hover:border-[var(--ink)]"
                 >
                   <span className="inline-flex items-center gap-3">
                     <svg
@@ -240,7 +240,7 @@ export function BriefingDossier() {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => triggerClick("tick")}
-                  className="dossier-btn flex items-center justify-between gap-3 border border-[var(--border)] bg-[var(--card)] px-4 py-3 hover:border-[var(--ink)]"
+                  className="gallery-control flex items-center justify-between gap-3 border border-[var(--border)] bg-[var(--card)] px-4 py-3 hover:border-[var(--ink)]"
                 >
                   <span className="inline-flex items-center gap-3">
                     <svg
@@ -274,7 +274,7 @@ export function BriefingDossier() {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => triggerClick("tick")}
-                  className="dossier-btn flex items-center justify-between gap-3 border border-[var(--border)] bg-[var(--card)] px-4 py-3 hover:border-[var(--accent)]"
+                  className="gallery-control flex items-center justify-between gap-3 border border-[var(--border)] bg-[var(--card)] px-4 py-3 hover:border-[var(--accent)]"
                 >
                   <span className="inline-flex items-center gap-3">
                     <Shield className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
@@ -294,11 +294,9 @@ export function BriefingDossier() {
           </div>
 
           {/* Drawer Footer */}
-          <div className="border-t border-[var(--border)] bg-[var(--surface)] px-6 py-4 flex items-center justify-between font-mono text-[10px] tracking-[0.1em] uppercase text-[var(--muted)]">
+          <div className="border-t border-[var(--border)] bg-[var(--card)] px-6 py-4 flex items-center justify-between font-mono text-[10px] tracking-[0.1em] uppercase text-[var(--muted)]">
             <span>WWW.IAMBRUCEDAVIS.COM</span>
-            <span className="text-[var(--amber)] font-semibold">
-              STATUS: AVAILABLE
-            </span>
+            <span className="text-[var(--ink)] font-semibold">CHARLOTTE, NC</span>
           </div>
         </div>
       </div>
