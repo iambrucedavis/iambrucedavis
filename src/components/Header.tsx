@@ -37,10 +37,10 @@ export function Header() {
               <button
                 type="button"
                 role="radio"
-                aria-checked={lens === "executive"}
-                onClick={() => setLens("executive")}
+                aria-checked={lens === "plain"}
+                onClick={() => setLens("plain")}
                 className={`relative rounded-full px-4 py-1.5 font-mono text-[11px] font-semibold tracking-[0.09em] uppercase cursor-pointer transition-all duration-200 hover:-translate-y-0.5 active:translate-y-[1px] ${
-                  lens === "executive"
+                  lens === "plain"
                     ? "glass-panel-elevated text-[var(--ink)] border-[var(--accent)]/60"
                     : "text-[var(--muted)] hover:text-[var(--ink)] border border-transparent"
                 }`}
@@ -48,22 +48,22 @@ export function Header() {
                 <span className="inline-flex items-center gap-2">
                   <span
                     className={`h-1.5 w-1.5 rounded-full transition-all ${
-                      lens === "executive"
+                      lens === "plain"
                         ? "led-accent"
                         : "bg-[var(--muted)]/40"
                     }`}
                     aria-hidden="true"
                   />
-                  EXECUTIVE / RECRUITER
+                  PLAIN ENGLISH
                 </span>
               </button>
               <button
                 type="button"
                 role="radio"
-                aria-checked={lens === "architect"}
-                onClick={() => setLens("architect")}
+                aria-checked={lens === "technical"}
+                onClick={() => setLens("technical")}
                 className={`relative rounded-full px-4 py-1.5 font-mono text-[11px] font-semibold tracking-[0.09em] uppercase cursor-pointer transition-all duration-200 hover:-translate-y-0.5 active:translate-y-[1px] ${
-                  lens === "architect"
+                  lens === "technical"
                     ? "glass-panel-elevated text-[var(--ink)] border-[var(--signal)]/60"
                     : "text-[var(--muted)] hover:text-[var(--ink)] border border-transparent"
                 }`}
@@ -71,13 +71,13 @@ export function Header() {
                 <span className="inline-flex items-center gap-2">
                   <span
                     className={`h-1.5 w-1.5 rounded-full transition-all ${
-                      lens === "architect"
+                      lens === "technical"
                         ? "led-signal"
                         : "bg-[var(--muted)]/40"
                     }`}
                     aria-hidden="true"
                   />
-                  SECURITY ARCHITECT
+                  TECHNICAL DEEP DIVE
                 </span>
               </button>
             </div>
@@ -135,10 +135,10 @@ export function Header() {
             <button
               type="button"
               role="radio"
-              aria-checked={lens === "executive"}
-              onClick={() => setLens("executive")}
+              aria-checked={lens === "plain"}
+              onClick={() => setLens("plain")}
               className={`rounded-full px-2 py-1.5 font-mono text-[10px] sm:text-[11px] font-semibold tracking-[0.04em] uppercase text-center cursor-pointer transition-all ${
-                lens === "executive"
+                lens === "plain"
                   ? "glass-panel-elevated text-[var(--ink)]"
                   : "text-[var(--muted)]"
               }`}
@@ -146,20 +146,20 @@ export function Header() {
               <span className="inline-flex items-center justify-center gap-1.5">
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
-                    lens === "executive" ? "led-accent" : "bg-[var(--muted)]/40"
+                    lens === "plain" ? "led-accent" : "bg-[var(--muted)]/40"
                   }`}
                   aria-hidden="true"
                 />
-                EXECUTIVE / RECRUITER
+                PLAIN ENGLISH
               </span>
             </button>
             <button
               type="button"
               role="radio"
-              aria-checked={lens === "architect"}
-              onClick={() => setLens("architect")}
+              aria-checked={lens === "technical"}
+              onClick={() => setLens("technical")}
               className={`rounded-full px-2 py-1.5 font-mono text-[10px] sm:text-[11px] font-semibold tracking-[0.04em] uppercase text-center cursor-pointer transition-all ${
-                lens === "architect"
+                lens === "technical"
                   ? "glass-panel-elevated text-[var(--ink)]"
                   : "text-[var(--muted)]"
               }`}
@@ -167,11 +167,11 @@ export function Header() {
               <span className="inline-flex items-center justify-center gap-1.5">
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
-                    lens === "architect" ? "led-signal" : "bg-[var(--muted)]/40"
+                    lens === "technical" ? "led-signal" : "bg-[var(--muted)]/40"
                   }`}
                   aria-hidden="true"
                 />
-                SECURITY ARCHITECT
+                TECHNICAL DEEP DIVE
               </span>
             </button>
           </div>

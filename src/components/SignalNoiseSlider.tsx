@@ -152,8 +152,8 @@ export function SignalNoiseSlider() {
                         01 · Tenant-Wide Directory + Cloud Owner Escalation
                       </div>
                       <p className="text-xs text-[var(--muted)] mt-0.5 leading-relaxed">
-                        {lens === "executive"
-                          ? "AI bot holds master admin rights across Microsoft 365 and GCP finance data with no named human owner."
+                        {lens === "plain"
+                          ? "An automated AI bot holds master admin keys across email, files, and cloud finance records with no person listed as owner."
                           : "Entra Directory.ReadWrite.All paired with GCP roles/owner creates cross-cloud lateral blast radius."}
                       </p>
                     </div>
@@ -176,8 +176,8 @@ export function SignalNoiseSlider() {
                         02 · Unbounded MCP Tool Wildcard (hitl: false)
                       </div>
                       <p className="text-xs text-[var(--muted)] mt-0.5 leading-relaxed">
-                        {lens === "executive"
-                          ? "Agent can execute filesystem and ledger SQL commands automatically without human approval."
+                        {lens === "plain"
+                          ? "The AI assistant can change files and run database commands on its own without pausing for a human approval click."
                           : "mcp://fs/* & db://prod/ledger:* allow prompt-injected write execution; downscope + enforce HITL gate."}
                       </p>
                     </div>
@@ -200,8 +200,8 @@ export function SignalNoiseSlider() {
                         03 · Stale Static Secret (418 Days) → Workload Identity
                       </div>
                       <p className="text-xs text-[var(--muted)] mt-0.5 leading-relaxed">
-                        {lens === "executive"
-                          ? "1-click remediation plan ready: revoke unrotated key and assign department owner."
+                        {lens === "plain"
+                          ? "A 1-click fix is ready: turn off the 418-day static password, assign a real owner, and switch to auto-expiring access."
                           : "Replace key_id_9a8f21e with ephemeral OIDC federated credential + 15m Vault dynamic lease."}
                       </p>
                     </div>

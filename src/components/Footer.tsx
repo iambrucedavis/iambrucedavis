@@ -24,8 +24,9 @@ export function Footer() {
                 <span>{HERO_CONTENT.monogram}</span>
               </div>
               <p className="text-sm text-[var(--muted)] max-w-md">
-                Information Architecture, Non-Human Identity Governance, and
-                Enterprise IAM/PAM delivery. Based in Charlotte, NC.
+                Making AI tools, digital keys, and business access simple to see
+                and easy to lock down—for organizations of every size. Based in
+                Charlotte, NC.
               </p>
             </div>
 
@@ -91,27 +92,27 @@ export function Footer() {
             <div className="border-t border-[var(--glass-border)] p-5 sm:p-6 grid grid-cols-1 md:grid-cols-3 gap-6 text-xs leading-[1.7] text-[var(--muted)]">
               <div className="space-y-2">
                 <div className="font-mono text-[10px] font-bold tracking-[0.14em] uppercase text-[var(--accent)]">
-                  01 {"//"} HUMAN AUTHORSHIP &amp; IA
+                  01 {"//"} HUMAN AUTHORSHIP &amp; DESIGN
                 </div>
                 <p>
-                  Bruce Davis architected the Information Architecture, dual-lens
-                  executive/architect content model, non-human identity taxonomy,
-                  GRC control mappings, and editorial copy for this site—grounded
-                  in 15+ years of enterprise IAM/PAM execution at Bank of America,
-                  Wells Fargo, and Starbucks.
+                  Bruce Davis designed the site structure, Plain English and
+                  Technical Deep Dive content model, permission checklists, and
+                  real-world threat guides—drawing on 15+ years protecting
+                  business access at Bank of America, Wells Fargo, and
+                  Starbucks.
                 </p>
               </div>
 
               <div className="space-y-2">
                 <div className="font-mono text-[10px] font-bold tracking-[0.14em] uppercase text-[var(--signal)]">
-                  02 {"//"} AI ENGINEERING ORCHESTRATION
+                  02 {"//"} AI-ASSISTED BUILD &amp; REVIEW
                 </div>
                 <p>
-                  In keeping with Principle 03 (Epistemic Provenance), Bruce
-                  orchestrated AI engineering tools as a compiler to assemble the
-                  Next.js App Router, TypeScript, Tailwind CSS, Three.js spatial
-                  WebGL telemetry, and Web Audio micro-interactions—reviewing
-                  every control claim and visual boundary directly.
+                  True to Safeguard 03 (Real Protection—Not Just Paper Rules),
+                  Bruce directed AI coding tools to compile the Next.js,
+                  TypeScript, Tailwind CSS, Three.js spatial visuals, and audio
+                  feedback—personally verifying every security claim, control,
+                  and layout detail.
                 </p>
               </div>
 

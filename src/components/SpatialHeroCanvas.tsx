@@ -527,7 +527,7 @@ export function SpatialHeroCanvas() {
     ).matches;
 
     let rafId = 0;
-    let currentPrismRotY = lensRef.current === "architect" ? Math.PI : 0;
+    let currentPrismRotY = lensRef.current === "technical" ? Math.PI : 0;
     let parallaxX = 0;
     let parallaxY = 0;
     const clock = new THREE.Clock();
@@ -538,7 +538,7 @@ export function SpatialHeroCanvas() {
       const elapsed = clock.getElapsedTime();
 
       // Smooth 180-deg damped rotation on Audience Lens switch
-      const targetPrismRotY = lensRef.current === "architect" ? Math.PI : 0;
+      const targetPrismRotY = lensRef.current === "technical" ? Math.PI : 0;
       currentPrismRotY +=
         (targetPrismRotY - currentPrismRotY) * Math.min(1, delta * 5.2);
 

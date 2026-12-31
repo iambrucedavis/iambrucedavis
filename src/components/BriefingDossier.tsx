@@ -106,7 +106,7 @@ export function BriefingDossier() {
             <div className="p-6 border-b border-[var(--glass-border)] space-y-4">
               <div>
                 <p className="font-mono text-[10px] font-bold tracking-[0.14em] uppercase text-[var(--accent)] mb-1.5">
-                  {HERO_CONTENT.monogram} {"//"} PRINCIPAL AI GRC &amp; IAM
+                  {HERO_CONTENT.monogram} {"//"} AI &amp; ACCESS SECURITY
                 </p>
                 <h2 className="font-syne font-extrabold text-3xl tracking-[-0.03em] text-[var(--ink)] leading-tight">
                   {CONTACT_INFO.name}
@@ -115,6 +115,10 @@ export function BriefingDossier() {
                   {CONTACT_INFO.location}
                 </p>
               </div>
+
+              <p className="text-xs sm:text-[13px] leading-[1.65] text-[var(--ink)]/90">
+                {CONTACT_INFO.welcomeNote}
+              </p>
 
               <div className="flex flex-wrap gap-1.5">
                 {CONTACT_INFO.credentials.map((cred) => (
@@ -169,15 +173,15 @@ export function BriefingDossier() {
               </div>
             </div>
 
-            {/* Executive Resume Download */}
+            {/* 1-Page Resume Download */}
             <div className="p-6 border-b border-[var(--glass-border)] space-y-3">
               <div className="font-mono text-[10px] font-bold tracking-[0.14em] uppercase text-[var(--muted)]">
-                EXECUTIVE CREDENTIALS
+                QUICK OVERVIEW &amp; BACKGROUND
               </div>
 
               <a
                 href={CONTACT_INFO.resumePath}
-                download="Bruce-Davis-Executive-Resume.pdf"
+                download="Bruce-Davis-1-Page-Resume.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => triggerClick("tick")}
@@ -185,7 +189,7 @@ export function BriefingDossier() {
               >
                 <span className="inline-flex items-center gap-2.5">
                   <FileDown className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>Download Executive Resume (PDF)</span>
+                  <span>Download 1-Page Resume (PDF)</span>
                 </span>
                 <span className="text-[10px] opacity-80">PDF</span>
               </a>

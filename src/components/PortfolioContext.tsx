@@ -83,7 +83,7 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
     getSoundServerSnapshot
   );
 
-  const [lens, setLensState] = useState<AudienceLens>("executive");
+  const [lens, setLensState] = useState<AudienceLens>("plain");
   const [lensGeneration, setLensGeneration] = useState<number>(0);
   const [dossierOpen, setDossierOpen] = useState<boolean>(false);
 

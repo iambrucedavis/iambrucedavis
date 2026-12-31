@@ -38,14 +38,15 @@ const jetBrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title:
-    "BD // IA-GRC.27 — Bruce Davis | Information Architecture for AI Governance & GRC",
+    "BD // IA-GRC.27 — Bruce Davis | Making AI & Digital Risk Simple to See and Easy to Fix",
   description:
-    "Portfolio of Bruce Davis — 15+ years enterprise IAM/PAM, PMP, ISC2 CC. Information Architecture, non-human identity governance, Spatial 3D HUD telemetry, and interactive GRC systems.",
+    "Portfolio of Bruce Davis — PMP, ISC2 CC, 15+ years protecting business access at Bank of America, Wells Fargo, and Starbucks. Visual AI security tools and practical safeguards for any organization.",
   metadataBase: new URL("https://www.iambrucedavis.com"),
   openGraph: {
-    title: "BD // IA-GRC.27 — Bruce Davis | AI Governance & GRC",
+    title:
+      "BD // IA-GRC.27 — Bruce Davis | Making AI & Digital Risk Simple to See and Easy to Fix",
     description:
-      "Turning complex AI risk, non-human identity sprawl, and multi-cloud permissions into clear, auditable executive decisions.",
+      "Visual, easy-to-use AI and digital access security tools that show any organization where it is exposed and how to lock it down.",
     url: "https://www.iambrucedavis.com",
     siteName: "BD // IA-GRC.27",
     type: "website",

@@ -38,15 +38,15 @@ export function Hero() {
 
           <div className="hidden md:flex items-center gap-2.5 font-mono text-[10px] tracking-[0.12em] uppercase">
             <span className="glass-panel rounded-full px-3 py-1.5 text-[var(--ink)]">
-              ACTIVE LENS:{" "}
+              ACTIVE VIEW:{" "}
               <span
                 className={`font-bold ${
-                  lens === "executive"
+                  lens === "plain"
                     ? "text-[var(--accent)]"
                     : "text-[var(--signal)]"
                 }`}
               >
-                {lens === "executive" ? "EXECUTIVE" : "ARCHITECT"}
+                {lens === "plain" ? "PLAIN ENGLISH" : "TECHNICAL DEEP DIVE"}
               </span>
             </span>
             <span className="glass-panel rounded-full px-3 py-1.5 text-[var(--muted)]">
@@ -62,7 +62,7 @@ export function Hero() {
             <div className="space-y-6">
               <h1
                 id="hero-heading"
-                className="font-syne font-extrabold text-[1.72rem] sm:text-[3.05rem] xl:text-[3.65rem] leading-[1.02] sm:leading-[0.98] tracking-[-0.03em] text-[var(--ink)] break-words"
+                className="font-syne font-extrabold text-[1.68rem] sm:text-[2.75rem] xl:text-[3.35rem] leading-[1.03] sm:leading-[1.0] tracking-[-0.03em] text-[var(--ink)] break-words"
               >
                 {HERO_CONTENT.headline}
               </h1>
@@ -72,14 +72,14 @@ export function Hero() {
                 <div className="mb-2.5 inline-flex items-center gap-2 font-mono text-[10px] font-bold tracking-[0.14em] uppercase text-[var(--muted)]">
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
-                      lens === "executive" ? "led-accent" : "led-signal"
+                      lens === "plain" ? "led-accent" : "led-signal"
                     }`}
                     aria-hidden="true"
                   />
                   <span>
-                    {lens === "executive"
-                      ? "EXECUTIVE BRIEFING VIEW"
-                      : "SECURITY ARCHITECTURE VIEW"}
+                    {lens === "plain"
+                      ? "PLAIN ENGLISH VIEW"
+                      : "TECHNICAL DEEP DIVE"}
                   </span>
                 </div>
                 <p
@@ -141,7 +141,7 @@ export function Hero() {
               <span className="glass-panel rounded-full px-3 py-1.5 text-[var(--muted)]">
                 ROT:{" "}
                 <span className="text-[var(--signal)] font-bold">
-                  {lens === "executive" ? "000°" : "180°"}
+                  {lens === "plain" ? "000°" : "180°"}
                 </span>
               </span>
             </div>
@@ -236,9 +236,9 @@ export function Hero() {
               <span>
                 LATTICE:{" "}
                 <span className="text-[var(--ink)] font-bold">
-                  {lens === "executive"
-                    ? "EXECUTIVE FACADE"
-                    : "INTERNAL ARCHITECTURE"}
+                  {lens === "plain"
+                    ? "PLAIN OVERVIEW"
+                    : "TECHNICAL LATTICE"}
                 </span>
               </span>
               <span>XYZ PARALLAX ACTIVE</span>
@@ -250,7 +250,7 @@ export function Hero() {
         <div className="mt-8 sm:mt-10 glass-panel rounded-2xl p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-[var(--glass-border)]">
             <span className="font-mono text-[10px] font-semibold tracking-[0.14em] uppercase text-[var(--muted)]">
-              ENTERPRISE IAM / PAM PEDIGREE {"//"} VERIFIED PRODUCTION TENURE
+              PROVEN ACCESS SECURITY TRACK RECORD {"//"} 15+ YEARS IN PRODUCTION
             </span>
             <span className="font-mono text-[10px] font-semibold tracking-[0.12em] uppercase text-[var(--accent)] hidden sm:inline">
               15+ YEARS

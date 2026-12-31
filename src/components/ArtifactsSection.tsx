@@ -64,9 +64,9 @@ export function ArtifactsSection() {
           </div>
 
           <p className="font-mono text-xs text-[var(--muted)] max-w-md leading-relaxed">
-            Production tools, authorization guardrails, and Tier-1 financial IAM
-            programs built to convert opaque machine permissions into auditable
-            control.
+            Live tools, AI permission guardrails, and battle-tested password
+            vault work built to help any organization—small or large—see hidden
+            access risks and lock them down.
           </p>
         </div>
 
@@ -269,26 +269,26 @@ export function ArtifactsSection() {
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                             <div className="glass-panel rounded-xl p-3.5">
                               <div className="font-mono text-[11px] font-semibold uppercase text-[var(--accent)]">
-                                Token Downscoping (RFC 8693)
+                                {lens === "plain"
+                                  ? "Short-Lived, Scoped Passes (RFC 8693)"
+                                  : "Token Downscoping (RFC 8693)"}
                               </div>
                               <p className="text-xs text-[var(--muted)] mt-1 leading-relaxed">
-                                Agents never inherit broad user refresh tokens. Every
-                                MCP tool invocation receives a single-audience,
-                                least-privilege token embedding both{" "}
-                                <code className="font-mono text-[var(--ink)]">sub</code>{" "}
-                                and{" "}
-                                <code className="font-mono text-[var(--ink)]">act</code>{" "}
-                                provenance claims.
+                                {lens === "plain"
+                                  ? "AI assistants never get permanent master keys. Every tool action uses a temporary 5-minute pass limited to one specific job—and logs which human started it."
+                                  : "Agents never inherit broad user refresh tokens. Every MCP tool invocation receives a single-audience, least-privilege token embedding both sub and act provenance claims."}
                               </p>
                             </div>
                             <div className="glass-panel rounded-xl p-3.5">
                               <div className="font-mono text-[11px] font-semibold uppercase text-[var(--signal)]">
-                                Human-in-the-Loop (HITL) Interlock
+                                {lens === "plain"
+                                  ? "Human Approval Before Risky Changes"
+                                  : "Human-in-the-Loop (HITL) Interlock"}
                               </div>
                               <p className="text-xs text-[var(--muted)] mt-1 leading-relaxed">
-                                High-risk MCP actions (external egress, policy edits,
-                                bulk exports) pause execution and render a plain-English
-                                impact card for explicit operator approval before commit.
+                                {lens === "plain"
+                                  ? "Before an AI tool can export customer files, change settings, or delete records, it pauses and shows a plain-English summary for a real person to approve."
+                                  : "High-risk MCP actions (external egress, policy edits, bulk exports) pause execution and render a plain-English impact card for explicit operator approval before commit."}
                               </p>
                             </div>
                           </div>
@@ -349,21 +349,23 @@ export function ArtifactsSection() {
                           <div className="space-y-2.5 text-xs leading-relaxed text-[var(--muted)]">
                             <div className="glass-panel rounded-xl p-3.5">
                               <span className="font-mono font-semibold uppercase text-[var(--accent)] block mb-0.5">
-                                Secrets Rotation Architecture
+                                {lens === "plain"
+                                  ? "Automatic Password & Key Rotation"
+                                  : "Secrets Rotation Architecture"}
                               </span>
-                              Migrated legacy application-tier static service credentials
-                              into HashiCorp Vault dynamic secret engines and CyberArk
-                              PAM safes, establishing clear namespace taxonomies by LOB,
-                              environment, and risk tier.
+                              {lens === "plain"
+                                ? "Replaced hardcoded logins and shared spreadsheets with secure HashiCorp Vault and CyberArk vaults—so sensitive passwords rotate automatically on a schedule."
+                                : "Migrated legacy application-tier static service credentials into HashiCorp Vault dynamic secret engines and CyberArk PAM safes, establishing clear namespace taxonomies by LOB, environment, and risk tier."}
                             </div>
                             <div className="glass-panel rounded-xl p-3.5">
                               <span className="font-mono font-semibold uppercase text-[var(--signal)] block mb-0.5">
-                                Multi-Team Infrastructure Cutovers &amp; UAT Governance
+                                {lens === "plain"
+                                  ? "Zero-Downtime Upgrades & Audit Readiness"
+                                  : "Multi-Team Infrastructure Cutovers & UAT Governance"}
                               </span>
-                              Directed cross-functional IAM, application engineering, and
-                              compliance teams through phased cutover runbooks and
-                              structured SharePoint UAT validation gates—delivering
-                              verifiable audit sign-offs with zero production disruption.
+                              {lens === "plain"
+                                ? "Guided IT, software, and compliance teams through clear step-by-step checklists and testing gates—delivering clean audit records without interrupting daily operations."
+                                : "Directed cross-functional IAM, application engineering, and compliance teams through phased cutover runbooks and structured SharePoint UAT validation gates—delivering verifiable audit sign-offs with zero production disruption."}
                             </div>
                           </div>
                         </div>

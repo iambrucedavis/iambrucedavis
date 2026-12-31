@@ -26,23 +26,21 @@ export function ManifestoSection() {
               <span>SECTION 01</span>
               <span className="text-[var(--muted)]">{"//"}</span>
               <span className="text-[var(--muted)]">
-                INFORMATION SCIENCE MANIFESTO
+                THREE UNIVERSAL SAFEGUARDS
               </span>
             </div>
             <h2
               id="manifesto-heading"
               className="font-syne font-extrabold text-3xl sm:text-5xl leading-[1.03] tracking-[-0.03em] text-[var(--ink)]"
             >
-              Why Information Science Matters in 2027 GRC.
+              Clear Access Protection for Every Organization.
             </h2>
           </div>
 
           <div className="glass-panel rounded-full px-4 py-2 font-mono text-[11px] tracking-[0.1em] uppercase text-[var(--muted)] self-start md:self-auto">
             MODE:{" "}
             <span className="text-[var(--ink)] font-bold">
-              {lens === "executive"
-                ? "EXECUTIVE BRIEF"
-                : "ARCHITECTURAL SPEC"}
+              {lens === "plain" ? "PLAIN ENGLISH" : "TECHNICAL DEEP DIVE"}
             </span>
           </div>
         </div>

@@ -1,4 +1,4 @@
-export type AudienceLens = "executive" | "architect";
+export type AudienceLens = "plain" | "technical";
 export type SurfaceTheme = "midnight" | "daylight";
 
 export type ArtifactCategory =
@@ -8,19 +8,20 @@ export type ArtifactCategory =
   | "ENTERPRISE IAM / PAM";
 
 export interface DualCopy {
-  executive: string;
-  architect: string;
+  plain: string;
+  technical: string;
 }
 
 export const HERO_CONTENT = {
   monogram: "BD // IA-GRC.27",
-  eyebrow: "CHARLOTTE, NC • REMOTE • PMP • ISC2 CC • 15+ YRS ENTERPRISE IAM",
-  headline: "Information Architecture for AI Governance & GRC.",
+  eyebrow:
+    "CHARLOTTE, NC • REMOTE • PMP • ISC2 CC • 15+ YRS PROTECTING BUSINESS ACCESS",
+  headline: "Making AI & Digital Risk Simple Enough to See—and Easy to Fix.",
   subheadline: {
-    executive:
-      "AI can generate a thousand pages of compliance policy in seconds—and nobody will read any of it. I combine 15 years of enterprise Identity & Access Management (Bank of America, Wells Fargo, Starbucks) with PMP delivery and UX design to build clear, interactive GRC systems that turn complex AI risk into executive decisions.",
-    architect:
-      "Modern AI deployments fail at the boundary of identity, metadata, and agent autonomy. Drawing on 15 years of enterprise IAM/PAM architecture (Entra ID, CyberArk, HashiCorp Vault) and AI security engineering (OWASP LLM Top 10, MITRE ATLAS, MCP least-privilege), I design structured permission taxonomies and auditable governance tools.",
+    plain:
+      "From local businesses and nonprofits to government agencies and Fortune 500 banks, everyone is plugging AI tools, bots, and automated apps into their daily work. Those digital tools often get wide-open access to customer records and finances—and attackers are walking right through those unlocked doors. With 15 years protecting access at Bank of America, Wells Fargo, and Starbucks, I build visual, easy-to-use security tools that show any organization where it's exposed and how to lock it down.",
+    technical:
+      "Non-human identities now outnumber human staff by 100-to-1, while unauthenticated MCP servers, exposed API keys, and over-privileged AI agents drive 2026's fastest cloud breaches. Combining 15 years of enterprise IAM/PAM delivery (Entra ID, CyberArk, HashiCorp Vault) with OWASP LLM Top 10 and NIST AI RMF controls, I translate tangled permissions into clear visual maps and enforceable guardrails.",
   } satisfies DualCopy,
   frameworkTags: ["NIST AI RMF", "OWASP LLM01", "MITRE ATLAS", "ISO 42001"],
   pedigree: [
@@ -42,7 +43,7 @@ export const HERO_CONTENT = {
   ],
 } as const;
 
-export interface ManifestoItem {
+export interface ValueCardItem {
   index: string;
   title: string;
   frameworkBadge: string;
@@ -50,50 +51,50 @@ export interface ManifestoItem {
   copy: DualCopy;
 }
 
-export const MANIFESTO_ITEMS: ManifestoItem[] = [
+export const MANIFESTO_ITEMS: ValueCardItem[] = [
   {
     index: "01",
-    title: "Taxonomy Over Chaos",
+    title: "Know Every Digital Key in the Building",
     frameworkBadge: "NIST AI RMF",
     metricTag: {
-      executive: "BOARD-READY VISIBILITY",
-      architect: "DETERMINISTIC METADATA SCHEMAS",
+      plain: "EVERY KEY HAS AN OWNER",
+      technical: "DETERMINISTIC NHI INVENTORY",
     },
     copy: {
-      executive:
-        "AI agents and machine accounts multiply faster than spreadsheets can track. I organize messy cloud permissions into clean, logical categories so leaders can see exactly who—and what—has access to critical data.",
-      architect:
-        "Unstructured service principals, RAG vector stores, and MCP tool manifests create invisible privilege escalation paths. I design deterministic metadata schemas and least-privilege role taxonomies before enforcement begins.",
+      plain:
+        "You wouldn't hand out 50 spare store keys without writing down who has them. Modern software and AI apps create hidden 'digital keys' every day. I organize all of your automated accounts, bots, and AI tools into one clean, visual map so every single one has a clear owner.",
+      technical:
+        "Unowned service principals, API tokens, RAG vector stores, and MCP tool manifests create invisible privilege paths across cloud tenants. I enforce deterministic metadata schemas and least-privilege role taxonomies so every non-human identity has a verified owner and expiration.",
     },
   },
   {
     index: "02",
-    title: "Signal Over Noise",
+    title: "Cut Through the Tech Noise",
     frameworkBadge: "OWASP LLM01",
     metricTag: {
-      executive: "DECISION VELOCITY",
-      architect: "<10s BLAST-RADIUS TRIAGE",
+      plain: "TOP 3 RISKS IN PLAIN VIEW",
+      technical: "<10s BLAST-RADIUS TRIAGE",
     },
     copy: {
-      executive:
-        "Security tools flood teams with thousands of alerts. Using human-centered UX and technical writing discipline, I strip away clutter so decision-makers see the three risks that actually matter right now.",
-      architect:
-        "Raw JSON policies and verbose SIEM logs cause alert fatigue. I structure high-contrast telemetry hierarchies and progressive disclosure interfaces that isolate critical blast-radius paths in under 10 seconds.",
+      plain:
+        "Most security tools spit out thousands of confusing alerts that overwhelm small teams and slow down big ones. I design visual dashboards that strip away the clutter and highlight the top three risks you actually need to fix today.",
+      technical:
+        "Raw JSON IAM policies and noisy SIEM logs trigger alert fatigue. I structure high-contrast visual telemetry and progressive-disclosure workflows that isolate critical blast-radius paths in under 10 seconds.",
     },
   },
   {
     index: "03",
-    title: "Epistemic Provenance",
+    title: "Real Protection—Not Just Paper Rules",
     frameworkBadge: "ISO 42001",
     metricTag: {
-      executive: "VERIFIABLE AUDIT TRAILS",
-      architect: "CONTROL-TO-EVENT LINEAGE",
+      plain: "VERIFIABLE SAFEGUARDS",
+      technical: "RUNTIME CONTROL LINEAGE",
     },
     copy: {
-      executive:
-        "Regulators and boards don't trust 'black box' AI answers. I build governance workflows with clear audit trails showing where data came from, who approved it, and how it complies with global standards.",
-      architect:
-        "Continuous compliance requires verifiable chain-of-custody. I map autonomous agent actions, OAuth token exchanges, and human-in-the-loop gates directly to NIST AI RMF, ISO 42001, and SOC 2 controls.",
+      plain:
+        "A binder of written rules won't stop an AI assistant from accidentally leaking customer files or a vendor's compromised link from reaching your data. I build practical safeguards and step-by-step audit trails you can verify—whether you're answering to a regulator, an insurer, or your own customers.",
+      technical:
+        "Continuous governance requires verifiable runtime controls, not static PDFs. I map autonomous agent actions, OAuth 2.0 RFC 8693 token exchanges, and human-in-the-loop approval gates directly to NIST AI RMF, ISO 42001, and SOC 2 controls.",
     },
   },
 ];
@@ -133,30 +134,30 @@ export const ARTIFACTS: ArtifactItem[] = [
     liveLabel: "Launch GLASSBOX Live",
     status: "LIVE PRODUCTION SANDBOX",
     description: {
-      executive:
-        "An interactive audit workbench that translates invisible machine and AI agent permissions into a visual risk map—giving executives plain-English remediation steps and engineers instant policy fixes.",
-      architect:
-        "Audits Entra ID service principals, GCP RAG accounts, MCP tool manifests, and custom JSON payloads for over-privileged scopes, mapping findings to least-privilege remediation wizards and dual-lens reporting.",
+      plain:
+        "A visual security checkup for any organization using cloud apps or AI tools. It turns hidden bot and app permissions into a clear risk map—showing business owners, nonprofit directors, IT teams, and agency leaders exactly what is exposed and the plain-English steps to lock it down.",
+      technical:
+        "Audits Entra ID service principals, GCP RAG accounts, MCP tool manifests, and custom multi-cloud JSON payloads for over-privileged scopes—mapping blast-radius findings to least-privilege remediation diffs and dual-lens reporting.",
     },
   },
   {
     id: "mcp-oauth-guardrails",
-    code: "ART.02 // ARCHITECTURE",
-    title: "MCP & OAuth Agent Delegation Guardrail Framework",
+    code: "ART.02 // GUARDRAILS",
+    title: "AI Agent & MCP Permission Guardrails",
     categories: ["AGENTIC AI & MCP", "NON-HUMAN IDENTITY"],
     tags: ["OWASP LLM01 / LLM06", "MITRE ATLAS", "OAUTH 2.0 TOKEN EXCHANGE"],
     status: "REFERENCE ARCHITECTURE",
     description: {
-      executive:
-        "A practical blueprint that stops autonomous AI assistants from overstepping their authority—requiring time-boxed permissions and human sign-off before any high-impact data or financial action executes.",
-      architect:
-        "Enforces RFC 8693 OAuth 2.0 Token Exchange with explicit actor (act) claims, scope downscoping across MCP tool boundaries, and deterministic human-in-the-loop approval gates for destructive mutations.",
+      plain:
+        "A practical safety system that keeps AI assistants in their lane—whether you run a local clinic, a city department, or a large company. It limits what an AI helper can touch on its own and pauses for a real human click before moving money, deleting records, or sharing customer files.",
+      technical:
+        "Enforces RFC 8693 OAuth 2.0 Token Exchange with explicit actor (act) claims across Entra ID and MCP tool servers, issuing short-lived downscoped tokens and requiring human-in-the-loop cryptographic sign-off on state-mutating tool calls.",
     },
   },
   {
     id: "enterprise-iam-vault",
-    code: "ART.03 // ENTERPRISE DELIVERY",
-    title: "Enterprise IAM & HashiCorp Vault Secret Governance",
+    code: "ART.03 // ACCESS MODERNIZATION",
+    title: "Password & Vault Access Governance",
     categories: ["ENTERPRISE IAM / PAM", "NON-HUMAN IDENTITY"],
     tags: [
       "BANK OF AMERICA / WELLS FARGO",
@@ -164,12 +165,12 @@ export const ARTIFACTS: ArtifactItem[] = [
       "CYBERARK",
       "PMP",
     ],
-    status: "FIELD-PROVEN CASE STUDY",
+    status: "FIELD-PROVEN DELIVERY",
     description: {
-      executive:
-        "Led multi-team enterprise credential modernization across Tier-1 financial institutions—eliminating hardcoded passwords, passing regulatory audits cleanly, and coordinating zero-downtime infrastructure cutovers.",
-      architect:
-        "Architected dynamic secret rotation pipelines using HashiCorp Vault and CyberArk PAM, reconciling application-tier service accounts through structured UAT governance, runbook taxonomies, and automated lease lifecycles.",
+      plain:
+        "Hands-on access cleanup built from 15 years at Bank of America, Wells Fargo, and Starbucks—now scaled to help organizations of any size replace shared password spreadsheets, rotate sensitive logins automatically, and roll out security upgrades without interrupting daily work.",
+      technical:
+        "Architected automated secret rotation pipelines with HashiCorp Vault dynamic secret engines and CyberArk PAM safes, reconciling application-tier service accounts through structured SharePoint UAT validation gates and zero-downtime multi-team cutovers.",
     },
   },
 ];
@@ -207,32 +208,33 @@ export const RAW_PERMISSION_JSON = `{
   }
 }`;
 
-export interface ThreatRadarItem {
+export interface ThreatNewsItem {
   id: string;
   index: string;
   title: string;
   shortTag: string;
   severity: "CRITICAL" | "HIGH";
-  attackVector: string;
+  inTheNews: string;
   activeFrameworks: {
     name: "NIST AI RMF" | "ISO 42001" | "OWASP LLM Top 10" | "MITRE ATLAS";
     applicable: boolean;
     controlRef: string;
   }[];
-  controlTitle: string;
-  controlSummary: DualCopy;
+  solutionTitle: string;
+  howItFixes: DualCopy;
   verificationArtifact: string;
 }
 
-export const THREAT_RADAR_ITEMS: ThreatRadarItem[] = [
+export const THREAT_RADAR_ITEMS: ThreatNewsItem[] = [
   {
-    id: "nhi-sprawl",
+    id: "bots-100-to-1",
     index: "01",
-    title: "Non-Human Identity Sprawl",
-    shortTag: "ORPHANED TOKENS & WILDCARD SCOPES",
+    title:
+      "01: Bots & AI Agents Outnumber People 100-to-1 (97% Over-Privileged)",
+    shortTag: "UNTRACKED DIGITAL KEYS & FORGOTTEN LOGINS",
     severity: "CRITICAL",
-    attackVector:
-      "Unowned service principals, long-lived API keys, and autonomous AI agents accumulate standing cross-cloud privileges without lifecycle ownership or expiration.",
+    inTheNews:
+      "Across organizations of every size, automated scripts, connected apps, and AI agents now outnumber human employees by roughly 100-to-1. Recent 2026 audits show that 97% of those machine accounts hold far more access than they need—and many stay active for years with no person responsible for them.",
     activeFrameworks: [
       {
         name: "NIST AI RMF",
@@ -255,29 +257,70 @@ export const THREAT_RADAR_ITEMS: ThreatRadarItem[] = [
         controlRef: "AML.T0040 · Cloud Account Abuse",
       },
     ],
-    controlTitle: "Canonical NHI Ownership Taxonomy & Ephemeral Lease Enforcement",
-    controlSummary: {
-      executive:
-        "Assign every machine account and AI agent a named business owner, automatically expire unused keys, and surface over-privileged bots in a single executive dashboard before auditors find them.",
-      architect:
-        "Enforce mandatory owner/purpose metadata schemas across Entra ID and GCP IAM, replace static client secrets with Workload Identity Federation + HashiCorp Vault dynamic leases, and run continuous GLASSBOX scope-diff linting.",
+    solutionTitle: "One Visual Map & Auto-Expiring Digital Keys",
+    howItFixes: {
+      plain:
+        "I inventory every bot, app login, and AI helper into one simple visual dashboard, assign a real person as the owner of each key, strip away unused admin rights, and set old keys to expire automatically so attackers have no forgotten doors left open.",
+      technical:
+        "Enforces mandatory owner/purpose metadata across Entra ID service principals and GCP IAM, replaces static client secrets with Workload Identity Federation and HashiCorp Vault dynamic leases, and runs continuous GLASSBOX least-privilege scope diffs.",
     },
     verificationArtifact:
-      "GLASSBOX Non-Human Permission Ledger + Vault Dynamic Lease Audit",
+      "GLASSBOX Digital Key Ledger + Automated Vault Lease Audit",
   },
   {
-    id: "shadow-ai",
+    id: "ai-exposing-data",
     index: "02",
-    title: "Shadow AI & Model Serialization",
-    shortTag: "UNVETTED WEIGHTS & UNGOVERNED ENDPOINTS",
-    severity: "HIGH",
-    attackVector:
-      "Teams deploy unapproved SaaS copilots or load untrusted serialized model artifacts (pickle/checkpoint files) directly into enterprise pipelines, bypassing data-classification boundaries.",
+    title: "02: Well-Meaning AI Assistants Accidentally Exposing Customer Data",
+    shortTag: "OVER-SHARED FOLDERS & HIDDEN PROMPT TRICKS",
+    severity: "CRITICAL",
+    inTheNews:
+      "Teams are connecting AI assistants to shared drives, email inboxes, and customer databases to save time. In 2026, some of the costliest data leaks happened without a traditional hack—an AI helper simply read an over-shared folder or followed hidden text inside an incoming email and sent private records outside the organization.",
     activeFrameworks: [
       {
         name: "NIST AI RMF",
         applicable: true,
-        controlRef: "MAP 4.1 · Third-Party AI Risk",
+        controlRef: "MEASURE 2.6 · Adversarial Testing",
+      },
+      {
+        name: "ISO 42001",
+        applicable: true,
+        controlRef: "Annex A.8.4 · Data & Input Integrity",
+      },
+      {
+        name: "OWASP LLM Top 10",
+        applicable: true,
+        controlRef: "LLM01 Prompt Injection · LLM02 Disclosure",
+      },
+      {
+        name: "MITRE ATLAS",
+        applicable: true,
+        controlRef: "AML.T0051.001 · Indirect Injection",
+      },
+    ],
+    solutionTitle: "Strict Need-to-Know Access & Human Approval Clicks",
+    howItFixes: {
+      plain:
+        "Before an AI assistant connects to your files, I lock its access down to only the exact folders it needs—never your whole company drive—and add a mandatory human approval pop-up before it can email, export, or share sensitive customer information.",
+      technical:
+        "Decouples RAG retrieval scope from execution authority using OAuth 2.0 RFC 8693 downscoped tokens, folder-level ACL hygiene across SharePoint/Entra ID, and deterministic human-in-the-loop approval gates on external egress and state-mutating calls.",
+    },
+    verificationArtifact:
+      "Scoped AI Permission Map + Human-in-the-Loop Approval Log",
+  },
+  {
+    id: "smb-ai-vendor-attacks",
+    index: "03",
+    title:
+      "03: Small & Midsize Businesses Hit by Automated AI Attacks & Vendor Links",
+    shortTag: "AUTOMATED BREACHES VIA THIRD-PARTY APPS",
+    severity: "HIGH",
+    inTheNews:
+      "Attackers now use automated AI tools to scan thousands of small shops, clinics, nonprofits, and regional agencies at once—looking for reused passwords, unmonitored vendor plug-ins, and billing or scheduling tools left connected with full admin access.",
+    activeFrameworks: [
+      {
+        name: "NIST AI RMF",
+        applicable: true,
+        controlRef: "MAP 4.1 · Third-Party & Vendor Risk",
       },
       {
         name: "ISO 42001",
@@ -291,67 +334,29 @@ export const THREAT_RADAR_ITEMS: ThreatRadarItem[] = [
       },
       {
         name: "MITRE ATLAS",
-        applicable: true,
-        controlRef: "AML.T0010 · ML Supply Chain",
-      },
-    ],
-    controlTitle: "AI Bill of Materials (AIBOM) & Model Provenance Registry",
-    controlSummary: {
-      executive:
-        "Replace blanket AI bans with a clear 'approved catalog'—giving teams safe, pre-vetted models while maintaining an accurate inventory of what AI tools touch company data.",
-      architect:
-        "Mandate SafeTensors-only serialization policies, cryptographic hash pinning in an internal AIBOM registry, and egress gateway tagging that ties every inference call to an approved data-classification tier.",
-    },
-    verificationArtifact: "Signed AIBOM Manifest + Approved Model Tier Taxonomy",
-  },
-  {
-    id: "indirect-prompt-injection",
-    index: "03",
-    title: "Indirect Prompt Injection",
-    shortTag: "POISONED RAG CONTEXT & TOOL HIJACKING",
-    severity: "CRITICAL",
-    attackVector:
-      "Malicious instructions embedded in retrieved documents, emails, or external web pages hijack an agent's reasoning loop and invoke connected MCP tools with the user's full privileges.",
-    activeFrameworks: [
-      {
-        name: "NIST AI RMF",
-        applicable: true,
-        controlRef: "MEASURE 2.6 · Adversarial Testing",
-      },
-      {
-        name: "ISO 42001",
         applicable: false,
-        controlRef: "Advisory · A.8.4 Input Integrity",
-      },
-      {
-        name: "OWASP LLM Top 10",
-        applicable: true,
-        controlRef: "LLM01:2025 Prompt Injection",
-      },
-      {
-        name: "MITRE ATLAS",
-        applicable: true,
-        controlRef: "AML.T0051.001 · Indirect Injection",
+        controlRef: "AML.T0010 · Supply Chain Compromise",
       },
     ],
-    controlTitle:
-      "RFC 8693 Scoped Delegation & Human-in-the-Loop Execution Gates",
-    controlSummary: {
-      executive:
-        "Assume untrusted documents will eventually trick an AI assistant—so lock down what tools the AI can trigger on its own and require a human click for sensitive exports, deletions, or money movement.",
-      architect:
-        "Decouple retrieval context from execution authority using OAuth 2.0 RFC 8693 downscoped tokens, strict JSON-schema tool parameter validation, and mandatory HITL cryptographic approval gates on state-mutating MCP calls.",
+    solutionTitle: "Fast Top-3 Risk Triage & Locked-Down Vendor Access",
+    howItFixes: {
+      plain:
+        "You don't need a 50-person security team to block automated attacks. I replace shared passwords with managed vaults, isolate third-party vendor links so a breach at one supplier can't spread to your finances, and give your team a clear Top-3 fix list you can act on immediately.",
+      technical:
+        "Eliminates standing third-party credentials through CyberArk PAM / HashiCorp Vault just-in-time access, enforces tenant-boundary least privilege on OAuth vendor integrations, and streams prioritized blast-radius scores into plain-English remediation views.",
     },
-    verificationArtifact: "MCP Guardrail Policy Spec + HITL Approval Audit Log",
+    verificationArtifact:
+      "Vendor Access Boundary Inventory + Priority Remediation Scorecard",
   },
   {
-    id: "static-compliance",
+    id: "exposed-mcp-coding-tools",
     index: "04",
-    title: "Static Compliance vs. Exploit Speed",
-    shortTag: "ANNUAL PDF AUDITS VS. RUNTIME DRIFT",
-    severity: "HIGH",
-    attackVector:
-      "Point-in-time spreadsheets and 90-page policy PDFs go stale within hours as autonomous agents mutate prompts, rotate tools, and drift away from approved governance baselines.",
+    title:
+      "04: Exposed AI Coding Tools & Unprotected MCP Server Connections",
+    shortTag: "UNAUTHENTICATED TOOL BRIDGES & LEAKED KEYS",
+    severity: "CRITICAL",
+    inTheNews:
+      "Developers and tech-savvy staff are wiring AI coding assistants straight into company databases and internal tools using Model Context Protocol (MCP) connectors. Security researchers in 2026 have uncovered thousands of unprotected MCP servers and hardcoded API keys accidentally left open on the public internet.",
     activeFrameworks: [
       {
         name: "NIST AI RMF",
@@ -361,29 +366,28 @@ export const THREAT_RADAR_ITEMS: ThreatRadarItem[] = [
       {
         name: "ISO 42001",
         applicable: true,
-        controlRef: "Clause 9.1 · Performance Evaluation",
+        controlRef: "Clause 9.1 · Runtime Verification",
       },
       {
         name: "OWASP LLM Top 10",
         applicable: true,
-        controlRef: "LLM07 / LLM08 · Governance Drift",
+        controlRef: "LLM06 Excessive Agency · LLM07 Leakage",
       },
       {
         name: "MITRE ATLAS",
-        applicable: false,
-        controlRef: "Telemetry · Continuous Detection",
+        applicable: true,
+        controlRef: "AML.T0054 · Tool & Plugin Exploitation",
       },
     ],
-    controlTitle:
-      "Policy-as-Information-Architecture & Continuous Control Telemetry",
-    controlSummary: {
-      executive:
-        "Transform annual binder audits into live, plain-English governance scorecards that continuously verify compliance posture and highlight drift in seconds rather than quarters.",
-      architect:
-        "Encode GRC controls as machine-readable OPA/JSON assertions mapped directly to NIST AI RMF & ISO 42001 control IDs, streaming pass/fail evidence into progressive-disclosure dashboards with immutable provenance.",
+    solutionTitle: "Verified Connector Checklists & Safe-by-Default Guardrails",
+    howItFixes: {
+      plain:
+        "I scan every AI coding tool and MCP connector for open doors, replace hardcoded passwords with short-lived temporary passes, and restrict each tool to safe, read-only actions unless a staff member explicitly approves a change.",
+      technical:
+        "Audits MCP tool manifests (`mcp://`) for wildcard scopes and missing `hitl` flags, enforces authenticated OAuth 2.0 RFC 8693 token exchange per tool server, and blocks static API key deployment via pre-commit and runtime Vault lease policies.",
     },
     verificationArtifact:
-      "Live Control-to-Evidence Matrix + Automated Drift Telemetry",
+      "MCP Manifest Audit Report + RFC 8693 Token Downscope Policy",
   },
 ];
 
@@ -391,7 +395,9 @@ export const CONTACT_INFO = {
   name: "Bruce Davis",
   email: "bruce@iambrucedavis.com",
   location: "Charlotte, NC • Open to Remote & Hybrid",
-  credentials: ["PMP", "ISC2 CC", "15+ Yrs Enterprise IAM/PAM"],
+  credentials: ["PMP", "ISC2 CC", "15+ Yrs Protecting Business Access"],
+  welcomeNote:
+    "Whether you're a hiring team, government agency, nonprofit leader, or business owner looking to make AI and digital access safer and clearer—I'd love to connect.",
   github: "https://github.com/iambrucedavis",
   linkedin: "https://www.linkedin.com/in/iambrucedavis",
   glassbox: "https://glassbox.iambrucedavis.com",
