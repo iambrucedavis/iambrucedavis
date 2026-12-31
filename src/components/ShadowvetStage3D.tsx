@@ -306,7 +306,7 @@ export function ShadowvetStageScene({
   // Dual-audience labels (Plain English vs Cybersecurity Pro)
   const card1Label = isMitigated ? "GUARDRAILS_ACTIVE" : "SHADOW_AI_DETECTED";
   const card1Sub =
-    lens === "executive"
+    lens === "plain"
       ? isMitigated
         ? "Approved AI vendor guardrails live"
         : "Unapproved AI tool found"
@@ -316,7 +316,7 @@ export function ShadowvetStageScene({
 
   const card2Label = isMitigated ? "API_SCOPED" : "UNVETTED_API";
   const card2Sub =
-    lens === "executive"
+    lens === "plain"
       ? isMitigated
         ? "Data sharing connection restricted"
         : "Unchecked data connection"
@@ -325,7 +325,7 @@ export function ShadowvetStageScene({
         : "OAuth offline_access · Zero ZDR";
 
   const titleSub =
-    lens === "executive"
+    lens === "plain"
       ? vendorCodename
         ? `${vendorCodename} · Vendor Risk Scan`
         : compact

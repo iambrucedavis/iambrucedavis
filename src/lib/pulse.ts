@@ -293,13 +293,13 @@ export function formatPulseMitreForLens(
   const primary = getPrimaryFrameworkTag(framework);
   switch (step.status) {
     case "SECURE":
-      return `${primary} · NORMAL BASELINE`;
+      return `${primary} · Normal Safe State`;
     case "COMPROMISED":
-      return `${primary} · INITIAL BREACH`;
+      return `${primary} · Initial Trick / Entry`;
     case "CRITICAL":
-      return `${primary} · ACTIVE DATA EXPOSURE`;
+      return `${primary} · Active Data Exposure`;
     case "LOCKED DOWN":
-      return `${primary} · CONTAINMENT ACTIVE`;
+      return `${primary} · Threat Stopped`;
   }
 }
 

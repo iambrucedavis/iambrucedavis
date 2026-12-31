@@ -2,24 +2,29 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import gsap from "gsap";
 import { ArrowUpRight, Pause, Play, Radio } from "lucide-react";
+import { usePortfolio } from "./PortfolioContext";
 
 interface ThreatMode {
   id: string;
   index: string;
-  shortLabel: string;
-  title: string;
-  framework: string;
+  plainTabLabel: string;
+  technicalTabLabel: string;
+  plainTitle: string;
+  technicalTitle: string;
+  plainTag: string;
+  technicalTag: string;
   severityScore: number;
-  statusTag: string;
-  telemetryLine: string;
+  plainSummary: string;
+  technicalSummary: string;
   toolName: string;
   toolHref: string;
-  accent: string;
+  accentDark: string;
+  accentLight: string;
   nodes: {
     id: string;
-    label: string;
+    plainLabel: string;
+    technicalLabel: string;
     x: number;
     y: number;
     compromised?: boolean;
@@ -31,20 +36,26 @@ const THREAT_MODES: ThreatMode[] = [
   {
     id: "oauth",
     index: "01",
-    shortLabel: "OAuth Hijack",
-    title: "Delegated OAuth Consent Abuse",
-    framework: "MITRE ATT&CK T1528",
+    plainTabLabel: "Fake App Login",
+    technicalTabLabel: "OAuth Hijack",
+    plainTitle: "Fake App Sign-In Trap",
+    technicalTitle: "Delegated OAuth Consent Abuse",
+    plainTag: "ACCOUNT TAKEOVER",
+    technicalTag: "MITRE ATT&CK T1528",
     severityScore: 94,
-    statusTag: "ACTIVE VECTOR",
-    telemetryLine: "Grant: Mail.ReadWrite + offline_access -> Silent Graph API replay",
+    plainSummary:
+      "An employee clicks 'Approve' on a fake helper app, handing attackers quiet access to email—even past two-factor login.",
+    technicalSummary:
+      "Grant: Mail.ReadWrite + offline_access -> Silent Graph API token replay from external ASN.",
     toolName: "NIGHTWATCH",
     toolHref: "/projects/nightwatch?campaign=pulse-01-oauth-trap",
-    accent: "#EF233C",
+    accentDark: "#FF7588",
+    accentLight: "#C4102C",
     nodes: [
-      { id: "n1", label: "Entra ID", x: 92, y: 146, compromised: true },
-      { id: "n2", label: "Rogue App", x: 210, y: 88, compromised: true },
-      { id: "n3", label: "Exec Mail", x: 326, y: 152, compromised: true },
-      { id: "n4", label: "CAE Gate", x: 210, y: 212, compromised: false },
+      { id: "n1", plainLabel: "Work Login", technicalLabel: "Entra ID", x: 90, y: 146, compromised: true },
+      { id: "n2", plainLabel: "Fake App", technicalLabel: "Rogue App", x: 210, y: 84, compromised: true },
+      { id: "n3", plainLabel: "Company Mail", technicalLabel: "Exec Mail", x: 330, y: 150, compromised: true },
+      { id: "n4", plainLabel: "Safety Gate", technicalLabel: "CAE Gate", x: 210, y: 210, compromised: false },
     ],
     edges: [
       [0, 1],
@@ -55,20 +66,26 @@ const THREAT_MODES: ThreatMode[] = [
   {
     id: "shadow-ai",
     index: "02",
-    shortLabel: "Shadow AI",
-    title: "Unvetted AI SaaS Data Leakage",
-    framework: "NIST AI RMF MAP 4.1",
+    plainTabLabel: "Unvetted AI",
+    technicalTabLabel: "Shadow AI",
+    plainTitle: "Unapproved AI App Data Leak",
+    technicalTitle: "Unvetted AI SaaS Data Leakage",
+    plainTag: "DATA PRIVACY RISK",
+    technicalTag: "NIST AI RMF MAP 4.1",
     severityScore: 84,
-    statusTag: "BLOCK RECOMMENDED",
-    telemetryLine: "OSINT: 0 SOC 2 · 3 offshore inference APIs · No ZDR addendum",
+    plainSummary:
+      "Staff connect an unreviewed AI note-taker that records private meetings and reuses company data to train outside AI models.",
+    technicalSummary:
+      "OSINT: No SOC 2 Type II · 3 unlisted offshore inference APIs · No Zero-Data-Retention DPA.",
     toolName: "SHADOWVET",
     toolHref: "/projects/shadowvet?vendor=v-01-notepulse",
-    accent: "#FF3B52",
+    accentDark: "#FF7588",
+    accentLight: "#C4102C",
     nodes: [
-      { id: "n1", label: "Sales OAuth", x: 96, y: 112, compromised: true },
-      { id: "n2", label: "NotePulse AI", x: 210, y: 146, compromised: true },
-      { id: "n3", label: "3rd-Party LLM", x: 322, y: 102, compromised: true },
-      { id: "n4", label: "S3 Staging", x: 310, y: 204, compromised: true },
+      { id: "n1", plainLabel: "Team Login", technicalLabel: "Sales OAuth", x: 92, y: 112, compromised: true },
+      { id: "n2", plainLabel: "AI Note App", technicalLabel: "NotePulse AI", x: 210, y: 146, compromised: true },
+      { id: "n3", plainLabel: "Outside AI", technicalLabel: "3rd-Party LLM", x: 326, y: 100, compromised: true },
+      { id: "n4", plainLabel: "Open Storage", technicalLabel: "S3 Staging", x: 314, y: 204, compromised: true },
     ],
     edges: [
       [0, 1],
@@ -79,20 +96,26 @@ const THREAT_MODES: ThreatMode[] = [
   {
     id: "nhi-mcp",
     index: "03",
-    shortLabel: "NHI & MCP",
-    title: "Wildcard Agent & Token Sprawl",
-    framework: "MITRE ATLAS AML.T0051",
+    plainTabLabel: "AI Master Keys",
+    technicalTabLabel: "NHI & MCP",
+    plainTitle: "Over-Trusted AI & Bot Keys",
+    technicalTitle: "Wildcard Agent & Token Sprawl",
+    plainTag: "PERMISSION SPRAWL",
+    technicalTag: "MITRE ATLAS AML.T0051",
     severityScore: 91,
-    statusTag: "WILDCARD SCOPE",
-    telemetryLine: "Audit: Directory.ReadWrite.All + fs:* without HITL approval gate",
+    plainSummary:
+      "An AI assistant is given full admin access with no human approval check, letting hidden text in a file trigger data leaks.",
+    technicalSummary:
+      "Audit: Directory.ReadWrite.All + fs:* wildcard MCP manifest without HITL confirmation gate.",
     toolName: "GLASSBOX",
     toolHref: "/projects/glassbox",
-    accent: "#F59E0B",
+    accentDark: "#FCD34D",
+    accentLight: "#B45309",
     nodes: [
-      { id: "n1", label: "Ext. Prompt", x: 88, y: 184, compromised: true },
-      { id: "n2", label: "AI Copilot", x: 192, y: 132, compromised: true },
-      { id: "n3", label: "MCP Tools", x: 304, y: 92, compromised: true },
-      { id: "n4", label: "Cloud IAM", x: 322, y: 196, compromised: true },
+      { id: "n1", plainLabel: "Hidden Text", technicalLabel: "Ext. Prompt", x: 88, y: 184, compromised: true },
+      { id: "n2", plainLabel: "AI Helper", technicalLabel: "AI Copilot", x: 194, y: 130, compromised: true },
+      { id: "n3", plainLabel: "Bot Tools", technicalLabel: "MCP Tools", x: 306, y: 90, compromised: true },
+      { id: "n4", plainLabel: "Cloud Data", technicalLabel: "Cloud IAM", x: 322, y: 196, compromised: true },
     ],
     edges: [
       [0, 1],
@@ -103,332 +126,286 @@ const THREAT_MODES: ThreatMode[] = [
 ];
 
 export function HeroThreatStage() {
+  const { lens, theme } = usePortfolio();
   const [activeIdx, setActiveIdx] = useState<number>(0);
-  const [autoCycle, setAutoCycle] = useState<boolean>(true);
-  const [hoveredNode, setHoveredNode] = useState<number | null>(null);
-  const [stageHovered, setStageHovered] = useState<boolean>(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const quickRotXRef = useRef<gsap.QuickToFunc | null>(null);
-  const quickRotYRef = useRef<gsap.QuickToFunc | null>(null);
+  const [animateMotion, setAnimateMotion] = useState<boolean>(false);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
-    const el = containerRef.current;
-    if (!el || typeof window === "undefined") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    gsap.set(el, { transformPerspective: 1100, force3D: true });
-    quickRotXRef.current = gsap.quickTo(el, "rotationX", {
-      duration: 0.65,
-      ease: "power3.out",
-    });
-    quickRotYRef.current = gsap.quickTo(el, "rotationY", {
-      duration: 0.65,
-      ease: "power3.out",
-    });
-  }, []);
-
-  useEffect(() => {
-    if (!autoCycle) return;
+    if (!animateMotion) return;
     const timer = window.setInterval(() => {
       setActiveIdx((prev) => (prev + 1) % THREAT_MODES.length);
-    }, 5200);
+    }, 5500);
     return () => window.clearInterval(timer);
-  }, [autoCycle]);
+  }, [animateMotion]);
 
   const mode = THREAT_MODES[activeIdx] ?? THREAT_MODES[0];
+  const isLight = theme === "light";
+  const accent = isLight ? mode.accentLight : mode.accentDark;
+  const safeColor = isLight ? "#047857" : "#34D399";
+  const gridStroke = isLight ? "rgba(15,23,42,0.14)" : "rgba(255,255,255,0.14)";
+  const nodeFill = isLight ? "#FFFFFF" : "#0D1017";
+  const labelBg = isLight ? "#FFFFFF" : "#0B0E16";
+  const labelText = isLight ? "#0F172A" : "#F8FAFC";
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const el = containerRef.current;
-    if (!el || e.pointerType === "touch") return;
-    const rect = el.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-    quickRotYRef.current?.(nx * 4.5);
-    quickRotXRef.current?.(ny * -4.5);
+  const handleTabKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    idx: number
+  ) => {
+    let nextIdx = idx;
+    if (e.key === "ArrowRight") nextIdx = (idx + 1) % THREAT_MODES.length;
+    else if (e.key === "ArrowLeft")
+      nextIdx = (idx - 1 + THREAT_MODES.length) % THREAT_MODES.length;
+    else if (e.key === "Home") nextIdx = 0;
+    else if (e.key === "End") nextIdx = THREAT_MODES.length - 1;
+    else return;
+
+    e.preventDefault();
+    setAnimateMotion(false);
+    setActiveIdx(nextIdx);
+    tabRefs.current[nextIdx]?.focus();
   };
+
+  const flowDescription = mode.nodes
+    .map((n) => (lens === "plain" ? n.plainLabel : n.technicalLabel))
+    .join(" -> ");
 
   return (
     <div
-      ref={containerRef}
-      onMouseEnter={() => setStageHovered(true)}
-      onMouseLeave={() => {
-        setStageHovered(false);
-        quickRotXRef.current?.(0);
-        quickRotYRef.current?.(0);
-      }}
-      onPointerMove={handlePointerMove}
-      className="relative rounded-[2px] border border-[var(--crimson)]/35 hover:border-[var(--crimson)]/70 bg-[#0C0E14] shadow-[0_32px_90px_-24px_rgba(239,35,60,0.28)] hover:shadow-[0_36px_100px_-20px_rgba(239,35,60,0.44)] transition-shadow duration-300 overflow-hidden will-change-transform"
+      className={`relative rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)] shadow-[var(--card-shadow)] overflow-hidden ${
+        animateMotion ? "" : "motion-paused"
+      }`}
     >
-      {/* Top Glow Specular Accent */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--crimson)] to-transparent opacity-90"
-      />
-
-      {/* Stage Header Bar */}
-      <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[#090B10]/90 px-4 py-3 font-mono text-[10.5px] tracking-[0.1em] uppercase">
-        <span className="inline-flex items-center gap-2 text-[var(--ink)]">
-          <span className="relative flex h-2 w-2" aria-hidden="true">
-            <span className="signal-ripple absolute inline-flex h-full w-full rounded-full bg-[var(--crimson)]" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--crimson)]" />
-          </span>
-          <span className="font-bold">LIVE THREAT RADAR</span>
+      {/* Top Bar */}
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-4 py-2.5">
+        <span className="inline-flex items-center gap-2 font-mono text-xs font-bold tracking-[0.08em] uppercase text-[var(--ink)]">
+          <span
+            className="h-2.5 w-2.5 rounded-full bg-[var(--crimson)] shrink-0"
+            aria-hidden="true"
+          />
+          <span>{lens === "plain" ? "Live Threat Preview" : "Interactive Threat Map"}</span>
         </span>
 
-        <div className="flex items-center gap-2.5">
-          <span
-            className="rounded-[2px] px-2 py-0.5 text-[10px] font-bold"
-            style={{
-              backgroundColor: `${mode.accent}22`,
-              color: mode.accent === "#F59E0B" ? "#FBBF24" : "#FF5A6E",
-            }}
-          >
-            RISK {mode.severityScore}/100
+        <div className="flex items-center gap-2">
+          <span className="rounded-[2px] border border-[var(--crimson-border)] bg-[var(--crimson-soft)] px-2 py-1 font-mono text-xs font-bold text-[var(--crimson-bright)]">
+            Risk {mode.severityScore}/100
           </span>
+
           <button
             type="button"
-            onClick={() => setAutoCycle((c) => !c)}
-            aria-label={autoCycle ? "Pause auto-cycle" : "Resume auto-cycle"}
-            title={autoCycle ? "Pause auto-cycle" : "Resume auto-cycle"}
-            className="inline-flex items-center justify-center rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)] p-1 text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--crimson)] cursor-pointer"
+            onClick={() => setAnimateMotion((prev) => !prev)}
+            aria-pressed={animateMotion}
+            aria-label={
+              animateMotion
+                ? "Pause threat map animation"
+                : "Play threat map auto-cycle"
+            }
+            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--crimson)] cursor-pointer transition-colors"
           >
-            {autoCycle ? (
-              <Pause className="h-3 w-3" aria-hidden="true" />
+            {animateMotion ? (
+              <Pause className="h-4 w-4" aria-hidden="true" />
             ) : (
-              <Play className="h-3 w-3" aria-hidden="true" />
+              <Play className="h-4 w-4" aria-hidden="true" />
             )}
           </button>
         </div>
       </div>
 
-      {/* Interactive Sweeping Radar + Kinetic Node Topology Canvas */}
-      <div className="relative tactical-grid px-3 py-2">
-        <svg
-          viewBox="0 0 420 268"
-          className="w-full h-auto max-h-[268px] select-none"
-          role="img"
-          aria-label={`Interactive threat radar visualizing ${mode.title}`}
-        >
-          <defs>
-            <radialGradient id="heroRadarGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor={mode.accent} stopOpacity="0.24" />
-              <stop offset="70%" stopColor={mode.accent} stopOpacity="0.06" />
-              <stop offset="100%" stopColor={mode.accent} stopOpacity="0" />
-            </radialGradient>
-            <linearGradient id="sweepWedge" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor={mode.accent} stopOpacity="0.34" />
-              <stop offset="100%" stopColor={mode.accent} stopOpacity="0" />
-            </linearGradient>
-          </defs>
-
-          {/* Atmospheric Core Halo */}
-          <circle cx="210" cy="136" r="118" fill="url(#heroRadarGlow)" className="halo-breathe" style={{ transformOrigin: "210px 136px" }} />
-
-          {/* Counter-Rotating Precision Reticle Outer Ring */}
-          <circle
-            cx="210"
-            cy="136"
-            r="122"
-            fill="none"
-            stroke={mode.accent}
-            strokeOpacity={stageHovered ? 0.45 : 0.2}
-            strokeWidth="1"
-            strokeDasharray="10 14 2 14"
-            className="radar-ring-orbit transition-opacity duration-300"
-          />
-
-          {/* Concentric Tactical Radar Rings */}
-          {[38, 76, 114].map((r, i) => (
-            <circle
-              key={r}
-              cx="210"
-              cy="136"
-              r={r}
-              fill="none"
-              stroke="rgba(255,255,255,0.1)"
-              strokeWidth={i === 2 ? 1.1 : 0.8}
-              strokeDasharray={i === 1 ? "4 4" : undefined}
-            />
-          ))}
-
-          {/* Precision Crosshair Axes */}
-          <line x1="80" y1="136" x2="340" y2="136" stroke="rgba(255,255,255,0.08)" strokeWidth="0.8" />
-          <line x1="210" y1="16" x2="210" y2="256" stroke="rgba(255,255,255,0.08)" strokeWidth="0.8" />
-
-          {/* Continuously Rotating Signal-Red Radar Sweep Wedge (Accelerates Smoothly on Hover) */}
-          <g
-            className="radar-sweep"
-            style={{ animationDuration: stageHovered ? "3.4s" : "6.5s" }}
+      {/* Tab Panel Content */}
+      <div
+        id={`hero-panel-${mode.id}`}
+        role="tabpanel"
+        aria-labelledby={`hero-tab-${mode.id}`}
+        className="p-4 space-y-3"
+      >
+        {/* Accessible SVG Diagram */}
+        <div className="relative rounded-[2px] border border-[var(--border)] bg-[var(--bg-recessed)] tactical-grid px-2 py-2">
+          <svg
+            viewBox="0 0 420 256"
+            className="w-full h-auto max-h-[240px] select-none"
+            role="img"
+            aria-label={`${
+              lens === "plain" ? mode.plainTitle : mode.technicalTitle
+            } diagram showing path: ${flowDescription}`}
           >
-            <path
-              d="M 210 136 L 210 22 A 114 114 0 0 1 292 56 Z"
-              fill="url(#sweepWedge)"
-            />
-            <line
-              x1="210"
-              y1="136"
-              x2="210"
-              y2="22"
-              stroke={mode.accent}
-              strokeWidth="1.5"
-              strokeOpacity="0.9"
-            />
-          </g>
+            <defs>
+              <linearGradient id="heroSweepWedge" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor={accent} stopOpacity="0.24" />
+                <stop offset="100%" stopColor={accent} stopOpacity="0" />
+              </linearGradient>
+            </defs>
 
-          {/* Animated Attack Conduits & Moving Packet Orbs */}
-          {mode.edges.map(([fromIdx, toIdx], edgeIndex) => {
-            const a = mode.nodes[fromIdx];
-            const b = mode.nodes[toIdx];
-            if (!a || !b) return null;
-            const isCompromisedEdge = a.compromised && b.compromised;
-            const pathId = `hero-edge-${mode.id}-${edgeIndex}`;
-            return (
-              <g key={pathId}>
+            {/* Concentric Rings */}
+            {[40, 78, 114].map((r, i) => (
+              <circle
+                key={r}
+                cx="210"
+                cy="132"
+                r={r}
+                fill="none"
+                stroke={gridStroke}
+                strokeWidth={i === 2 ? 1.2 : 0.9}
+                strokeDasharray={i === 1 ? "4 4" : undefined}
+              />
+            ))}
+
+            {/* Crosshairs */}
+            <line x1="76" y1="132" x2="344" y2="132" stroke={gridStroke} strokeWidth="0.9" />
+            <line x1="210" y1="14" x2="210" y2="246" stroke={gridStroke} strokeWidth="0.9" />
+
+            {/* Radar Sweep (Only Animates When User Presses Play) */}
+            {animateMotion && (
+              <g className="radar-sweep">
                 <path
-                  id={pathId}
+                  d="M 210 132 L 210 18 A 114 114 0 0 1 292 52 Z"
+                  fill="url(#heroSweepWedge)"
+                />
+                <line
+                  x1="210"
+                  y1="132"
+                  x2="210"
+                  y2="18"
+                  stroke={accent}
+                  strokeWidth="1.5"
+                />
+              </g>
+            )}
+
+            {/* Attack Paths */}
+            {mode.edges.map(([fromIdx, toIdx], edgeIndex) => {
+              const a = mode.nodes[fromIdx];
+              const b = mode.nodes[toIdx];
+              if (!a || !b) return null;
+              const isCompromisedEdge = a.compromised && b.compromised;
+              return (
+                <path
+                  key={`${mode.id}-edge-${edgeIndex}`}
                   d={`M ${a.x} ${a.y} L ${b.x} ${b.y}`}
                   fill="none"
-                  stroke={isCompromisedEdge ? mode.accent : "#10B981"}
-                  strokeWidth={isCompromisedEdge ? "2.2" : "1.4"}
-                  strokeOpacity={isCompromisedEdge ? "0.85" : "0.45"}
-                  className={isCompromisedEdge ? "attack-flow-dash" : undefined}
+                  stroke={isCompromisedEdge ? accent : safeColor}
+                  strokeWidth={isCompromisedEdge ? "2.4" : "1.8"}
+                  strokeDasharray={isCompromisedEdge ? "6 4" : undefined}
+                  className={
+                    isCompromisedEdge && animateMotion ? "attack-flow-dash" : undefined
+                  }
                 />
-                {isCompromisedEdge && (
-                  <circle r="3.2" fill="#FFFFFF" stroke={mode.accent} strokeWidth="1.5">
-                    <animateMotion
-                      dur={`${1.5 + edgeIndex * 0.35}s`}
-                      repeatCount="indefinite"
-                      path={`M ${a.x} ${a.y} L ${b.x} ${b.y}`}
-                    />
-                  </circle>
-                )}
-              </g>
-            );
-          })}
+              );
+            })}
 
-          {/* Interactive Clickable / Hoverable Tactical Nodes */}
-          {mode.nodes.map((node, idx) => {
-            const isHovered = hoveredNode === idx;
-            const nodeColor = node.compromised ? mode.accent : "#10B981";
-            return (
-              <g
-                key={`${mode.id}-${node.id}`}
-                className="cursor-pointer"
-                onMouseEnter={() => setHoveredNode(idx)}
-                onMouseLeave={() => setHoveredNode(null)}
-              >
-                {node.compromised && (
+            {/* Nodes */}
+            {mode.nodes.map((node) => {
+              const nodeColor = node.compromised ? accent : safeColor;
+              const label = lens === "plain" ? node.plainLabel : node.technicalLabel;
+              return (
+                <g key={`${mode.id}-${node.id}`}>
                   <circle
                     cx={node.x}
                     cy={node.y}
-                    r={isHovered ? 18 : 13}
-                    fill="none"
+                    r="8"
+                    fill={nodeFill}
                     stroke={nodeColor}
-                    strokeWidth="1.2"
-                    strokeOpacity="0.45"
-                    className="transition-all duration-200"
+                    strokeWidth="2.5"
                   />
-                )}
-                <circle
-                  cx={node.x}
-                  cy={node.y}
-                  r={isHovered ? 9 : 7}
-                  fill="#0D1017"
-                  stroke={nodeColor}
-                  strokeWidth="2.2"
-                  className="transition-all duration-200"
-                />
-                <circle cx={node.x} cy={node.y} r="2.6" fill={nodeColor} />
+                  <circle cx={node.x} cy={node.y} r="3" fill={nodeColor} />
 
-                {/* Crisp Dark Glass Node Label */}
-                <g transform={`translate(${node.x}, ${node.y + 22})`}>
-                  <rect
-                    x="-42"
-                    y="-10"
-                    width="84"
-                    height="18"
-                    rx="2"
-                    fill="#090B10"
-                    fillOpacity="0.92"
-                    stroke={isHovered ? nodeColor : "rgba(255,255,255,0.16)"}
-                    strokeWidth="1"
-                  />
-                  <text
-                    x="0"
-                    y="2.5"
-                    textAnchor="middle"
-                    className="fill-[#F8FAFC] font-mono text-[9.5px] font-semibold uppercase tracking-[0.06em]"
-                  >
-                    {node.label}
-                  </text>
+                  <g transform={`translate(${node.x}, ${node.y + 23})`}>
+                    <rect
+                      x="-50"
+                      y="-11"
+                      width="100"
+                      height="21"
+                      rx="2"
+                      fill={labelBg}
+                      stroke={nodeColor}
+                      strokeOpacity="0.6"
+                      strokeWidth="1"
+                    />
+                    <text
+                      x="0"
+                      y="3.5"
+                      textAnchor="middle"
+                      fill={labelText}
+                      className="font-mono text-[10.5px] font-bold"
+                    >
+                      {label}
+                    </text>
+                  </g>
                 </g>
-              </g>
-            );
-          })}
-        </svg>
+              );
+            })}
+          </svg>
+        </div>
 
-        {/* Live Telemetry Micro-Readout Overlay */}
+        {/* Non-Truncating Readout Card */}
         <div
-          key={mode.id}
-          className="lens-animate mt-1 rounded-[2px] border border-[var(--border)] bg-[#08090D]/95 px-3.5 py-2.5 flex items-center justify-between gap-3"
+          key={`${mode.id}-${lens}`}
+          className="lens-animate rounded-[2px] border border-[var(--border)] bg-[var(--surface)] p-3.5 space-y-3"
         >
-          <div className="min-w-0 space-y-0.5">
-            <div className="flex items-center gap-2 font-mono text-[10px] font-bold tracking-[0.1em] uppercase">
-              <Radio className="h-3 w-3 text-[var(--crimson)] shrink-0" aria-hidden="true" />
-              <span className="text-[var(--crimson-bright)]">{mode.framework}</span>
-              <span className="text-[var(--muted)]">·</span>
-              <span className="text-[var(--ink)] truncate">{mode.title}</span>
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2 font-mono text-xs font-bold uppercase text-[var(--crimson-bright)]">
+              <Radio className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{lens === "plain" ? mode.plainTag : mode.technicalTag}</span>
             </div>
-            <p className="font-mono text-[10.5px] text-[var(--muted)] truncate">
-              {mode.telemetryLine}
+            <h2 className="font-display text-base font-bold text-[var(--ink)]">
+              {lens === "plain" ? mode.plainTitle : mode.technicalTitle}
+            </h2>
+            <p className="text-sm leading-[1.55] text-[var(--ink-body)]">
+              {lens === "plain" ? mode.plainSummary : mode.technicalSummary}
             </p>
           </div>
 
           <Link
             href={mode.toolHref}
-            className="shrink-0 inline-flex items-center gap-1 rounded-[2px] border border-[var(--crimson)]/50 bg-[var(--crimson-soft)] px-2.5 py-1.5 font-mono text-[10px] font-bold tracking-[0.08em] uppercase text-[#FF6B7D] hover:bg-[var(--crimson)] hover:text-white transition-colors"
+            className="primary-cta inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-1.5 px-4 text-xs font-semibold tracking-[0.06em] uppercase"
           >
-            <span>{mode.toolName}</span>
-            <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+            <span>Explore in {mode.toolName}</span>
+            <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
           </Link>
         </div>
       </div>
 
-      {/* Interactive 3-Mode Switcher Footer */}
+      {/* 3-Mode Accessible Tablist */}
       <div
         role="tablist"
-        aria-label="Interactive hero threat vectors"
-        className="grid grid-cols-3 divide-x divide-[var(--border)] border-t border-[var(--border)] bg-[#090B10]"
+        aria-label="Choose a threat preview"
+        className="grid grid-cols-3 divide-x divide-[var(--border)] border-t border-[var(--border)] bg-[var(--bg-recessed)]"
       >
         {THREAT_MODES.map((item, idx) => {
           const active = idx === activeIdx;
           return (
             <button
               key={item.id}
+              ref={(el) => {
+                tabRefs.current[idx] = el;
+              }}
+              id={`hero-tab-${item.id}`}
               type="button"
               role="tab"
               aria-selected={active}
+              tabIndex={active ? 0 : -1}
               onClick={() => {
-                setAutoCycle(false);
+                setAnimateMotion(false);
                 setActiveIdx(idx);
               }}
-              className={`relative px-3 py-2.5 text-left transition-colors cursor-pointer ${
+              onKeyDown={(e) => handleTabKeyDown(e, idx)}
+              className={`relative min-h-[56px] px-2.5 sm:px-3 py-2.5 text-left transition-colors cursor-pointer ${
                 active
-                  ? "bg-[#151923] text-[var(--ink)]"
-                  : "text-[var(--muted)] hover:bg-[#11141C] hover:text-[var(--ink)]"
+                  ? "bg-[var(--card)] text-[var(--ink)]"
+                  : "text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--ink)]"
               }`}
             >
               {active && (
                 <span
                   aria-hidden="true"
-                  className="absolute inset-x-0 top-0 h-[2px] bg-[var(--crimson)] shadow-[0_0_12px_rgba(239,35,60,0.9)]"
+                  className="absolute inset-x-0 top-0 h-[3px] bg-[var(--crimson)]"
                 />
               )}
-              <div className="font-mono text-[9.5px] font-bold tracking-[0.1em] uppercase text-[var(--crimson-bright)]">
-                {item.index} {"//"} {item.toolName}
+              <div className="font-mono text-[10.5px] sm:text-[11px] font-bold uppercase text-[var(--crimson-bright)]">
+                <span className="hidden sm:inline">{item.index} · </span>
+                {item.toolName}
               </div>
-              <div className="mt-0.5 font-display text-xs font-bold truncate">
-                {item.shortLabel}
+              <div className="mt-0.5 font-display text-xs font-bold leading-tight">
+                {lens === "plain" ? item.plainTabLabel : item.technicalTabLabel}
               </div>
             </button>
           );

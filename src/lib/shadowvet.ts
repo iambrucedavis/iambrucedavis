@@ -86,13 +86,27 @@ export function getVendorRiskAxes(
     agentAutonomy: vendor.riskScore,
   };
 
-  // Mitigation controls primarily shrink OAuth blast radius, ZDR exposure, and agent autonomy
   const current: VendorRiskAxes = {
-    oauthScope: Math.max(10, Math.round(base.oauthScope * (1 - mitigationRatio * 0.68))),
-    zdrPolicy: Math.max(10, Math.round(base.zdrPolicy * (1 - mitigationRatio * 0.65))),
-    compliance: Math.max(10, Math.round(base.compliance * (1 - mitigationRatio * 0.35))),
-    subProcessors: Math.max(10, Math.round(base.subProcessors * (1 - mitigationRatio * 0.45))),
-    agentAutonomy: Math.max(10, Math.round(base.agentAutonomy * (1 - mitigationRatio * 0.64))),
+    oauthScope: Math.max(
+      10,
+      Math.round(base.oauthScope * (1 - mitigationRatio * 0.68))
+    ),
+    zdrPolicy: Math.max(
+      10,
+      Math.round(base.zdrPolicy * (1 - mitigationRatio * 0.65))
+    ),
+    compliance: Math.max(
+      10,
+      Math.round(base.compliance * (1 - mitigationRatio * 0.35))
+    ),
+    subProcessors: Math.max(
+      10,
+      Math.round(base.subProcessors * (1 - mitigationRatio * 0.45))
+    ),
+    agentAutonomy: Math.max(
+      10,
+      Math.round(base.agentAutonomy * (1 - mitigationRatio * 0.64))
+    ),
   };
 
   return { baseline: base, current };
@@ -107,16 +121,35 @@ export function getScoreVerdict(score: number): VendorVerdict {
 export function getScoreBreakdown(
   vendor: ShadowvetVendor,
   mitigationRatio = 0
-): { label: string; points: number; max: number }[] {
+): { label: string; plainLabel: string; points: number; max: number }[] {
   const { current } = getVendorRiskAxes(vendor, mitigationRatio);
-  const oauthPts = Math.round((current.oauthScope * 0.35));
-  const governancePts = Math.round(((current.zdrPolicy + current.agentAutonomy) / 2) * 0.35);
-  const osintPts = Math.round(((current.compliance + current.subProcessors) / 2) * 0.3);
+  const oauthPts = Math.round(current.oauthScope * 0.35);
+  const governancePts = Math.round(
+    ((current.zdrPolicy + current.agentAutonomy) / 2) * 0.35
+  );
+  const osintPts = Math.round(
+    ((current.compliance + current.subProcessors) / 2) * 0.3
+  );
 
   return [
-    { label: "OAuth & API Scope Blast Radius", points: oauthPts, max: 35 },
-    { label: "AI Governance, ZDR & Autonomy", points: governancePts, max: 35 },
-    { label: "OSINT Posture & Compliance", points: osintPts, max: 30 },
+    {
+      label: "OAuth & API Scope Blast Radius",
+      plainLabel: "Account & Email Access Requested",
+      points: oauthPts,
+      max: 35,
+    },
+    {
+      label: "AI Governance, ZDR & Autonomy",
+      plainLabel: "Data Training & AI Guardrails",
+      points: governancePts,
+      max: 35,
+    },
+    {
+      label: "OSINT Posture & Compliance",
+      plainLabel: "Security Track Record & Audits",
+      points: osintPts,
+      max: 30,
+    },
   ];
 }
 
@@ -177,19 +210,19 @@ export function formatMitreTagForLens(
   const concept = parenMatch ? parenMatch[1] : mitreMapping;
 
   if (mitreMapping.includes("T1528")) {
-    return { framework, label: "Executive Risk · Stolen App Token Access" };
+    return { framework, label: "Account Risk · Stolen App Access" };
   }
   if (mitreMapping.includes("AML.T0051")) {
     return { framework, label: "AI Risk · Hidden Prompt Hijacking" };
   }
   if (mitreMapping.includes("T1552")) {
-    return { framework, label: "Executive Risk · Exposed Repo Credentials" };
+    return { framework, label: "Code Risk · Exposed Secret Keys" };
   }
   if (mitreMapping.includes("AML.T0054")) {
-    return { framework, label: "AI Risk · Unauthorized Agent Commands" };
+    return { framework, label: "AI Risk · Unapproved System Commands" };
   }
   if (mitreMapping.includes("AML.T0024")) {
-    return { framework, label: "AI Risk · Scoped & Mitigated Data Access" };
+    return { framework, label: "AI Risk · Scoped & Safe Data Access" };
   }
 
   return { framework, label: `${framework} · ${concept}` };
@@ -204,9 +237,9 @@ export function formatSeverityLabel(
     case "CRITICAL":
       return "CRITICAL · STOP";
     case "HIGH":
-      return "HIGH · EXPOSURE";
+      return "HIGH RISK";
     case "MEDIUM":
-      return "MEDIUM · GUARD";
+      return "MEDIUM · WATCH";
     case "LOW":
       return "LOW · VERIFIED";
   }
@@ -214,17 +247,17 @@ export function formatSeverityLabel(
 
 export function getRiskTierLabel(score: number, lens: AudienceLens): string {
   if (score >= 70) {
-    return lens === "executive"
-      ? "CRITICAL EXPOSURE — DO NOT DEPLOY"
+    return lens === "plain"
+      ? "High Risk — Do Not Approve"
       : "HIGH BLAST RADIUS // REJECT CONSENT";
   }
   if (score >= 35) {
-    return lens === "executive"
-      ? "MANAGED EXPOSURE — GUARDRAILS REQUIRED"
+    return lens === "plain"
+      ? "Medium Risk — Add Safety Rules First"
       : "CONDITIONAL POSTURE // ENFORCE ZDR & SCOPES";
   }
-  return lens === "executive"
-    ? "LOW EXPOSURE — CLEARED FOR USE"
+  return lens === "plain"
+    ? "Low Risk — Safe To Approve"
     : "HARDENED POSTURE // LEAST PRIVILEGE VERIFIED";
 }
 
@@ -233,17 +266,15 @@ export function formatExecutiveBriefMarkdown(
   checkedGuardrails: number[],
   lens: AudienceLens
 ): string {
-  const { baseline, simulated, reduction, simulatedVerdict } = computeSimulatedRisk(
-    vendor,
-    checkedGuardrails
-  );
+  const { baseline, simulated, reduction, simulatedVerdict } =
+    computeSimulatedRisk(vendor, checkedGuardrails);
   const shortCode = getShortCode(vendor.codename);
 
   const lines: string[] = [
     `# SHADOWVET // ${shortCode}: ${vendor.vendorName}`,
     `**Baseline Verdict:** ${vendor.verdict}${
       reduction > 0 && simulatedVerdict !== vendor.verdict
-        ? ` → **Simulated Verdict:** ${simulatedVerdict}`
+        ? ` -> **Simulated Verdict:** ${simulatedVerdict}`
         : ""
     }  `,
     `**Category:** ${vendor.category}  `,
@@ -255,8 +286,8 @@ export function formatExecutiveBriefMarkdown(
         : ""
     }`,
     "",
-    `## ${lens === "executive" ? "Executive Summary" : "Technical Assessment"}`,
-    lens === "executive" ? vendor.executiveSummary : vendor.technicalSummary,
+    `## ${lens === "plain" ? "Plain-English Summary" : "Technical Assessment"}`,
+    lens === "plain" ? vendor.executiveSummary : vendor.technicalSummary,
     "",
     "## External OSINT Signals",
     ...vendor.osintSignals.map(

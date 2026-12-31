@@ -2,6 +2,7 @@
 
 import React from "react";
 import {
+  ArrowDown,
   Cpu,
   Database,
   FileWarning,
@@ -60,7 +61,7 @@ function getNodeStatusCopy(state: NodeVisualState): string {
     case "active-secure":
       return "MONITORED";
     default:
-      return "BASELINE";
+      return "SAFE";
   }
 }
 
@@ -72,35 +73,33 @@ function getNodeCardStyles(state: NodeVisualState, isActive: boolean): {
 } {
   if (state === "locked") {
     return {
-      border: "border-[var(--contained)]",
-      bg: "bg-[#0D1615] shadow-[0_0_32px_-8px_rgba(16,185,129,0.55)]",
-      badgeText: "text-[#34D399]",
-      iconBg: "bg-[var(--contained-soft)] text-[#34D399]",
+      border: "border-[var(--contained-border)]",
+      bg: "bg-[var(--contained-soft)]/50",
+      badgeText: "text-[var(--contained-ink)]",
+      iconBg: "bg-[var(--contained-soft)] text-[var(--contained-ink)]",
     };
   }
   if (state === "critical" || state === "compromised") {
     return {
-      border: "border-[var(--crimson)]",
-      bg: isActive
-        ? "bg-[#180E14] shadow-[0_0_36px_-8px_rgba(239,35,60,0.62)]"
-        : "bg-[#140E13]",
-      badgeText: "text-[#FF6B7D]",
-      iconBg: "bg-[var(--crimson-soft)] text-[#FF6B7D]",
+      border: "border-[var(--crimson-border)]",
+      bg: isActive ? "bg-[var(--crimson-soft)]" : "bg-[var(--crimson-soft)]/50",
+      badgeText: "text-[var(--crimson-bright)]",
+      iconBg: "bg-[var(--crimson-soft)] text-[var(--crimson-bright)]",
     };
   }
   if (state === "active-secure") {
     return {
-      border: "border-[var(--slate)]",
-      bg: "bg-[#0F1522] shadow-[0_0_28px_-8px_rgba(96,165,250,0.45)]",
-      badgeText: "text-[var(--slate)]",
-      iconBg: "bg-[var(--slate-soft)] text-[var(--slate)]",
+      border: "border-[var(--slate-border)]",
+      bg: "bg-[var(--slate-soft)]/50",
+      badgeText: "text-[var(--slate-ink)]",
+      iconBg: "bg-[var(--slate-soft)] text-[var(--slate-ink)]",
     };
   }
   return {
     border: "border-[var(--border-strong)]",
-    bg: "bg-[#11141C]",
+    bg: "bg-[var(--card)]",
     badgeText: "text-[var(--muted)]",
-    iconBg: "bg-[#181C28] text-[var(--slate)]",
+    iconBg: "bg-[var(--surface)] text-[var(--slate-ink)]",
   };
 }
 
@@ -119,10 +118,10 @@ function ConduitConnector({
 
   return (
     <div
-      className="relative flex items-center justify-center py-2 md:py-0 md:px-1 min-h-[42px] md:min-h-[86px]"
+      className="relative flex items-center justify-center py-2.5 md:py-0 md:px-1 min-h-[44px] md:min-h-[80px]"
       aria-hidden="true"
     >
-      {/* Desktop Horizontal Kinetic Conduit SVG */}
+      {/* Desktop Horizontal Conduit SVG */}
       <svg
         viewBox="0 0 140 52"
         className="hidden md:block w-full h-[52px] overflow-visible"
@@ -134,11 +133,12 @@ function ConduitConnector({
           y2="26"
           stroke={
             isSevered
-              ? "rgba(16, 185, 129, 0.32)"
+              ? "var(--contained)"
               : isAttack || isResidual
-                ? "rgba(239, 35, 60, 0.28)"
-                : "rgba(96, 165, 250, 0.28)"
+                ? "var(--crimson)"
+                : "var(--border-strong)"
           }
+          strokeOpacity={isSevered || isAttack || isResidual ? "0.45" : "0.8"}
           strokeWidth="2"
           strokeDasharray={isSevered ? "4 4" : undefined}
         />
@@ -150,110 +150,99 @@ function ConduitConnector({
               y1="26"
               x2="128"
               y2="26"
-              stroke="#EF233C"
-              strokeWidth={isAttack ? "3.2" : "2"}
-              strokeOpacity={isAttack ? "1" : "0.55"}
+              stroke="var(--crimson)"
+              strokeWidth={isAttack ? "3" : "2"}
+              strokeOpacity={isAttack ? "1" : "0.6"}
               className={isAttack ? "attack-flow-dash" : undefined}
             />
             <polygon
               points="136,26 124,20 124,32"
-              fill="#EF233C"
-              opacity={isAttack ? "1" : "0.6"}
+              fill="var(--crimson)"
+              opacity={isAttack ? "1" : "0.65"}
             />
-            {/* Kinetic Traveling Threat Packet Orbs */}
             {isAttack && (
-              <>
-                <circle r="4" fill="#FFFFFF" stroke="#EF233C" strokeWidth="2">
-                  <animateMotion
-                    key={`orb1-${edgeKey}`}
-                    dur="1.15s"
-                    repeatCount="indefinite"
-                    path="M 4 26 L 128 26"
-                  />
-                </circle>
-                <circle r="2.8" fill="#FF6B7D">
-                  <animateMotion
-                    key={`orb2-${edgeKey}`}
-                    dur="1.15s"
-                    begin="0.58s"
-                    repeatCount="indefinite"
-                    path="M 4 26 L 128 26"
-                  />
-                </circle>
-              </>
+              <circle
+                r="4"
+                fill="var(--card)"
+                stroke="var(--crimson)"
+                strokeWidth="2"
+              >
+                <animateMotion
+                  key={`orb1-${edgeKey}`}
+                  dur="1.4s"
+                  repeatCount="indefinite"
+                  path="M 4 26 L 128 26"
+                />
+              </circle>
             )}
           </>
         )}
 
         {state === "idle" && (
-          <>
-            <polygon points="134,26 124,21 124,31" fill="#60A5FA" opacity="0.55" />
-            <circle r="2.4" fill="#60A5FA" opacity="0.75">
-              <animateMotion
-                key={`idle-${edgeKey}`}
-                dur="2.8s"
-                repeatCount="indefinite"
-                path="M 4 26 L 126 26"
-              />
-            </circle>
-          </>
+          <polygon
+            points="134,26 124,21 124,31"
+            fill="var(--border-strong)"
+          />
         )}
 
         {isSevered && (
           <g>
-            <line
-              x1="4"
-              y1="26"
-              x2="58"
-              y2="26"
-              stroke="#EF233C"
-              strokeWidth="2"
-              strokeOpacity="0.35"
-            />
             <rect
               x="65"
-              y="8"
+              y="10"
               width="10"
-              height="36"
+              height="32"
               rx="1.5"
-              fill="#10B981"
-            />
-            <line
-              x1="70"
-              y1="4"
-              x2="70"
-              y2="48"
-              stroke="#34D399"
-              strokeWidth="1.5"
-              strokeOpacity="0.65"
+              fill="var(--contained)"
             />
           </g>
         )}
       </svg>
 
-      {/* Mobile Vertical Line */}
-      <div
-        className={`md:hidden h-8 w-0.5 ${
-          isSevered
-            ? "bg-[var(--contained)]"
-            : isAttack || isResidual
-              ? "bg-[var(--crimson)]"
-              : "bg-[var(--border-strong)]"
-        }`}
-      />
+      {/* Mobile Vertical Flow Connector */}
+      <div className="md:hidden flex items-center gap-2">
+        <ArrowDown
+          className={`h-4 w-4 ${
+            isSevered
+              ? "text-[var(--contained-ink)]"
+              : isAttack || isResidual
+                ? "text-[var(--crimson-bright)]"
+                : "text-[var(--muted)]"
+          }`}
+        />
+        {(isAttack || isSevered) && (
+          <span
+            className={`inline-flex items-center gap-1 rounded-[2px] px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase ${
+              isSevered
+                ? "bg-[var(--contained)] text-white"
+                : "bg-[var(--crimson)] text-white"
+            }`}
+          >
+            {isSevered ? (
+              <>
+                <Lock className="h-3 w-3" />
+                <span>Blocked</span>
+              </>
+            ) : (
+              <span>{phaseLabel}</span>
+            )}
+          </span>
+        )}
+      </div>
 
+      {/* Desktop Phase Pill */}
       {(isAttack || isSevered) && (
         <span
-          className={`absolute md:-top-0.5 inline-flex items-center gap-1 rounded-[2px] px-2 py-0.5 font-mono text-[9.5px] font-bold tracking-[0.09em] uppercase ${
+          className={`hidden md:inline-flex absolute -top-0.5 items-center gap-1 rounded-[2px] px-2 py-0.5 font-mono text-[10.5px] font-bold uppercase ${
             isSevered
-              ? "border border-[var(--contained)]/55 bg-[#091815] text-[#34D399]"
-              : "bg-[var(--crimson)] text-white shadow-[0_0_16px_rgba(239,35,60,0.7)]"
+              ? "bg-[var(--contained)] text-white"
+              : "bg-[var(--crimson)] text-white"
           }`}
         >
           {isSevered ? (
             <>
               <Lock className="h-2.5 w-2.5" />
-              <span>SEVERED</span>
+              <span>Blocked</span>
             </>
           ) : (
             <span>{phaseLabel} →</span>
@@ -276,129 +265,83 @@ export function NightwatchSchematicStage({
   const isLocked = step.status === "LOCKED DOWN";
 
   const statusPillClass = isLocked
-    ? "border-[var(--contained)]/60 bg-[var(--contained-soft)] text-[#34D399]"
+    ? "border-[var(--contained-border)] bg-[var(--contained-soft)] text-[var(--contained-ink)]"
     : isAlert
-      ? "border-[var(--crimson)]/65 bg-[var(--crimson-soft)] text-[#FF6B7D]"
-      : "border-[var(--slate)]/55 bg-[var(--slate-soft)] text-[var(--slate)]";
-
-  const ambientHalo = isLocked
-    ? "radial-gradient(ellipse 60% 60% at 75% 50%, rgba(16,185,129,0.16), transparent 72%)"
-    : isAlert
-      ? "radial-gradient(ellipse 64% 64% at 50% 50%, rgba(239,35,60,0.18), transparent 72%)"
-      : "radial-gradient(ellipse 60% 60% at 50% 50%, rgba(96,165,250,0.12), transparent 72%)";
+      ? "border-[var(--crimson-border)] bg-[var(--crimson-soft)] text-[var(--crimson-bright)]"
+      : "border-[var(--slate-border)] bg-[var(--slate-soft)] text-[var(--slate-ink)]";
 
   return (
-    <div className="relative rounded-[2px] border border-[var(--border-strong)] bg-[#090B10] tactical-grid px-4 sm:px-7 py-5 sm:py-6 overflow-hidden">
-      {/* Dynamic Ambient Threat Halo */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 transition-all duration-500"
-        style={{ background: ambientHalo }}
-      />
-
-      {/* Luminous Signal-Red Corner Registration Marks */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-0 h-3 w-3 border-t-2 border-l-2 border-[var(--crimson)]"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-0 right-0 h-3 w-3 border-t-2 border-r-2 border-[var(--crimson)]"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-0 h-3 w-3 border-b-2 border-l-2 border-[var(--crimson)]"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 right-0 h-3 w-3 border-b-2 border-r-2 border-[var(--crimson)]"
-      />
-
-      {/* Top Telemetry Bar */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[var(--border)] font-mono text-[10.5px] tracking-[0.1em] uppercase">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="inline-flex items-center gap-1.5">
-            <span
-              className={`h-2 w-2 rounded-full ${
-                isLocked
-                  ? "bg-[var(--contained)]"
-                  : isAlert
-                    ? "bg-[var(--crimson)] pulse-beacon"
-                    : "bg-[var(--slate)]"
-              }`}
-              aria-hidden="true"
-            />
-            <span className="font-bold text-[var(--ink)]">{step.time}</span>
-          </span>
+    <div className="relative rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg-recessed)] tactical-grid px-4 sm:px-6 py-4 sm:py-6 overflow-hidden">
+      {/* Top Status Bar */}
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[var(--border)] font-mono text-xs uppercase">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-bold text-[var(--ink)]">{step.time}</span>
           <span className="text-[var(--border-strong)]" aria-hidden="true">
             /
           </span>
           <span className="font-semibold text-[var(--muted)]">{step.phase}</span>
           <span
-            className={`inline-flex items-center gap-1 rounded-[2px] border px-2 py-0.5 text-[10px] font-bold tracking-[0.09em] ${statusPillClass}`}
+            className={`inline-flex items-center gap-1.5 rounded-[2px] border px-2 py-0.5 text-xs font-bold ${statusPillClass}`}
           >
             {isLocked ? (
-              <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
             ) : isAlert ? (
-              <ShieldAlert className="h-3 w-3" aria-hidden="true" />
+              <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
             ) : (
-              <Radio className="h-3 w-3" aria-hidden="true" />
+              <Radio className="h-3.5 w-3.5" aria-hidden="true" />
             )}
             <span>{step.status}</span>
           </span>
         </div>
 
-        <div className="hidden sm:flex items-center gap-3 text-[10.5px] text-[var(--muted)]">
+        <div className="hidden sm:flex items-center gap-3 text-xs text-[var(--muted)]">
           <span>{campaign.framework}</span>
-          {step.attackEdge && (
-            <span
-              className={`font-bold ${
-                isLocked ? "text-[#34D399]" : "text-[#FF6B7D]"
-              }`}
-            >
-              VECTOR: {step.attackEdge.toUpperCase()}
-            </span>
-          )}
         </div>
       </div>
 
-      {/* 3-Node Kinetic Attack-Chain Topology */}
-      <div className="relative z-10 py-5 sm:py-7 grid grid-cols-1 md:grid-cols-[1fr_minmax(88px,130px)_1fr_minmax(88px,130px)_1fr] items-center gap-1">
+      {/* 3-Node Attack-Chain Flow */}
+      <div className="relative z-10 py-4 sm:py-6 grid grid-cols-1 md:grid-cols-[1fr_minmax(84px,120px)_1fr_minmax(84px,120px)_1fr] items-center gap-1">
         {campaign.nodes.map((node, idx) => {
           const nState = topology.nodeStates[idx];
           const isActive = idx === topology.activeNodeIndex;
           const styles = getNodeCardStyles(nState, isActive);
+          const statusCopy = getNodeStatusCopy(nState);
 
           return (
             <React.Fragment key={node.id}>
               <button
                 type="button"
                 onClick={() => onSelectNode?.(idx)}
-                className={`group text-left rounded-[2px] border-[1.5px] p-4 transition-all duration-300 cursor-pointer hover:-translate-y-0.5 ${styles.border} ${styles.bg}`}
+                aria-label={`${node.label}, status ${statusCopy}. Jump to this step.`}
+                className={`group min-h-[92px] text-left rounded-[2px] border-2 p-4 transition-colors cursor-pointer ${styles.border} ${styles.bg}`}
               >
-                <div className="flex items-center justify-between gap-2 mb-3">
+                <div className="flex items-center justify-between gap-2 mb-2.5">
                   <span
                     className={`inline-flex h-8 w-8 items-center justify-center rounded-[2px] ${styles.iconBg}`}
                   >
-                    <NodeIcon id={node.id} type={node.type} className="h-4 w-4" />
+                    <NodeIcon
+                      id={node.id}
+                      type={node.type}
+                      className="h-4 w-4"
+                    />
                   </span>
                   <span
-                    className={`font-mono text-[10px] font-bold tracking-[0.1em] uppercase ${styles.badgeText}`}
+                    className={`font-mono text-xs font-bold uppercase ${styles.badgeText}`}
                   >
-                    0{idx + 1} · {getNodeStatusCopy(nState)}
+                    0{idx + 1} · {statusCopy}
                   </span>
                 </div>
 
-                <div className="font-display font-bold text-base sm:text-lg leading-snug tracking-[-0.015em] text-[var(--ink)]">
+                <div className="font-display font-bold text-base sm:text-lg leading-snug text-[var(--ink)]">
                   {node.label}
                 </div>
 
-                <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--muted)]">
+                <div className="mt-1 font-mono text-xs text-[var(--muted)]">
                   {node.type === "identity" || node.type === "entry"
-                    ? "Entry Surface"
+                    ? "Starting Point"
                     : node.type === "bridge"
-                      ? "Pivot / Control Plane"
-                      : "Crown-Jewel Asset"}
+                      ? "Middle Pivot"
+                      : "Target Data"}
                 </div>
               </button>
 

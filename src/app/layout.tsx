@@ -30,23 +30,29 @@ const jetBrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Bruce Eric Davis — Cyber Threat Intelligence Analyst",
+  title: "Bruce Eric Davis — Cyber Threat Intelligence Portfolio",
   description:
-    "Cyber Threat Intelligence Analyst with 15+ years of enterprise IAM and security delivery across Bank of America, Wells Fargo, and Starbucks. Tracking OAuth abuse, identity threats, and enterprise AI risk.",
+    "Portfolio of Bruce Eric Davis, Cyber Threat Intelligence Analyst with 15+ years of enterprise security experience at Bank of America, Wells Fargo, and Starbucks. Explore three interactive homebrewed security tools.",
   metadataBase: new URL("https://www.iambrucedavis.com"),
   openGraph: {
-    title: "Bruce Eric Davis — Cyber Threat Intelligence Analyst",
+    title: "Bruce Eric Davis — Cyber Threat Intelligence Portfolio",
     description:
-      "Cyber threat intelligence portfolio covering identity-based attacks, Shadow AI vendor risk, and MITRE ATT&CK / ATLAS attack-chain analysis.",
+      "Homebrewed cyber intelligence tools for cloud permissions, unapproved AI vendors, and step-by-step cyberattack replays—built for both everyday readers and security engineers.",
     url: "https://www.iambrucedavis.com",
-    siteName: "Bruce Eric Davis — Cyber Threat Intelligence Analyst",
+    siteName: "Bruce Eric Davis — Cyber Threat Intelligence Portfolio",
     type: "website",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#08090D",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#090B10" },
+    { media: "(prefers-color-scheme: light)", color: "#F6F7FA" },
+  ],
 };
+
+// Tiny synchronous FOUC-prevention script matching system or stored color scheme
+const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('color-scheme');var r=(s==='light'||s==='dark')?s:(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=r;var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=(s==='light'||s==='dark')?s:'dark light';}catch(e){document.documentElement.dataset.theme='dark';}})();`;
 
 export default function RootLayout({
   children,
@@ -57,9 +63,17 @@ export default function RootLayout({
     <html
       lang="en"
       data-theme="dark"
+      suppressHydrationWarning
       className={`${spaceGrotesk.variable} ${plusJakartaSans.variable} ${jetBrainsMono.variable} h-full scroll-smooth antialiased`}
     >
+      <head>
+        <meta name="color-scheme" content="dark light" />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col bg-[var(--bg)] text-[var(--ink)] font-sans selection:bg-[var(--crimson)] selection:text-white overflow-x-clip">
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
         <PortfolioProvider>
           {children}
           <ContactDrawer />

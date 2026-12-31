@@ -28,7 +28,6 @@ import {
   getScoreVerdict,
   getShortCode,
   getVendorRiskAxes,
-  getVendorTabLabel,
   SHADOWVET_FRAMEWORK,
   SHADOWVET_VENDORS,
   type OsintSeverity,
@@ -42,8 +41,10 @@ import { ShadowvetRiskRadar } from "./ShadowvetRiskRadar";
 
 interface CustomRiskFactor {
   id: string;
-  label: string;
-  detail: string;
+  plainLabel: string;
+  technicalLabel: string;
+  plainDetail: string;
+  technicalDetail: string;
   points: number;
   axis: keyof VendorRiskAxes;
   severity: OsintSeverity;
@@ -54,64 +55,89 @@ interface CustomRiskFactor {
 const CUSTOM_RISK_FACTORS: CustomRiskFactor[] = [
   {
     id: "broad-oauth",
-    label: "Tenant-Wide Mail / Calendar OAuth Scopes",
-    detail: "Requests Mail.ReadWrite, Calendars.ReadWrite, or offline_access across users.",
+    plainLabel: "Asks for full work email or calendar access",
+    technicalLabel: "Tenant-Wide Mail / Calendar OAuth Scopes",
+    plainDetail:
+      "The app can read or change messages and calendar invites across employee accounts.",
+    technicalDetail:
+      "Requests Mail.ReadWrite, Calendars.ReadWrite, or offline_access across users.",
     points: 26,
     axis: "oauthScope",
     severity: "CRITICAL",
     mitre: "MITRE ATT&CK T1528 (Steal Application Access Token)",
-    guardrail: "Restrict Entra ID app consent to admin approval and scope to read-only sandbox mailboxes.",
+    guardrail:
+      "Restrict Entra ID app consent to admin approval and scope to read-only sandbox mailboxes.",
   },
   {
     id: "no-zdr",
-    label: "No Zero-Data-Retention (ZDR) / Trains on Customer Prompts",
-    detail: "Default terms retain transcripts, files, or prompts for secondary model training.",
+    plainLabel: "Keeps or trains AI on company prompts & recordings",
+    technicalLabel: "No Zero-Data-Retention (ZDR) / Trains on Customer Prompts",
+    plainDetail:
+      "Default terms allow the vendor to reuse private files or call notes to train its AI.",
+    technicalDetail:
+      "Default terms retain transcripts, files, or prompts for secondary model training.",
     points: 22,
     axis: "zdrPolicy",
     severity: "CRITICAL",
     mitre: "MITRE ATLAS AML.T0024 (Exfiltration via ML Inference API)",
-    guardrail: "Require signed Enterprise Zero-Data-Retention DPA before pilot approval.",
+    guardrail:
+      "Require signed Enterprise Zero-Data-Retention DPA before pilot approval.",
   },
   {
     id: "no-soc2",
-    label: "No Verified SOC 2 Type II or ISO 42001 Attestation",
-    detail: "Young vendor or missing independent security audit and vulnerability disclosure program.",
+    plainLabel: "No independent security audit (SOC 2 / ISO)",
+    technicalLabel: "No Verified SOC 2 Type II or ISO 42001 Attestation",
+    plainDetail:
+      "Brand-new vendor or missing third-party proof that they protect customer data.",
+    technicalDetail:
+      "Young vendor or missing independent security audit and vulnerability disclosure program.",
     points: 18,
     axis: "compliance",
     severity: "HIGH",
     mitre: "NIST AI RMF GOVERN 6.1 (Third-Party AI Governance)",
-    guardrail: "Mandate independent penetration test summary and SOC 2 Type II bridge letter.",
+    guardrail:
+      "Mandate independent penetration test summary and SOC 2 Type II bridge letter.",
   },
   {
     id: "unlisted-subproc",
-    label: "Unlisted Offshore Inference Sub-Processors",
-    detail: "Routes prompts or recordings through opaque third-party LLM APIs outside data residency.",
+    plainLabel: "Sends data to hidden outside AI servers",
+    technicalLabel: "Unlisted Offshore Inference Sub-Processors",
+    plainDetail:
+      "Quietly forwards recordings or files to outside companies without clear data location rules.",
+    technicalDetail:
+      "Routes prompts or recordings through opaque third-party LLM APIs outside data residency.",
     points: 16,
     axis: "subProcessors",
     severity: "HIGH",
     mitre: "NIST AI RMF MAP 4.1 (Third-Party Supply-Chain Risk)",
-    guardrail: "Require full sub-processor disclosure and single-region US/EU inference pinning.",
+    guardrail:
+      "Require full sub-processor disclosure and single-region US/EU inference pinning.",
   },
   {
     id: "agent-shell",
-    label: "Autonomous Tool / Shell Execution Without HITL",
-    detail: "Agent can write files, invoke webhooks, or run terminal commands without user approval.",
+    plainLabel: "AI can edit files or run commands without asking",
+    technicalLabel: "Autonomous Tool / Shell Execution Without HITL",
+    plainDetail:
+      "The assistant takes actions automatically without a human clicking Approve.",
+    technicalDetail:
+      "Agent can write files, invoke webhooks, or run terminal commands without user approval.",
     points: 18,
     axis: "agentAutonomy",
     severity: "CRITICAL",
     mitre: "MITRE ATLAS AML.T0051 (Indirect Prompt Injection & Tool Abuse)",
-    guardrail: "Disable autonomous write/shell tools and enforce mandatory human-in-the-loop gates.",
+    guardrail:
+      "Disable autonomous write/shell tools and enforce mandatory human-in-the-loop gates.",
   },
 ];
 
 function getVerdictStampClasses(verdict: VendorVerdict): string {
   switch (verdict) {
     case "BLOCK":
-      return "border-[var(--crimson)] text-[#FF6B7D] bg-[var(--crimson-soft)] shadow-[0_0_18px_-6px_rgba(239,35,60,0.6)]";
+      return "border-[var(--crimson-border)] text-[var(--crimson-bright)] bg-[var(--crimson-soft)]";
     case "APPROVE WITH GUARDRAILS":
-      return "border-[var(--gold)] text-[var(--gold-ink)] bg-[var(--gold-soft)]";
+      return "border-[var(--gold-border)] text-[var(--gold-ink)] bg-[var(--gold-soft)]";
     case "APPROVE":
-      return "border-[var(--contained)] text-[#34D399] bg-[var(--contained-soft)] shadow-[0_0_18px_-6px_rgba(16,185,129,0.5)]";
+      return "border-[var(--contained-border)] text-[var(--contained-ink)] bg-[var(--contained-soft)]";
   }
 }
 
@@ -127,7 +153,7 @@ function getSeverityClasses(severity: OsintSeverity): {
       };
     case "HIGH":
       return {
-        badge: "bg-[var(--crimson-soft)] text-[#FF6B7D]",
+        badge: "bg-[var(--crimson-soft)] text-[var(--crimson-bright)]",
         dot: "bg-[var(--crimson)]",
       };
     case "MEDIUM":
@@ -137,7 +163,7 @@ function getSeverityClasses(severity: OsintSeverity): {
       };
     case "LOW":
       return {
-        badge: "bg-[var(--contained-soft)] text-[#34D399]",
+        badge: "bg-[var(--contained-soft)] text-[var(--contained-ink)]",
         dot: "bg-[var(--contained)]",
       };
   }
@@ -162,27 +188,26 @@ function legacyCopyText(text: string): boolean {
 export function ShadowvetExperience() {
   const { lens, setLens } = usePortfolio();
 
-  // 0..2 = preset vendors, 3 = custom quick triage calculator
   const [selectedTab, setSelectedTab] = useState<number>(0);
   const [checkedByVendor, setCheckedByVendor] = useState<
     Record<string, number[]>
   >({});
 
-  // Custom Triage State
-  const [customVendorName, setCustomVendorName] = useState<string>("Acme AI NoteTaker");
+  const [customVendorName, setCustomVendorName] =
+    useState<string>("Acme AI NoteTaker");
   const [activeRiskIds, setActiveRiskIds] = useState<string[]>([
     "broad-oauth",
     "no-zdr",
     "unlisted-subproc",
   ]);
 
-  // Clipboard toast state
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">(
     "idle"
   );
   const [toastMessage, setToastMessage] = useState<string>("");
   const lastAnnouncementRef = useRef<string>("");
   const toastTimerRef = useRef<number | null>(null);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -209,17 +234,13 @@ export function ShadowvetExperience() {
 
   const isCustomMode = selectedTab === 3;
 
-  // Build synthetic vendor object for Custom Quick Triage mode
   const customSynthesis = useMemo(() => {
     const activeFactors = CUSTOM_RISK_FACTORS.filter((f) =>
       activeRiskIds.includes(f.id)
     );
     const score = Math.min(
       98,
-      Math.max(
-        10,
-        10 + activeFactors.reduce((acc, f) => acc + f.points, 0)
-      )
+      Math.max(10, 10 + activeFactors.reduce((acc, f) => acc + f.points, 0))
     );
     const verdict = getScoreVerdict(score);
 
@@ -231,32 +252,33 @@ export function ShadowvetExperience() {
       agentAutonomy: activeRiskIds.includes("agent-shell") ? 88 : 20,
     };
 
+    const name = customVendorName.trim() || "Candidate AI Tool";
     const vendorObj: ShadowvetVendor = {
       id: "v-custom-triage",
       codename: "DOSSIER // CUSTOM",
-      vendorName: customVendorName.trim() || "Candidate AI Tool",
-      category: "Custom Shadow AI Quick Triage",
-      requestedBy: "Interactive Intake Assessment",
+      vendorName: name,
+      category: "Custom AI Tool Triage",
+      requestedBy: "Interactive Intake Calculator",
       verdict,
       riskScore: score,
       executiveSummary:
         verdict === "BLOCK"
-          ? `${customVendorName.trim() || "This candidate tool"} exhibits critical data-retention or OAuth exposure signals (${activeFactors.length} active flags) and should be blocked until enterprise controls are verified.`
+          ? `${name} has ${activeFactors.length} major privacy or account-access red flags and should be blocked until security controls are verified.`
           : verdict === "APPROVE WITH GUARDRAILS"
-            ? `${customVendorName.trim() || "This candidate tool"} shows moderate exposure (${activeFactors.length} flags) and can proceed to limited pilot only under enforced ZDR and least-privilege scopes.`
-            : `${customVendorName.trim() || "This candidate tool"} presents low baseline exposure with no critical OAuth or retention flags—suitable for standard SSO onboarding.`,
+            ? `${name} has ${activeFactors.length} moderate risk flags and should only run in a small pilot with written safety rules.`
+            : `${name} shows low baseline risk with no major data-training or mailbox-access red flags.`,
       technicalSummary:
         activeFactors.length > 0
-          ? `Active exposure vectors: ${activeFactors.map((f) => f.label).join("; ")}. Computed composite index ${score}/100 under NIST AI RMF 1.0 & ATT&CK weighting.`
+          ? `Active exposure vectors: ${activeFactors.map((f) => f.technicalLabel).join("; ")}. Composite index ${score}/100 under NIST AI RMF 1.0 & ATT&CK weighting.`
           : "Zero critical OAuth, ZDR, or autonomous execution flags selected. Baseline composite risk index 10/100.",
       osintSignals: activeFactors.map((f) => ({
-        source: f.label,
-        finding: f.detail,
+        source: f.technicalLabel,
+        finding: f.technicalDetail,
         severity: f.severity,
       })),
       permissionBlastRadius: activeFactors.map((f) => ({
-        scope: f.label,
-        risk: f.detail,
+        scope: f.technicalLabel,
+        risk: f.technicalDetail,
         mitreMapping: f.mitre,
       })),
       guardrails:
@@ -288,21 +310,28 @@ export function ShadowvetExperience() {
     ? [
         {
           label: "OAuth & API Scope Blast Radius",
+          plainLabel: "Account & Email Access Requested",
           points: Math.round(customSynthesis.axes.oauthScope * 0.35),
           max: 35,
         },
         {
           label: "AI Governance, ZDR & Autonomy",
+          plainLabel: "Data Training & AI Guardrails",
           points: Math.round(
-            ((customSynthesis.axes.zdrPolicy + customSynthesis.axes.agentAutonomy) / 2) *
+            ((customSynthesis.axes.zdrPolicy +
+              customSynthesis.axes.agentAutonomy) /
+              2) *
               0.35
           ),
           max: 35,
         },
         {
           label: "OSINT Posture & Compliance",
+          plainLabel: "Security Track Record & Audits",
           points: Math.round(
-            ((customSynthesis.axes.compliance + customSynthesis.axes.subProcessors) / 2) *
+            ((customSynthesis.axes.compliance +
+              customSynthesis.axes.subProcessors) /
+              2) *
               0.3
           ),
           max: 30,
@@ -312,9 +341,16 @@ export function ShadowvetExperience() {
 
   const gaugeColorVar =
     activeScore >= 70
-      ? "var(--alert)"
+      ? "var(--crimson-bright)"
       : activeScore >= 35
-        ? "var(--warning)"
+        ? "var(--gold-ink)"
+        : "var(--contained-ink)";
+
+  const gaugeBarColor =
+    activeScore >= 70
+      ? "var(--crimson)"
+      : activeScore >= 35
+        ? "var(--gold)"
         : "var(--contained)";
 
   const handleSelectTab = (idx: number) => {
@@ -328,6 +364,22 @@ export function ShadowvetExperience() {
         window.history.replaceState(null, "", `${url.pathname}${url.search}`);
       }
     }
+  };
+
+  const handleTabKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    idx: number
+  ) => {
+    let nextIdx = idx;
+    if (e.key === "ArrowRight") nextIdx = (idx + 1) % 4;
+    else if (e.key === "ArrowLeft") nextIdx = (idx + 3) % 4;
+    else if (e.key === "Home") nextIdx = 0;
+    else if (e.key === "End") nextIdx = 3;
+    else return;
+
+    e.preventDefault();
+    handleSelectTab(nextIdx);
+    tabRefs.current[nextIdx]?.focus();
   };
 
   const handleToggleGuardrail = (guardrailIdx: number) => {
@@ -374,7 +426,7 @@ export function ShadowvetExperience() {
     }
 
     let message = ok
-      ? `Copied ${getShortCode(vendor.codename)} (${vendor.vendorName}) Markdown brief to clipboard`
+      ? `Copied ${vendor.vendorName} risk brief to clipboard`
       : "Copy failed — check browser clipboard permissions";
     if (message === lastAnnouncementRef.current) {
       message += "\u00A0";
@@ -387,7 +439,7 @@ export function ShadowvetExperience() {
     toastTimerRef.current = window.setTimeout(() => {
       setCopyStatus("idle");
       setToastMessage("");
-    }, 3000);
+    }, 3200);
   };
 
   const dismissToast = () => {
@@ -401,78 +453,81 @@ export function ShadowvetExperience() {
   return (
     <div
       id="top"
-      className="mx-auto max-w-[1240px] px-4 sm:px-8 py-8 sm:py-12 space-y-10"
+      className="mx-auto max-w-[1240px] px-4 sm:px-8 py-8 sm:py-12 space-y-8"
     >
-      {/* Top Bar: Breadcrumb + Clean Codename/Subtitle + Stencil Accent + Audience Toggle */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-7 border-b border-[var(--border-strong)]">
-        <div className="flex items-start gap-5">
-          <div className="hidden sm:block w-16 h-16 shrink-0 mt-1 rounded-[2px] border border-[var(--crimson)]/30 bg-[#0B0D13] p-1.5">
+      {/* Top Bar */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-6 border-b border-[var(--border-strong)]">
+        <div className="flex items-start gap-4">
+          <div className="hidden sm:block w-16 h-16 shrink-0 mt-1 rounded-[2px] border border-[var(--crimson-border)] bg-[var(--bg-recessed)] p-1.5">
             <AnimatedStencil
               variant="shadowvet"
               src="/stencils/shadowvet-mug.png"
-              alt="ShadowVet coffee mug stencil"
+              alt=""
               compact
               className="h-full w-full"
             />
           </div>
 
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] font-semibold tracking-[0.11em] uppercase">
+          <div className="space-y-1.5">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex flex-wrap items-center gap-2 font-mono text-xs font-semibold uppercase"
+            >
               <Link
                 href="/#projects"
-                className="inline-flex items-center gap-1.5 text-[var(--muted)] hover:text-[var(--crimson)]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 text-[var(--muted)] hover:text-[var(--crimson-bright)]"
               >
-                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 <span>All Projects</span>
               </Link>
               <span className="text-[var(--border-strong)]" aria-hidden="true">
                 /
               </span>
-              <span className="text-[var(--crimson)]">
-                PROJECT 02 {"//"} SHADOW AI &amp; OSINT VENDOR TRIAGE
+              <span className="text-[var(--crimson-bright)]">
+                Project 02 · AI Vendor Safety Checker
               </span>
-            </div>
+            </nav>
 
-            <div className="space-y-0.5">
-              <h1 className="font-display font-bold text-4xl sm:text-5xl leading-[1.02] tracking-[-0.035em] text-[var(--ink)]">
-                SHADOWVET
-              </h1>
-              <p className="font-display font-semibold text-lg sm:text-xl tracking-[-0.015em] text-[var(--muted)]">
-                Shadow AI &amp; SaaS Vendor Risk Intelligence Dossier
-              </p>
-            </div>
+            <h1 className="font-display font-bold text-3xl sm:text-5xl leading-[1.04] tracking-[-0.03em] text-[var(--ink)]">
+              SHADOWVET
+            </h1>
+            <p className="font-display font-medium text-base sm:text-xl text-[var(--muted)]">
+              {lens === "plain"
+                ? "Check whether an AI app is safe before employees connect their work accounts."
+                : "Shadow AI & SaaS Vendor Risk Intelligence Dossier"}
+            </p>
           </div>
         </div>
 
-        {/* Synchronized [ EXECUTIVE | TECHNICAL ] Toggle */}
-        <div className="flex items-center gap-3 shrink-0">
-          <span className="font-mono text-[11px] font-semibold tracking-[0.1em] uppercase text-[var(--muted)] hidden sm:inline">
-            AUDIENCE
+        {/* Synchronized Reading Mode Toggle */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <span className="font-mono text-xs font-semibold uppercase text-[var(--muted)] hidden sm:inline">
+            Mode
           </span>
           <div
             role="radiogroup"
-            aria-label="Dossier Audience Framing"
-            className="inline-flex items-center rounded-[2px] border border-[var(--border)] bg-[var(--surface)] p-0.5"
+            aria-label="Dossier reading mode"
+            className="inline-flex items-center rounded-[2px] border border-[var(--border-strong)] bg-[var(--surface)] p-0.5"
           >
             <button
               type="button"
               role="radio"
-              aria-checked={lens === "executive"}
-              onClick={() => setLens("executive")}
-              className={`rounded-[2px] px-3.5 py-1.5 text-xs font-semibold tracking-[0.06em] uppercase cursor-pointer transition-colors ${
-                lens === "executive"
+              aria-checked={lens === "plain"}
+              onClick={() => setLens("plain")}
+              className={`min-h-[44px] rounded-[2px] px-3.5 text-xs font-semibold cursor-pointer transition-colors ${
+                lens === "plain"
                   ? "bg-[var(--crimson)] text-white"
                   : "text-[var(--muted)] hover:text-[var(--ink)]"
               }`}
             >
-              Executive
+              Plain English
             </button>
             <button
               type="button"
               role="radio"
               aria-checked={lens === "technical"}
               onClick={() => setLens("technical")}
-              className={`rounded-[2px] px-3.5 py-1.5 text-xs font-semibold tracking-[0.06em] uppercase cursor-pointer transition-colors ${
+              className={`min-h-[44px] rounded-[2px] px-3.5 text-xs font-semibold cursor-pointer transition-colors ${
                 lens === "technical"
                   ? "bg-[var(--crimson)] text-white"
                   : "text-[var(--muted)] hover:text-[var(--ink)]"
@@ -484,644 +539,666 @@ export function ShadowvetExperience() {
         </div>
       </div>
 
-      {/* 4-Tab Vendor Selector Strip (3 Preset Dossiers + 1 Live Custom Triage Calculator) */}
+      {/* 2x2 Compact Mobile / 4-Column Desktop Vendor Selector */}
       <div
         role="tablist"
-        aria-label="Shadow AI vendor dossiers and custom triage"
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"
+        aria-label="Select a vendor dossier or custom calculator"
+        className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5"
       >
         {SHADOWVET_VENDORS.map((item, idx) => {
           const active = idx === selectedTab;
           const scoreColor =
             item.riskScore >= 70
-              ? "text-[var(--alert)]"
+              ? "text-[var(--crimson-bright)]"
               : item.riskScore >= 35
-                ? "text-[var(--warning)]"
-                : "text-[var(--contained)]";
+                ? "text-[var(--gold-ink)]"
+                : "text-[var(--contained-ink)]";
 
           return (
             <button
               key={item.id}
+              ref={(el) => {
+                tabRefs.current[idx] = el;
+              }}
+              id={`sv-tab-${idx}`}
               type="button"
               role="tab"
               aria-selected={active}
+              tabIndex={active ? 0 : -1}
               onClick={() => handleSelectTab(idx)}
-              className={`group text-left rounded-[2px] px-4 py-4 flex flex-col justify-between gap-3 cursor-pointer border transition-all ${
+              onKeyDown={(e) => handleTabKeyDown(e, idx)}
+              className={`relative min-h-[78px] text-left rounded-[2px] p-3 sm:p-4 flex flex-col justify-between gap-2 cursor-pointer border transition-colors ${
                 active
-                  ? "border-[var(--crimson)] bg-[#151924] shadow-[0_0_24px_-10px_rgba(239,35,60,0.48)]"
-                  : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--border-strong)]"
+                  ? "border-[var(--crimson)] bg-[var(--card)]"
+                  : "border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)]"
               }`}
             >
-              <div className="flex items-start justify-between gap-2">
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 top-0 h-[3px] bg-[var(--crimson)]"
+                />
+              )}
+              <div className="flex items-start justify-between gap-1.5">
                 <div className="min-w-0">
-                  <div
-                    className={`font-mono text-xs font-bold tracking-[0.04em] uppercase truncate ${
-                      active
-                        ? "text-[var(--ink)]"
-                        : "text-[var(--muted)] group-hover:text-[var(--ink)]"
-                    }`}
-                  >
-                    {getVendorTabLabel(item)}
+                  <div className="font-display text-sm font-bold text-[var(--ink)] leading-snug">
+                    {item.vendorName}
                   </div>
-                  <div className="text-xs text-[var(--muted)] truncate mt-0.5">
+                  <div className="hidden sm:block text-xs text-[var(--muted)] truncate mt-0.5">
                     {item.category}
                   </div>
                 </div>
 
                 <span
-                  className={`shrink-0 inline-flex items-baseline gap-1 rounded-[2px] bg-[var(--surface)] px-2 py-0.5 font-mono text-[11px] font-bold ${scoreColor}`}
+                  className={`shrink-0 rounded-[2px] bg-[var(--bg-recessed)] px-2 py-0.5 font-mono text-xs font-bold ${scoreColor}`}
                 >
-                  <span>{item.riskScore}</span>
+                  {item.riskScore}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between gap-2">
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-none border-[1.5px] px-2 py-0.5 font-mono text-[10px] font-bold tracking-[0.1em] uppercase ${getVerdictStampClasses(
-                    item.verdict
-                  )}`}
-                >
-                  {item.verdict === "BLOCK" ? (
-                    <ShieldAlert className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  ) : item.verdict === "APPROVE" ? (
-                    <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  ) : (
-                    <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  )}
-                  <span className="truncate">{item.verdict}</span>
+              <span
+                className={`inline-flex w-fit items-center gap-1 rounded-[2px] border px-2 py-0.5 font-mono text-[10.5px] font-bold uppercase ${getVerdictStampClasses(
+                  item.verdict
+                )}`}
+              >
+                {item.verdict === "BLOCK" ? (
+                  <ShieldAlert className="h-3 w-3 shrink-0" aria-hidden="true" />
+                ) : item.verdict === "APPROVE" ? (
+                  <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden="true" />
+                ) : (
+                  <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
+                )}
+                <span className="truncate">
+                  {item.verdict === "APPROVE WITH GUARDRAILS"
+                    ? "GUARDRAILS"
+                    : item.verdict}
                 </span>
-              </div>
+              </span>
             </button>
           );
         })}
 
-        {/* Tab 04: Interactive Custom Quick-Triage Calculator */}
+        {/* Tab 4: Custom Triage Calculator */}
         <button
+          ref={(el) => {
+            tabRefs.current[3] = el;
+          }}
+          id="sv-tab-3"
           type="button"
           role="tab"
           aria-selected={isCustomMode}
+          tabIndex={isCustomMode ? 0 : -1}
           onClick={() => handleSelectTab(3)}
-          className={`group text-left rounded-[2px] px-4 py-4 flex flex-col justify-between gap-3 cursor-pointer border transition-all ${
+          onKeyDown={(e) => handleTabKeyDown(e, 3)}
+          className={`relative min-h-[78px] text-left rounded-[2px] p-3 sm:p-4 flex flex-col justify-between gap-2 cursor-pointer border transition-colors ${
             isCustomMode
-              ? "border-[var(--crimson)] bg-[var(--card)] shadow-[var(--card-shadow)]"
-              : "border-dashed border-[var(--border-strong)] bg-[var(--bg)] hover:bg-[var(--card)]"
+              ? "border-[var(--crimson)] bg-[var(--card)]"
+              : "border-dashed border-[var(--border-strong)] bg-[var(--bg-recessed)] hover:bg-[var(--card)]"
           }`}
         >
-          <div className="flex items-start justify-between gap-2">
+          {isCustomMode && (
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-0 top-0 h-[3px] bg-[var(--crimson)]"
+            />
+          )}
+          <div className="flex items-start justify-between gap-1.5">
             <div className="min-w-0">
-              <div className="inline-flex items-center gap-1.5 font-mono text-xs font-bold tracking-[0.04em] uppercase text-[var(--crimson)]">
+              <div className="inline-flex items-center gap-1.5 font-display text-sm font-bold text-[var(--crimson-bright)]">
                 <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>SV-CUSTOM: TRIAGE</span>
+                <span>Custom Score</span>
               </div>
-              <div className="text-xs text-[var(--muted)] truncate mt-0.5">
-                Score any AI tool live
+              <div className="hidden sm:block text-xs text-[var(--muted)] mt-0.5">
+                Test any AI app live
               </div>
             </div>
-            <span className="shrink-0 rounded-[2px] bg-[var(--crimson-soft)] px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--crimson)]">
+            <span className="shrink-0 rounded-[2px] bg-[var(--crimson-soft)] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[var(--crimson-bright)]">
               LIVE
             </span>
           </div>
 
-          <div className="font-mono text-[10px] font-semibold tracking-[0.09em] uppercase text-[var(--muted)]">
-            INTERACTIVE CALCULATOR →
-          </div>
+          <span className="font-mono text-[10.5px] font-semibold uppercase text-[var(--muted)]">
+            Interactive Calculator
+          </span>
         </button>
       </div>
 
-      {/* Main Risk Exposure & 5-Axis Radar Stage */}
-      <section
-        aria-label="Vendor Risk Exposure and 5-Axis Radar"
-        className="rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)] p-6 sm:p-8 lg:p-9 shadow-[var(--card-shadow)]"
+      {/* Tab Panel Container */}
+      <div
+        role="tabpanel"
+        aria-labelledby={`sv-tab-${selectedTab}`}
+        className="space-y-8"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          {/* Left 7 Columns: Risk Gauge, Live Verdict Transition & Summary */}
-          <div className="lg:col-span-7 space-y-6">
-            {/* Dossier Identity + Live Verdict Stamp */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.1em] uppercase text-[var(--muted)]">
-                <span className="text-[var(--crimson)] font-bold">
-                  {vendor.codename}
-                </span>
-                <span aria-hidden="true">/</span>
-                <span>{vendor.requestedBy}</span>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                {verdictShifted && (
-                  <>
-                    <span className="rounded-none border border-[var(--border-strong)] px-2 py-0.5 font-mono text-[10px] font-bold tracking-[0.1em] uppercase text-[var(--muted)] line-through">
-                      {vendor.verdict}
-                    </span>
-                    <ArrowRight className="h-3.5 w-3.5 text-[var(--contained)]" aria-hidden="true" />
-                  </>
-                )}
-                <span
-                  key={`verdict-${vendor.id}-${activeVerdict}`}
-                  className={`lens-animate inline-flex items-center gap-1.5 rounded-none border-2 px-3 py-1 font-mono text-[11px] font-bold tracking-[0.12em] uppercase ${getVerdictStampClasses(
-                    activeVerdict
-                  )}`}
-                >
-                  {activeVerdict}
-                </span>
-              </div>
-            </div>
-
-            {/* Animated Horizontal Risk Exposure Gauge (0–100) */}
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <div className="font-mono text-[11px] font-semibold tracking-[0.1em] uppercase text-[var(--muted)]">
-                    RISK EXPOSURE INDEX (0–100)
-                  </div>
-                  <div className="flex flex-wrap items-baseline gap-3 mt-1">
-                    <span
-                      className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.04em] leading-none transition-colors duration-300"
-                      style={{ color: gaugeColorVar }}
-                    >
-                      {activeScore}
-                    </span>
-                    <span className="font-mono text-xs font-semibold text-[var(--muted)]">
-                      / 100
-                    </span>
-
-                    {reduction > 0 && (
-                      <span className="lens-animate inline-flex items-center gap-1 rounded-[2px] bg-[var(--contained-soft)] px-2.5 py-0.5 font-mono text-[10.5px] font-bold tracking-[0.07em] uppercase text-[var(--contained)]">
-                        −{reduction} PTS SIMULATED (BASE {baseline})
-                      </span>
-                    )}
-                  </div>
+        {/* Main Risk Exposure & 5-Area Breakdown Stage */}
+        <section
+          aria-label="Vendor Risk Summary"
+          className="rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)] p-5 sm:p-8 shadow-[var(--card-shadow)]"
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
+            <div className="lg:col-span-7 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="text-xs font-mono font-semibold text-[var(--muted)]">
+                  <span className="text-[var(--crimson-bright)] font-bold">
+                    {vendor.vendorName}
+                  </span>{" "}
+                  · {vendor.requestedBy}
                 </div>
 
-                <span
-                  key={`tier-${vendor.id}-${activeScore}-${lens}`}
-                  className="lens-animate font-mono text-[11px] font-bold tracking-[0.08em] uppercase text-[var(--ink)]"
-                >
-                  {getRiskTierLabel(activeScore, lens)}
-                </span>
-              </div>
-
-              {/* Gauge Track */}
-              <div
-                role="meter"
-                aria-label={`${vendor.vendorName} risk exposure score`}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={activeScore}
-                aria-valuetext={`${activeScore} out of 100 — ${activeVerdict}`}
-                className="relative h-3.5 w-full rounded-[2px] bg-[var(--surface)] overflow-hidden"
-              >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-[35%] w-px bg-[var(--border-strong)] z-20"
-                />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-[70%] w-px bg-[var(--border-strong)] z-20"
-                />
-
-                {reduction > 0 && (
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-y-0 left-0 opacity-25 transition-[width] duration-500 ease-out"
-                    style={{
-                      width: `${baseline}%`,
-                      backgroundColor:
-                        baseline >= 70
-                          ? "var(--alert)"
-                          : baseline >= 35
-                            ? "var(--warning)"
-                            : "var(--contained)",
-                    }}
-                  />
-                )}
-
-                <div
-                  className="relative z-10 h-full rounded-[2px] transition-[width,background-color] duration-500 ease-out"
-                  style={{
-                    width: `${activeScore}%`,
-                    backgroundColor: gaugeColorVar,
-                  }}
-                />
-              </div>
-
-              <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.09em] uppercase text-[var(--muted)]">
-                <span>00 · CLEARED</span>
-                <span className="hidden sm:inline">35 · GUARDRAILS</span>
-                <span>70 · BLOCK</span>
-                <span>100</span>
-              </div>
-            </div>
-
-            {/* Dual-Audience Summary */}
-            <div className="pt-4 border-t border-[var(--border)] space-y-2.5">
-              <div className="flex items-center justify-between gap-2 font-mono text-[11px] font-bold tracking-[0.1em] uppercase">
-                <span className="inline-flex items-center gap-1.5 text-[var(--ink)]">
-                  {lens === "technical" ? (
-                    <Terminal className="h-3.5 w-3.5 text-[var(--crimson)]" aria-hidden="true" />
-                  ) : (
-                    <Shield className="h-3.5 w-3.5 text-[var(--crimson)]" aria-hidden="true" />
-                  )}
-                  <span>
-                    {lens === "executive"
-                      ? "Executive Risk Summary"
-                      : "Technical Telemetry Summary"}
-                  </span>
-                </span>
-                <span className="text-[var(--muted)] font-medium hidden sm:inline">
-                  {SHADOWVET_FRAMEWORK}
-                </span>
-              </div>
-
-              <p
-                key={`summary-${vendor.id}-${lens}-${activeScore}`}
-                className="lens-animate font-display font-semibold text-lg sm:text-[1.25rem] leading-[1.45] tracking-[-0.015em] text-[var(--ink)]"
-              >
-                {lens === "executive"
-                  ? vendor.executiveSummary
-                  : vendor.technicalSummary}
-              </p>
-            </div>
-          </div>
-
-          {/* Right 5 Columns: Data-Driven 5-Axis Editorial Risk Radar */}
-          <div className="lg:col-span-5">
-            <ShadowvetRiskRadar
-              codename={getShortCode(vendor.codename)}
-              vendorName={vendor.vendorName}
-              baselineAxes={baselineAxes}
-              currentAxes={currentAxes}
-              activeScore={activeScore}
-              hasMitigation={reduction > 0}
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Bottom Analytical Grid (Custom Calculator OR Balanced 2-Column Preset Dossier) */}
-      {isCustomMode ? (
-        <section
-          aria-label="Custom Shadow AI Triage Calculator"
-          className="grid grid-cols-1 lg:grid-cols-12 gap-10"
-        >
-          <div className="lg:col-span-7 space-y-5">
-            <div className="pb-3 border-b border-[var(--border-strong)] space-y-1">
-              <div className="font-mono text-[11px] font-bold tracking-[0.12em] uppercase text-[var(--crimson)]">
-                01 {"//"} CUSTOM INTAKE ASSESSMENT
-              </div>
-              <h2 className="font-display font-bold text-2xl tracking-[-0.02em] text-[var(--ink)]">
-                Toggle Observed Vendor Risk Signals
-              </h2>
-            </div>
-
-            <div className="space-y-1.5">
-              <label
-                htmlFor="custom-vendor-name"
-                className="block font-mono text-[11px] font-semibold uppercase tracking-[0.09em] text-[var(--muted)]"
-              >
-                Candidate AI / SaaS Tool Name
-              </label>
-              <input
-                id="custom-vendor-name"
-                type="text"
-                value={customVendorName}
-                onChange={(e) => setCustomVendorName(e.target.value)}
-                placeholder="e.g. Acme AI Meeting Assistant"
-                className="w-full rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)] px-3.5 py-2.5 text-sm font-medium text-[var(--ink)]"
-              />
-            </div>
-
-            <div className="space-y-2.5">
-              {CUSTOM_RISK_FACTORS.map((factor) => {
-                const active = activeRiskIds.includes(factor.id);
-                return (
-                  <label
-                    key={factor.id}
-                    className={`flex items-start gap-3.5 rounded-[2px] border px-4 py-3.5 cursor-pointer transition-colors ${
-                      active
-                        ? "border-[var(--crimson)]/40 bg-[var(--crimson-soft)]/55"
-                        : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--border-strong)]"
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={active}
-                      onChange={() => handleToggleCustomFactor(factor.id)}
-                      className="sr-only"
-                    />
-                    <span
-                      aria-hidden="true"
-                      className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[2px] border-[1.5px] ${
-                        active
-                          ? "border-[var(--crimson)] bg-[var(--crimson)] text-white"
-                          : "border-[var(--border-strong)] bg-[var(--bg)]"
-                      }`}
-                    >
-                      {active && <Check className="h-3 w-3 stroke-[3]" />}
-                    </span>
-                    <div className="min-w-0 flex-1 space-y-0.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-sm font-semibold text-[var(--ink)]">
-                          {factor.label}
-                        </span>
-                        <span className="font-mono text-[11px] font-bold text-[var(--crimson)]">
-                          +{factor.points} PTS
-                        </span>
-                      </div>
-                      <p className="text-xs leading-[1.55] text-[var(--muted)]">
-                        {factor.detail}
-                      </p>
-                    </div>
-                  </label>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="lg:col-span-5 space-y-6">
-            <div className="pb-3 border-b border-[var(--border-strong)] space-y-1">
-              <div className="font-mono text-[11px] font-bold tracking-[0.12em] uppercase text-[var(--contained)]">
-                02 {"//"} AUTO-GENERATED GUARDRAILS
-              </div>
-              <h2 className="font-display font-bold text-2xl tracking-[-0.02em] text-[var(--ink)]">
-                Required Controls Before Pilot
-              </h2>
-            </div>
-
-            <ul className="space-y-2.5">
-              {vendor.guardrails.map((g, idx) => (
-                <li
-                  key={idx}
-                  className="flex items-start gap-2.5 rounded-[2px] border border-[var(--border)] bg-[var(--card)] p-3.5 text-sm leading-[1.55] text-[var(--ink-body)]"
-                >
-                  <ShieldCheck
-                    className="h-4 w-4 text-[var(--contained)] shrink-0 mt-0.5"
-                    aria-hidden="true"
-                  />
-                  <span>{g}</span>
-                </li>
-              ))}
-            </ul>
-
-            {/* Scoring Formula Card */}
-            <div className="rounded-[2px] border border-[var(--border)] bg-[var(--surface)]/65 p-5 space-y-3.5">
-              <div className="font-mono text-[11px] font-bold tracking-[0.1em] uppercase text-[var(--ink)]">
-                Weighted Score Breakdown
-              </div>
-              <div className="space-y-3">
-                {scoreBreakdown.map((row) => (
-                  <div key={row.label} className="space-y-1">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-[var(--ink-body)]">
-                        {row.label}
+                <div className="flex flex-wrap items-center gap-2">
+                  {verdictShifted && (
+                    <>
+                      <span className="rounded-[2px] border border-[var(--border-strong)] px-2 py-0.5 font-mono text-xs font-bold uppercase text-[var(--muted)] line-through">
+                        {vendor.verdict}
                       </span>
-                      <span className="font-mono font-bold text-[var(--ink)]">
-                        {row.points} / {row.max}
-                      </span>
-                    </div>
-                    <div className="h-1.5 w-full rounded-full bg-[var(--bg)] overflow-hidden">
-                      <div
-                        className="h-full rounded-full transition-all duration-300"
-                        style={{
-                          width: `${Math.min(100, (row.points / row.max) * 100)}%`,
-                          backgroundColor: gaugeColorVar,
-                        }}
+                      <ArrowRight
+                        className="h-4 w-4 text-[var(--contained-ink)]"
+                        aria-hidden="true"
                       />
+                    </>
+                  )}
+                  <span
+                    key={`verdict-${vendor.id}-${activeVerdict}`}
+                    className={`lens-animate inline-flex items-center gap-1.5 rounded-[2px] border-2 px-3 py-1 font-mono text-xs font-bold uppercase ${getVerdictStampClasses(
+                      activeVerdict
+                    )}`}
+                  >
+                    {activeVerdict}
+                  </span>
+                </div>
+              </div>
+
+              {/* Risk Meter */}
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-end justify-between gap-2">
+                  <div>
+                    <div className="font-mono text-xs font-semibold uppercase text-[var(--muted)]">
+                      Overall Risk Score (0–100)
+                    </div>
+                    <div className="flex flex-wrap items-baseline gap-2.5 mt-1">
+                      <span
+                        className="font-display font-bold text-4xl sm:text-5xl tracking-[-0.04em] leading-none"
+                        style={{ color: gaugeColorVar }}
+                      >
+                        {activeScore}
+                      </span>
+                      <span className="font-mono text-sm font-semibold text-[var(--muted)]">
+                        / 100
+                      </span>
+
+                      {reduction > 0 && (
+                        <span className="lens-animate inline-flex items-center rounded-[2px] bg-[var(--contained-soft)] px-2.5 py-0.5 font-mono text-xs font-bold text-[var(--contained-ink)]">
+                          −{reduction} pts with guardrails (was {baseline})
+                        </span>
+                      )}
                     </div>
                   </div>
-                ))}
+
+                  <span className="text-xs font-bold text-[var(--ink)]">
+                    {getRiskTierLabel(activeScore, lens)}
+                  </span>
+                </div>
+
+                <div
+                  role="meter"
+                  aria-label={`${vendor.vendorName} risk score`}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={activeScore}
+                  aria-valuetext={`${activeScore} out of 100 — ${activeVerdict}`}
+                  className="relative h-4 w-full rounded-[2px] bg-[var(--surface)] overflow-hidden"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 left-[35%] w-px bg-[var(--border-strong)] z-20"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 left-[70%] w-px bg-[var(--border-strong)] z-20"
+                  />
+                  {reduction > 0 && (
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-y-0 left-0 opacity-25"
+                      style={{
+                        width: `${baseline}%`,
+                        backgroundColor: "var(--crimson)",
+                      }}
+                    />
+                  )}
+                  <div
+                    className="relative z-10 h-full rounded-[2px] transition-[width] duration-400"
+                    style={{
+                      width: `${activeScore}%`,
+                      backgroundColor: gaugeBarColor,
+                    }}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between font-mono text-[11px] uppercase text-[var(--muted)]">
+                  <span>0 · Safe</span>
+                  <span>35 · Guardrails</span>
+                  <span>70 · Block</span>
+                  <span>100</span>
+                </div>
               </div>
+
+              {/* Dual-Audience Summary */}
+              <div className="pt-4 border-t border-[var(--border)] space-y-2">
+                <div className="flex items-center justify-between gap-2 font-mono text-xs font-bold uppercase">
+                  <span className="inline-flex items-center gap-1.5 text-[var(--ink)]">
+                    {lens === "technical" ? (
+                      <Terminal
+                        className="h-4 w-4 text-[var(--crimson-bright)]"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Shield
+                        className="h-4 w-4 text-[var(--crimson-bright)]"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span>
+                      {lens === "plain"
+                        ? "Plain-English Verdict"
+                        : "Technical Telemetry Summary"}
+                    </span>
+                  </span>
+                  {lens === "technical" && (
+                    <span className="text-[var(--muted)] font-medium hidden sm:inline">
+                      {SHADOWVET_FRAMEWORK}
+                    </span>
+                  )}
+                </div>
+
+                <p className="font-display font-semibold text-base sm:text-xl leading-[1.48] text-[var(--ink)]">
+                  {lens === "plain"
+                    ? vendor.executiveSummary
+                    : vendor.technicalSummary}
+                </p>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5">
+              <ShadowvetRiskRadar
+                codename={getShortCode(vendor.codename)}
+                vendorName={vendor.vendorName}
+                baselineAxes={baselineAxes}
+                currentAxes={currentAxes}
+                activeScore={activeScore}
+                hasMitigation={reduction > 0}
+              />
             </div>
           </div>
         </section>
-      ) : (
-        <section
-          aria-label="External OSINT Signals, Scoring Breakdown, and Permission Blast Radius"
-          className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 pt-1"
-        >
-          {/* Left Column: External OSINT Signals + Transparent Weighted Scoring Breakdown */}
-          <div className="lg:col-span-5 space-y-9">
-            <div className="space-y-5">
-              <div className="flex items-baseline justify-between gap-3 pb-3 border-b border-[var(--border-strong)]">
-                <div className="space-y-1">
-                  <div className="font-mono text-[11px] font-bold tracking-[0.12em] uppercase text-[var(--crimson)]">
-                    01 {"//"} EXTERNAL RECONNAISSANCE
-                  </div>
-                  <h2 className="font-display font-bold text-xl sm:text-2xl tracking-[-0.02em] text-[var(--ink)]">
-                    External OSINT Signals
-                  </h2>
+
+        {/* Bottom Analytical Grid */}
+        {isCustomMode ? (
+          <section
+            aria-labelledby="custom-triage-heading"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-8"
+          >
+            <div className="lg:col-span-7 space-y-5">
+              <div className="pb-3 border-b border-[var(--border-strong)] space-y-1">
+                <div className="font-mono text-xs font-bold uppercase text-[var(--crimson-bright)]">
+                  01 · Custom Tool Assessment
                 </div>
-                <span className="font-mono text-[11px] font-semibold tracking-[0.08em] uppercase text-[var(--muted)]">
-                  {vendor.osintSignals.length} SIGNALS
-                </span>
+                <h2
+                  id="custom-triage-heading"
+                  className="font-display font-bold text-2xl text-[var(--ink)]"
+                >
+                  Check Every Red Flag You See
+                </h2>
               </div>
 
-              <ul className="divide-y divide-[var(--border)]">
-                {vendor.osintSignals.map((signal) => {
-                  const sev = getSeverityClasses(signal.severity);
-                  return (
-                    <li
-                      key={`${vendor.id}-${signal.source}`}
-                      className="py-4 first:pt-1 last:pb-0 space-y-2"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-2 font-mono text-[11.5px] font-bold tracking-[0.05em] uppercase text-[var(--ink)]">
-                          <span
-                            className={`h-2 w-2 rounded-full shrink-0 ${sev.dot}`}
-                            aria-hidden="true"
-                          />
-                          <span>{signal.source}</span>
-                        </span>
-
-                        <span
-                          key={`sev-${vendor.id}-${signal.source}-${lens}`}
-                          className={`lens-animate rounded-[2px] px-2 py-0.5 font-mono text-[10px] font-bold tracking-[0.09em] uppercase ${sev.badge}`}
-                        >
-                          {formatSeverityLabel(signal.severity, lens)}
-                        </span>
-                      </div>
-
-                      <p className="text-sm leading-[1.62] text-[var(--ink-body)] pl-4">
-                        {signal.finding}
-                      </p>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-
-            {/* Transparent Weighted Scoring Breakdown (Balances Left & Right Column Heights) */}
-            <div className="rounded-[2px] border border-[var(--border)] bg-[var(--card)] p-5 space-y-4">
-              <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
-                <span className="font-mono text-[11px] font-bold tracking-[0.11em] uppercase text-[var(--ink)]">
-                  Scoring Methodology
-                </span>
-                <span className="font-mono text-[10.5px] font-semibold uppercase text-[var(--muted)]">
-                  WEIGHTED / 100
-                </span>
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="custom-vendor-name"
+                  className="block text-sm font-semibold text-[var(--ink)]"
+                >
+                  AI or SaaS App Name
+                </label>
+                <input
+                  id="custom-vendor-name"
+                  type="text"
+                  value={customVendorName}
+                  onChange={(e) => setCustomVendorName(e.target.value)}
+                  placeholder="e.g. Acme AI Meeting Assistant"
+                  className="w-full min-h-[48px] rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)] px-4 text-sm font-medium text-[var(--ink)]"
+                />
               </div>
 
-              <div className="space-y-3.5">
-                {scoreBreakdown.map((row) => (
-                  <div key={row.label} className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-[var(--ink-body)]">
-                        {row.label}
-                      </span>
-                      <span className="font-mono font-bold text-[var(--ink)]">
-                        {row.points} / {row.max}
-                      </span>
-                    </div>
-                    <div className="h-1.5 w-full rounded-full bg-[var(--surface)] overflow-hidden">
-                      <div
-                        className="h-full rounded-full transition-all duration-500 ease-out"
-                        style={{
-                          width: `${Math.min(100, (row.points / row.max) * 100)}%`,
-                          backgroundColor: gaugeColorVar,
-                        }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column: Permission Blast Radius & Interactive Guardrail Simulator */}
-          <div className="lg:col-span-7 space-y-9">
-            <div className="space-y-5">
-              <div className="flex items-baseline justify-between gap-3 pb-3 border-b border-[var(--border-strong)]">
-                <div className="space-y-1">
-                  <div className="font-mono text-[11px] font-bold tracking-[0.12em] uppercase text-[var(--crimson)]">
-                    02 {"//"} OAUTH &amp; AGENT SCOPE AUDIT
-                  </div>
-                  <h2 className="font-display font-bold text-xl sm:text-2xl tracking-[-0.02em] text-[var(--ink)]">
-                    Permission Blast Radius
-                  </h2>
-                </div>
-                <span className="font-mono text-[11px] font-semibold tracking-[0.08em] uppercase text-[var(--muted)]">
-                  {vendor.permissionBlastRadius.length} SCOPES
-                </span>
-              </div>
-
-              <ul className="divide-y divide-[var(--border)]">
-                {vendor.permissionBlastRadius.map((item) => {
-                  const mitre = formatMitreTagForLens(item.mitreMapping, lens);
-                  const isAtlas = mitre.framework === "MITRE ATLAS";
-                  return (
-                    <li
-                      key={`${vendor.id}-${item.scope}`}
-                      className="py-4 first:pt-1 last:pb-0 space-y-2"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2.5">
-                        <span className="font-mono text-xs sm:text-[13px] font-bold text-[var(--ink)]">
-                          {item.scope}
-                        </span>
-
-                        <span
-                          key={`mitre-${vendor.id}-${item.scope}-${lens}`}
-                          className={`lens-animate inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-[0.07em] uppercase ${
-                            isAtlas
-                              ? "bg-[var(--crimson-soft)] text-[#FF6B7D]"
-                              : "bg-[var(--slate-soft)] text-[var(--slate)]"
-                          }`}
-                        >
-                          <Radar className="h-3 w-3 shrink-0" aria-hidden="true" />
-                          <span>{mitre.label}</span>
-                        </span>
-                      </div>
-
-                      <p className="text-sm leading-[1.6] text-[var(--ink-body)]">
-                        {item.risk}
-                      </p>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-
-            {/* Interactive Guardrails Checklist */}
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border-strong)]">
-                <div className="space-y-1">
-                  <div className="font-mono text-[11px] font-bold tracking-[0.12em] uppercase text-[var(--contained)]">
-                    03 {"//"} INTERACTIVE MITIGATION SIMULATOR
-                  </div>
-                  <h3 className="font-display font-bold text-lg sm:text-xl tracking-[-0.02em] text-[var(--ink)]">
-                    Approval Guardrails
-                  </h3>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <span className="font-mono text-[11px] font-bold tracking-[0.08em] uppercase text-[var(--contained)]">
-                    {checkedIndices.length} / {vendor.guardrails.length} APPROVED
-                  </span>
-                  {checkedIndices.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={handleResetGuardrails}
-                      className="inline-flex items-center gap-1 rounded-[2px] bg-[var(--surface)] px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
-                    >
-                      <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                      <span>Reset</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <div className="space-y-2.5" role="group" aria-label="Mitigation guardrail controls">
-                {vendor.guardrails.map((guardrail, idx) => {
-                  const checked = checkedIndices.includes(idx);
+              <div className="space-y-2.5">
+                {CUSTOM_RISK_FACTORS.map((factor) => {
+                  const active = activeRiskIds.includes(factor.id);
+                  const inputId = `custom-factor-${factor.id}`;
                   return (
                     <label
-                      key={`${vendor.id}-guardrail-${idx}`}
-                      className={`group flex items-start gap-3.5 rounded-[2px] border px-4 py-3.5 cursor-pointer transition-all has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--crimson)] ${
-                        checked
-                          ? "border-[var(--contained)]/35 bg-[var(--contained-soft)] text-[var(--ink)]"
-                          : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--border-strong)] text-[var(--ink)]"
+                      key={factor.id}
+                      htmlFor={inputId}
+                      className={`flex min-h-[56px] items-start gap-3.5 rounded-[2px] border px-4 py-3.5 cursor-pointer transition-colors ${
+                        active
+                          ? "border-[var(--crimson-border)] bg-[var(--crimson-soft)]"
+                          : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--border-strong)]"
                       }`}
                     >
                       <input
+                        id={inputId}
                         type="checkbox"
-                        checked={checked}
-                        onChange={() => handleToggleGuardrail(idx)}
-                        className="sr-only"
+                        checked={active}
+                        onChange={() => handleToggleCustomFactor(factor.id)}
+                        className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--crimson)] cursor-pointer"
                       />
-                      <span
-                        aria-hidden="true"
-                        className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[2px] border-[1.5px] transition-colors ${
-                          checked
-                            ? "border-[var(--contained)] bg-[var(--contained)] text-white"
-                            : "border-[var(--border-strong)] bg-[var(--bg)] group-hover:border-[var(--ink)]"
-                        }`}
-                      >
-                        {checked && <Check className="h-3 w-3 stroke-[3]" />}
-                      </span>
-                      <span
-                        className={`text-sm leading-[1.55] ${
-                          checked ? "text-[var(--ink)] font-medium" : "text-[var(--ink-body)]"
-                        }`}
-                      >
-                        {guardrail}
-                      </span>
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-sm font-semibold text-[var(--ink)]">
+                            {lens === "plain"
+                              ? factor.plainLabel
+                              : factor.technicalLabel}
+                          </span>
+                          <span className="font-mono text-xs font-bold text-[var(--crimson-bright)]">
+                            +{factor.points} pts
+                          </span>
+                        </div>
+                        <p className="text-xs sm:text-sm leading-[1.55] text-[var(--ink-body)]">
+                          {lens === "plain"
+                            ? factor.plainDetail
+                            : factor.technicalDetail}
+                        </p>
+                      </div>
                     </label>
                   );
                 })}
               </div>
             </div>
-          </div>
-        </section>
-      )}
 
-      {/* Action Bar: [ COPY EXECUTIVE BRIEF ] + Next Project Link */}
+            <div className="lg:col-span-5 space-y-6">
+              <div className="pb-3 border-b border-[var(--border-strong)] space-y-1">
+                <div className="font-mono text-xs font-bold uppercase text-[var(--contained-ink)]">
+                  02 · Required Safety Controls
+                </div>
+                <h2 className="font-display font-bold text-2xl text-[var(--ink)]">
+                  Controls Needed Before Approval
+                </h2>
+              </div>
+
+              <ul className="space-y-2.5">
+                {vendor.guardrails.map((g, idx) => (
+                  <li
+                    key={idx}
+                    className="flex items-start gap-2.5 rounded-[2px] border border-[var(--border)] bg-[var(--card)] p-4 text-sm leading-[1.6] text-[var(--ink-body)]"
+                  >
+                    <ShieldCheck
+                      className="h-4 w-4 text-[var(--contained-ink)] shrink-0 mt-0.5"
+                      aria-hidden="true"
+                    />
+                    <span>{g}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="rounded-[2px] border border-[var(--border)] bg-[var(--card)] p-5 space-y-3.5">
+                <h3 className="font-mono text-xs font-bold uppercase text-[var(--ink)]">
+                  Weighted Score Breakdown
+                </h3>
+                <div className="space-y-3">
+                  {scoreBreakdown.map((row) => (
+                    <div key={row.label} className="space-y-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-medium text-[var(--ink-body)]">
+                          {lens === "plain" ? row.plainLabel : row.label}
+                        </span>
+                        <span className="font-mono font-bold text-[var(--ink)]">
+                          {row.points} / {row.max}
+                        </span>
+                      </div>
+                      <div className="h-2 w-full rounded-full bg-[var(--surface)] overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all duration-300"
+                          style={{
+                            width: `${Math.min(100, (row.points / row.max) * 100)}%`,
+                            backgroundColor: gaugeBarColor,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+        ) : (
+          <section
+            aria-label="Vendor Evidence and Guardrails"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10"
+          >
+            {/* Left Column: External Background Signals + Scoring Breakdown */}
+            <div className="lg:col-span-5 space-y-8">
+              <div className="space-y-4">
+                <div className="flex items-baseline justify-between gap-2 pb-3 border-b border-[var(--border-strong)]">
+                  <div className="space-y-0.5">
+                    <div className="font-mono text-xs font-bold uppercase text-[var(--crimson-bright)]">
+                      01 · Background Check
+                    </div>
+                    <h2 className="font-display font-bold text-xl sm:text-2xl text-[var(--ink)]">
+                      {lens === "plain"
+                        ? "Public Security Findings"
+                        : "External OSINT Signals"}
+                    </h2>
+                  </div>
+                  <span className="font-mono text-xs font-semibold text-[var(--muted)]">
+                    {vendor.osintSignals.length} items
+                  </span>
+                </div>
+
+                <ul className="divide-y divide-[var(--border)]">
+                  {vendor.osintSignals.map((signal) => {
+                    const sev = getSeverityClasses(signal.severity);
+                    return (
+                      <li
+                        key={`${vendor.id}-${signal.source}`}
+                        className="py-4 first:pt-1 last:pb-0 space-y-1.5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase text-[var(--ink)]">
+                            <span
+                              className={`h-2 w-2 rounded-full shrink-0 ${sev.dot}`}
+                              aria-hidden="true"
+                            />
+                            <span>{signal.source}</span>
+                          </span>
+
+                          <span
+                            className={`rounded-[2px] px-2 py-0.5 font-mono text-xs font-bold uppercase ${sev.badge}`}
+                          >
+                            {formatSeverityLabel(signal.severity, lens)}
+                          </span>
+                        </div>
+
+                        <p className="text-sm leading-[1.62] text-[var(--ink-body)] pl-4">
+                          {signal.finding}
+                        </p>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+
+              <div className="rounded-[2px] border border-[var(--border)] bg-[var(--card)] p-5 space-y-4">
+                <div className="flex items-center justify-between border-b border-[var(--border)] pb-2.5">
+                  <h3 className="font-mono text-xs font-bold uppercase text-[var(--ink)]">
+                    How This Score Is Calculated
+                  </h3>
+                  <span className="font-mono text-xs text-[var(--muted)]">
+                    / 100
+                  </span>
+                </div>
+
+                <div className="space-y-3">
+                  {scoreBreakdown.map((row) => (
+                    <div key={row.label} className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-medium text-[var(--ink-body)]">
+                          {lens === "plain" ? row.plainLabel : row.label}
+                        </span>
+                        <span className="font-mono font-bold text-[var(--ink)]">
+                          {row.points} / {row.max}
+                        </span>
+                      </div>
+                      <div className="h-2 w-full rounded-full bg-[var(--surface)] overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all duration-400"
+                          style={{
+                            width: `${Math.min(100, (row.points / row.max) * 100)}%`,
+                            backgroundColor: gaugeBarColor,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column: Permission Blast Radius + Interactive Guardrail Simulator */}
+            <div className="lg:col-span-7 space-y-8">
+              <div className="space-y-4">
+                <div className="flex items-baseline justify-between gap-2 pb-3 border-b border-[var(--border-strong)]">
+                  <div className="space-y-0.5">
+                    <div className="font-mono text-xs font-bold uppercase text-[var(--crimson-bright)]">
+                      02 · Access Requested
+                    </div>
+                    <h2 className="font-display font-bold text-xl sm:text-2xl text-[var(--ink)]">
+                      {lens === "plain"
+                        ? "What Could Leak If Compromised"
+                        : "Permission Blast Radius"}
+                    </h2>
+                  </div>
+                  <span className="font-mono text-xs font-semibold text-[var(--muted)]">
+                    {vendor.permissionBlastRadius.length} scopes
+                  </span>
+                </div>
+
+                <ul className="divide-y divide-[var(--border)]">
+                  {vendor.permissionBlastRadius.map((item) => {
+                    const mitre = formatMitreTagForLens(
+                      item.mitreMapping,
+                      lens
+                    );
+                    const isAtlas = mitre.framework === "MITRE ATLAS";
+                    return (
+                      <li
+                        key={`${vendor.id}-${item.scope}`}
+                        className="py-4 first:pt-1 last:pb-0 space-y-2"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-mono text-sm font-bold text-[var(--ink)]">
+                            {item.scope}
+                          </span>
+
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-[2px] px-2.5 py-0.5 font-mono text-xs font-bold ${
+                              isAtlas
+                                ? "bg-[var(--crimson-soft)] text-[var(--crimson-bright)]"
+                                : "bg-[var(--slate-soft)] text-[var(--slate-ink)]"
+                            }`}
+                          >
+                            <Radar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span>{mitre.label}</span>
+                          </span>
+                        </div>
+
+                        <p className="text-sm leading-[1.62] text-[var(--ink-body)]">
+                          {item.risk}
+                        </p>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+
+              {/* Interactive Guardrails Checklist (Native Accessible Checkboxes) */}
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border-strong)]">
+                  <div className="space-y-0.5">
+                    <div className="font-mono text-xs font-bold uppercase text-[var(--contained-ink)]">
+                      03 · Test Safety Controls
+                    </div>
+                    <h2 className="font-display font-bold text-xl text-[var(--ink)]">
+                      Check Guardrails to Lower Risk Score
+                    </h2>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-xs font-bold text-[var(--contained-ink)]">
+                      {checkedIndices.length} / {vendor.guardrails.length} active
+                    </span>
+                    {checkedIndices.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={handleResetGuardrails}
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[2px] border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink)] hover:border-[var(--crimson)] cursor-pointer"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Reset</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div
+                  className="space-y-2.5"
+                  role="group"
+                  aria-label="Mitigation guardrail controls"
+                >
+                  {vendor.guardrails.map((guardrail, idx) => {
+                    const checked = checkedIndices.includes(idx);
+                    const checkId = `guardrail-${vendor.id}-${idx}`;
+                    return (
+                      <label
+                        key={checkId}
+                        htmlFor={checkId}
+                        className={`flex min-h-[54px] items-start gap-3.5 rounded-[2px] border px-4 py-3.5 cursor-pointer transition-colors ${
+                          checked
+                            ? "border-[var(--contained-border)] bg-[var(--contained-soft)] text-[var(--ink)]"
+                            : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--border-strong)] text-[var(--ink)]"
+                        }`}
+                      >
+                        <input
+                          id={checkId}
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => handleToggleGuardrail(idx)}
+                          className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--contained)] cursor-pointer"
+                        />
+                        <span
+                          className={`text-sm leading-[1.58] ${
+                            checked
+                              ? "text-[var(--ink)] font-semibold"
+                              : "text-[var(--ink-body)]"
+                          }`}
+                        >
+                          {guardrail}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+      </div>
+
+      {/* Action Bar */}
       <section
-        aria-label="Dossier Export Actions"
-        className="pt-8 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        aria-label="Export brief and next project"
+        className="pt-6 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
       >
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
           <button
             type="button"
             onClick={handleCopyBrief}
-            className="primary-cta inline-flex items-center gap-2.5 min-h-[42px] px-5 py-2.5 text-xs font-semibold tracking-[0.09em] uppercase cursor-pointer"
+            className="primary-cta inline-flex min-h-[48px] items-center justify-center gap-2 px-5 text-xs font-semibold tracking-[0.07em] uppercase cursor-pointer"
           >
             {copyStatus === "copied" ? (
               <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -1130,22 +1207,22 @@ export function ShadowvetExperience() {
             )}
             <span>
               {copyStatus === "copied"
-                ? "Executive Brief Copied"
-                : "Copy Executive Brief"}
+                ? "Brief Copied to Clipboard"
+                : "Copy Summary Brief (Markdown)"}
             </span>
           </button>
 
           <span className="text-xs text-[var(--muted)]">
-            Exports structured Markdown dossier + active guardrail state
+            Copies the full assessment &amp; active guardrails
           </span>
         </div>
 
         <Link
           href="/projects/nightwatch"
-          className="inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.09em] uppercase text-[var(--ink)] hover:text-[var(--crimson)] shrink-0"
+          className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-bold tracking-[0.06em] uppercase text-[var(--crimson-bright)] hover:underline shrink-0"
         >
           <span>Next: NIGHTWATCH Attack Simulator</span>
-          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </section>
 
@@ -1153,36 +1230,36 @@ export function ShadowvetExperience() {
       <div
         role="region"
         aria-label="Clipboard notifications"
-        className="pointer-events-none fixed bottom-6 right-6 z-50 max-w-sm"
+        className="pointer-events-none fixed bottom-4 right-4 left-4 sm:left-auto z-50 sm:max-w-sm"
       >
         <div
           role="status"
           aria-live="polite"
-          className={`pointer-events-auto flex items-center gap-3 rounded-[2px] px-4 py-3 font-mono text-xs font-semibold shadow-xl transition-opacity duration-200 ${
-            toastMessage
-              ? "opacity-100"
-              : "opacity-0 pointer-events-none"
+          className={`pointer-events-auto flex items-center justify-between gap-3 rounded-[2px] px-4 py-3 text-xs font-semibold shadow-xl transition-opacity duration-200 ${
+            toastMessage ? "opacity-100" : "opacity-0 pointer-events-none"
           } ${
             copyStatus === "failed"
-              ? "bg-[var(--alert)] text-white"
+              ? "bg-[var(--crimson)] text-white"
               : "bg-[var(--card)] text-[var(--ink)] border border-[var(--border-strong)]"
           }`}
         >
-          {copyStatus === "copied" && (
-            <Check
-              className="h-4 w-4 text-[var(--contained)] shrink-0"
-              aria-hidden="true"
-            />
-          )}
-          <span className="leading-snug">{toastMessage}</span>
+          <div className="flex items-center gap-2.5">
+            {copyStatus === "copied" && (
+              <Check
+                className="h-4 w-4 text-[var(--contained-ink)] shrink-0"
+                aria-hidden="true"
+              />
+            )}
+            <span className="leading-snug">{toastMessage}</span>
+          </div>
           {toastMessage && (
             <button
               type="button"
               onClick={dismissToast}
               aria-label="Dismiss notification"
-              className="ml-1 inline-flex items-center justify-center rounded-[2px] p-1 text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer shrink-0"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer shrink-0"
             >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           )}
         </div>

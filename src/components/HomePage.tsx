@@ -1,15 +1,16 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
-  Activity,
   ArrowDown,
   ArrowUpRight,
+  Check,
   ChevronDown,
+  Copy,
+  ExternalLink,
   FileDown,
+  Mail,
   ShieldCheck,
 } from "lucide-react";
 import {
@@ -18,6 +19,7 @@ import {
   PORTFOLIO_PROJECTS,
   SITE_PROFILE,
   THREAT_BRIEFS,
+  WORKFLOW_STEPS,
 } from "@/data/site";
 import { AnimatedStencil } from "./AnimatedStencil";
 import { HeroThreatStage } from "./HeroThreatStage";
@@ -25,112 +27,15 @@ import { usePortfolio } from "./PortfolioContext";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 
-const TICKER_ITEMS = [
-  "MITRE ATT&CK T1528 · OAUTH TOKEN THEFT",
-  "MITRE ATLAS AML.T0051 · INDIRECT PROMPT INJECTION",
-  "RFC 8693 · AGENTIC TOKEN DOWNSCOPING",
-  "NIST AI RMF 1.0 · SHADOW AI VENDOR TRIAGE",
-  "ENTRA ID · CONTINUOUS ACCESS EVALUATION (CAE)",
-  "HASHICORP VAULT · DYNAMIC SECRET GOVERNANCE",
-  "MITRE ATT&CK T1656 · HELP-DESK MFA RESET DEFENSE",
-] as const;
-
 type BriefFilter = "ALL" | "CRITICAL" | "ATT&CK" | "ATLAS";
 
-function ExhibitLiveTelemetryStrip({ id }: { id: "glassbox" | "shadowvet" | "nightwatch" }) {
-  if (id === "glassbox") {
-    return (
-      <div className="mt-4 rounded-[2px] border border-[var(--border)] bg-[#08090D]/90 px-3 py-2.5 space-y-2 font-mono text-[10px]">
-        <div className="flex items-center justify-between uppercase">
-          <span className="text-[var(--gold-ink)] font-bold">WILDCARD EXPOSURE</span>
-          <span className="text-[var(--contained)] font-bold">91 → 16 REMEDIATED</span>
-        </div>
-        <div className="relative h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
-          <div className="absolute inset-y-0 left-0 w-[86%] bg-[var(--crimson)]/25" />
-          <div className="relative h-full rounded-full exposure-cycle-bar" />
-        </div>
-      </div>
-    );
-  }
-
-  if (id === "shadowvet") {
-    return (
-      <div className="mt-4 rounded-[2px] border border-[var(--crimson)]/30 bg-[#08090D]/90 px-3 py-2.5 flex items-center justify-between gap-3 font-mono text-[10px]">
-        <div className="flex items-center gap-2">
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="signal-ripple absolute inline-flex h-full w-full rounded-full bg-[var(--crimson)]" />
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[var(--crimson)]" />
-          </span>
-          <span className="uppercase font-bold text-[var(--crimson-bright)]">
-            5-AXIS EXPOSURE RADAR
-          </span>
-        </div>
-        <span className="rounded-[2px] border border-[var(--crimson)]/50 bg-[var(--crimson-soft)] px-2 py-0.5 font-bold text-[#FF6B7D]">
-          BLOCK · 84
-        </span>
-      </div>
-    );
-  }
-
-  return (
-    <div className="mt-4 rounded-[2px] border border-[var(--border)] bg-[#08090D]/90 px-3 py-2.5 space-y-2 font-mono text-[10px]">
-      <div className="flex items-center justify-between uppercase">
-        <span className="text-[var(--slate)] font-bold">T+03:15 · ENTRY VECTOR</span>
-        <span className="text-[var(--crimson-bright)] font-bold">LIVE REPLAY →</span>
-      </div>
-      <svg viewBox="0 0 240 16" className="w-full h-3.5" aria-hidden="true">
-        <line x1="12" y1="8" x2="112" y2="8" stroke="#EF233C" strokeWidth="2" className="attack-flow-dash" />
-        <line x1="128" y1="8" x2="228" y2="8" stroke="#60A5FA" strokeOpacity="0.45" strokeWidth="1.5" />
-        <circle r="3.2" fill="#FFFFFF" stroke="#EF233C" strokeWidth="1.5">
-          <animateMotion dur="1.8s" repeatCount="indefinite" path="M 12 8 L 228 8" />
-        </circle>
-        <circle cx="12" cy="8" r="4" fill="#EF233C" />
-        <circle cx="120" cy="8" r="4.5" fill="#08090D" stroke="#EF233C" strokeWidth="2" />
-        <circle cx="228" cy="8" r="4" fill="#60A5FA" />
-      </svg>
-    </div>
-  );
-}
-
 export function HomePage() {
-  const { openContact } = usePortfolio();
-  const pageRef = useRef<HTMLDivElement>(null);
+  const { openContact, lens, setLens } = usePortfolio();
   const [briefFilter, setBriefFilter] = useState<BriefFilter>("ALL");
+  const [expandedBriefId, setExpandedBriefId] = useState<string | null>(null);
   const [activeOrgIdx, setActiveOrgIdx] = useState<number>(0);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    gsap.registerPlugin(ScrollTrigger);
-    const ctx = gsap.context(() => {
-      gsap.from(".hero-stagger", {
-        y: 18,
-        opacity: 0,
-        duration: 0.65,
-        stagger: 0.08,
-        ease: "power3.out",
-        clearProps: "transform,opacity",
-      });
-
-      gsap.utils.toArray<HTMLElement>(".reveal-section").forEach((el) => {
-        gsap.from(el, {
-          y: 24,
-          opacity: 0,
-          duration: 0.65,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 86%",
-            once: true,
-          },
-        });
-      });
-    }, pageRef);
-
-    return () => ctx.revert();
-  }, []);
+  const [copiedEmail, setCopiedEmail] = useState<boolean>(false);
+  const orgTabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const filteredBriefs = THREAT_BRIEFS.filter((brief) => {
     if (briefFilter === "ALL") return true;
@@ -143,155 +48,230 @@ export function HomePage() {
   const activeExperience =
     EXPERIENCE_HIGHLIGHTS[activeOrgIdx] ?? EXPERIENCE_HIGHLIGHTS[0];
 
+  const handleOrgKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    idx: number
+  ) => {
+    const count = EXPERIENCE_HIGHLIGHTS.length;
+    let nextIdx = idx;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+      nextIdx = (idx + 1) % count;
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+      nextIdx = (idx - 1 + count) % count;
+    } else if (e.key === "Home") {
+      nextIdx = 0;
+    } else if (e.key === "End") {
+      nextIdx = count - 1;
+    } else {
+      return;
+    }
+    e.preventDefault();
+    setActiveOrgIdx(nextIdx);
+    orgTabRefs.current[nextIdx]?.focus();
+  };
+
+  const handleCopyEmailInline = async () => {
+    try {
+      await navigator.clipboard.writeText(SITE_PROFILE.email);
+    } catch {
+      const input = document.createElement("input");
+      input.value = SITE_PROFILE.email;
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand("copy");
+      input.remove();
+    }
+    setCopiedEmail(true);
+    window.setTimeout(() => setCopiedEmail(false), 2400);
+  };
+
+  const filterLabels: { id: BriefFilter; plain: string; technical: string }[] = [
+    { id: "ALL", plain: "All Topics", technical: "All Briefs" },
+    { id: "CRITICAL", plain: "Highest Risk", technical: "Critical Only" },
+    { id: "ATT&CK", plain: "Account Attacks", technical: "MITRE ATT&CK" },
+    { id: "ATLAS", plain: "AI Attacks", technical: "MITRE ATLAS" },
+  ];
+
   return (
     <div
-      ref={pageRef}
       id="top"
       className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--ink)]"
     >
       <SiteHeader />
 
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         {/* HERO SECTION */}
         <section
-          aria-label="Introduction"
+          aria-labelledby="hero-heading"
           className="relative border-b border-[var(--border)] tactical-grid overflow-hidden"
         >
-          {/* Dramatic Crimson Atmospheric Corner Glow */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-24 right-[-10%] h-[460px] w-[520px] rounded-full bg-[var(--crimson)]/15 blur-[120px]"
-          />
-
-          <div className="relative mx-auto max-w-[1240px] px-4 sm:px-8 py-12 sm:py-16 lg:py-20">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-              {/* Left 6.5 -> 7 Columns */}
-              <div className="lg:col-span-7 space-y-6">
-                <div className="hero-stagger inline-flex items-center gap-2.5 rounded-[2px] border border-[var(--crimson)]/35 bg-[var(--crimson-soft)] px-3 py-1 font-mono text-[11px] font-semibold tracking-[0.12em] uppercase text-[#FF6B7D]">
-                  <span
-                    className="h-2 w-2 rounded-full bg-[var(--crimson)] pulse-beacon shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span>{SITE_PROFILE.heroEyebrow}</span>
+          <div className="relative mx-auto max-w-[1240px] px-4 sm:px-8 py-8 sm:py-14 lg:py-18">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              {/* Left 7 Columns */}
+              <div className="lg:col-span-7 space-y-5">
+                {/* Inline Reading-Mode Switcher so visitors on phones & desktops pick Plain English vs Technical immediately */}
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="inline-flex items-center gap-2 rounded-[2px] border border-[var(--crimson-border)] bg-[var(--crimson-soft)] px-3 py-1 font-mono text-xs font-bold tracking-[0.08em] uppercase text-[var(--crimson-bright)]">
+                    <span>{SITE_PROFILE.heroEyebrow}</span>
+                  </span>
                 </div>
 
-                <h1 className="hero-stagger font-display font-bold text-4xl sm:text-5xl lg:text-[3.6rem] leading-[1.02] tracking-[-0.035em] text-[var(--ink)] text-balance">
-                  Exposing how adversaries abuse{" "}
-                  <span className="text-[var(--crimson-bright)]">
-                    enterprise identities
-                  </span>{" "}
-                  and AI.
+                {/* Mobile & Tablet Visible Audience Switcher */}
+                <div className="md:hidden rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)] p-2.5 space-y-2">
+                  <div className="text-xs font-semibold text-[var(--muted)]">
+                    Choose how you want to read this portfolio:
+                  </div>
+                  <div
+                    role="radiogroup"
+                    aria-label="Portfolio reading mode"
+                    className="grid grid-cols-2 gap-2"
+                  >
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={lens === "plain"}
+                      onClick={() => setLens("plain")}
+                      className={`min-h-[44px] rounded-[2px] border px-3 text-xs font-semibold cursor-pointer transition-colors ${
+                        lens === "plain"
+                          ? "border-[var(--crimson)] bg-[var(--crimson)] text-white"
+                          : "border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink)]"
+                      }`}
+                    >
+                      Plain English
+                    </button>
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={lens === "technical"}
+                      onClick={() => setLens("technical")}
+                      className={`min-h-[44px] rounded-[2px] border px-3 text-xs font-semibold cursor-pointer transition-colors ${
+                        lens === "technical"
+                          ? "border-[var(--crimson)] bg-[var(--crimson)] text-white"
+                          : "border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink)]"
+                      }`}
+                    >
+                      Technical
+                    </button>
+                  </div>
+                </div>
+
+                <h1
+                  id="hero-heading"
+                  className="font-display font-bold text-3xl sm:text-5xl lg:text-[3.35rem] leading-[1.06] tracking-[-0.03em] text-[var(--ink)] text-balance"
+                >
+                  {lens === "plain" ? (
+                    <>
+                      {SITE_PROFILE.plainHeroHeadlineStart}
+                      <span className="text-[var(--crimson-bright)]">
+                        {SITE_PROFILE.plainHeroHeadlineAccent}
+                      </span>
+                      {SITE_PROFILE.plainHeroHeadlineEnd}
+                    </>
+                  ) : (
+                    <>
+                      {SITE_PROFILE.technicalHeroHeadlineStart}
+                      <span className="text-[var(--crimson-bright)]">
+                        {SITE_PROFILE.technicalHeroHeadlineAccent}
+                      </span>
+                      {SITE_PROFILE.technicalHeroHeadlineEnd}
+                    </>
+                  )}
                 </h1>
 
-                <p className="hero-stagger max-w-[58ch] text-base sm:text-[17px] leading-[1.7] text-[var(--ink-body)]">
-                  {SITE_PROFILE.heroSummary}
+                <p className="max-w-[60ch] text-base sm:text-[17px] leading-[1.68] text-[var(--ink-body)]">
+                  {lens === "plain"
+                    ? SITE_PROFILE.plainHeroSummary
+                    : SITE_PROFILE.technicalHeroSummary}
                 </p>
 
-                {/* Primary Actions */}
-                <div className="hero-stagger flex flex-wrap items-center gap-3 pt-1">
+                {/* Primary Actions (All >= 48px touch height) */}
+                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
                   <a
                     href="#projects"
-                    className="primary-cta inline-flex items-center gap-2 px-5 py-3 text-xs font-semibold tracking-[0.1em] uppercase"
+                    className="primary-cta inline-flex min-h-[48px] items-center justify-center gap-2 px-5 py-3 text-xs font-semibold tracking-[0.08em] uppercase"
                   >
-                    <span>Explore Portfolio</span>
-                    <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Explore 3 Interactive Tools</span>
+                    <ArrowDown className="h-4 w-4" aria-hidden="true" />
                   </a>
 
                   <button
                     type="button"
                     onClick={openContact}
-                    className="inline-flex items-center gap-2 rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)] px-5 py-3 text-xs font-semibold tracking-[0.1em] uppercase text-[var(--ink)] hover:border-[var(--crimson)] hover:text-[var(--crimson-bright)] cursor-pointer transition-colors"
+                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)] px-5 py-3 text-xs font-semibold tracking-[0.08em] uppercase text-[var(--ink)] hover:border-[var(--crimson)] hover:text-[var(--crimson-bright)] cursor-pointer transition-colors"
                   >
-                    <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+                    <FileDown className="h-4 w-4" aria-hidden="true" />
                     <span>Resume &amp; Contact</span>
                   </button>
                 </div>
 
-                {/* High-Contrast Enterprise Proof Rail */}
-                <div className="hero-stagger grid grid-cols-1 sm:grid-cols-12 gap-5 sm:gap-4 border-t border-[var(--border)] pt-6">
-                  <div className="sm:col-span-3">
-                    <div className="font-display text-2xl font-bold tracking-[-0.03em] text-[var(--ink)]">
+                {/* High-Contrast Enterprise Proof Rail (Wraps Safely on 320px+ Phones) */}
+                <dl className="grid grid-cols-2 sm:grid-cols-3 gap-4 border-t border-[var(--border)] pt-5">
+                  <div>
+                    <dt className="text-xs font-medium text-[var(--muted)]">
+                      Experience
+                    </dt>
+                    <dd className="mt-0.5 font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[var(--ink)]">
                       15+ Years
-                    </div>
-                    <div className="mt-1 text-xs font-medium text-[var(--muted)]">
-                      Enterprise IAM &amp; Security
-                    </div>
+                    </dd>
                   </div>
 
-                  <div className="sm:col-span-4">
-                    <div className="font-display text-2xl font-bold tracking-[-0.03em] text-[var(--ink)]">
+                  <div>
+                    <dt className="text-xs font-medium text-[var(--muted)]">
+                      Certifications
+                    </dt>
+                    <dd className="mt-0.5 font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[var(--ink)]">
                       PMP · ISC2 CC
-                    </div>
-                    <div className="mt-1 text-xs font-medium text-[var(--muted)]">
-                      Certified Delivery &amp; Cyber
-                    </div>
+                    </dd>
                   </div>
 
-                  <div className="sm:col-span-5">
-                    <div className="font-display text-2xl font-bold tracking-[-0.03em] text-[var(--ink)]">
-                      Fortune 500
-                    </div>
-                    <div className="mt-1 text-xs font-medium text-[var(--muted)] whitespace-nowrap">
-                      Bank of America · Wells Fargo · Starbucks
-                    </div>
+                  <div className="col-span-2 sm:col-span-1">
+                    <dt className="text-xs font-medium text-[var(--muted)]">
+                      Enterprise Background
+                    </dt>
+                    <dd className="mt-0.5 font-display text-base sm:text-lg font-bold leading-snug text-[var(--ink)]">
+                      Bank of America, Wells Fargo &amp; Starbucks
+                    </dd>
                   </div>
-                </div>
+                </dl>
               </div>
 
-              {/* Right 5 Columns: Interactive Live Threat Radar & Vector Explorer */}
-              <div className="hero-stagger lg:col-span-5">
+              {/* Right 5 Columns: Interactive Threat Map */}
+              <div className="lg:col-span-5">
                 <HeroThreatStage />
               </div>
             </div>
           </div>
         </section>
 
-        {/* KINETIC THREAT SIGNAL TICKER */}
-        <div
-          aria-label="Tracked threat intelligence techniques"
-          className="ticker-wrap border-b border-[var(--crimson)]/25 bg-[#0C0E14] py-2.5 overflow-hidden select-none"
-        >
-          <div className="ticker-track font-mono text-[11px] font-semibold tracking-[0.11em] uppercase text-[var(--muted)]">
-            {[0, 1].map((dup) => (
-              <div key={dup} className="flex items-center shrink-0">
-                {TICKER_ITEMS.map((item) => (
-                  <span key={`${dup}-${item}`} className="inline-flex items-center">
-                    <span className="mx-5 h-1.5 w-1.5 rounded-full bg-[var(--crimson)]" />
-                    <span className="hover:text-[var(--ink)] transition-colors">
-                      {item}
-                    </span>
-                  </span>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* SECTION 01: INTERACTIVE PORTFOLIO EXHIBITS */}
+        {/* SECTION 01: HOMEBREWED CYBER INTELLIGENCE PROJECTS */}
         <section
           id="projects"
           aria-labelledby="projects-heading"
-          className="reveal-section border-b border-[var(--border)] py-16 sm:py-22"
+          className="border-b border-[var(--border)] py-12 sm:py-18"
         >
-          <div className="mx-auto max-w-[1240px] px-4 sm:px-8 space-y-12">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[var(--border-strong)] pb-6">
-              <div className="space-y-2">
-                <p className="font-mono text-[11px] font-semibold tracking-[0.14em] uppercase text-[var(--crimson-bright)]">
-                  01 {"//"} INTERACTIVE SECURITY TOOLS
+          <div className="mx-auto max-w-[1240px] px-4 sm:px-8 space-y-8 sm:space-y-10">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[var(--border-strong)] pb-5">
+              <div className="space-y-1.5">
+                <p className="font-mono text-xs font-bold tracking-[0.12em] uppercase text-[var(--crimson-bright)]">
+                  01 · Homebrewed Security Tools
                 </p>
                 <h2
                   id="projects-heading"
-                  className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.03em] text-[var(--ink)] text-balance"
+                  className="font-display font-bold text-2xl sm:text-4xl tracking-[-0.025em] text-[var(--ink)] text-balance"
                 >
-                  Applied Threat Intelligence Exhibits
+                  {lens === "plain"
+                    ? "Three Interactive Tools You Can Test Right Now"
+                    : "Applied Cyber Threat Intelligence Exhibits"}
                 </h2>
               </div>
               <p className="max-w-md text-sm leading-[1.65] text-[var(--muted)]">
-                Three interactive intelligence tools translating cloud identity sprawl, Shadow AI risk, and multi-stage intrusions into live SOC and executive decisions.
+                {lens === "plain"
+                  ? "Every project below was designed and built from scratch to make real security problems clear to both everyday readers and engineers."
+                  : "Three homebrewed intelligence apps covering non-human identity sprawl, Shadow AI vendor vetting, and multi-stage intrusion replays."}
               </p>
             </div>
 
-            <div className="space-y-8">
+            <div className="space-y-6">
               {PORTFOLIO_PROJECTS.map((project, idx) => {
                 const reverseDesktop = idx === 1;
                 return (
@@ -300,111 +280,108 @@ export function HomePage() {
                     className="obsidian-panel group rounded-[2px] overflow-hidden"
                   >
                     <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
-                      {/* Animated Obsidian Specimen Visual Column */}
+                      {/* Visual Column (Compact horizontal strip on mobile; editorial square on desktop) */}
                       <div
-                        className={`relative md:col-span-5 flex flex-col justify-between tactical-dots bg-[#0B0D13] p-6 sm:p-7 overflow-hidden border-b md:border-b-0 ${
+                        className={`md:col-span-4 flex flex-row md:flex-col items-center md:justify-between gap-4 tactical-dots bg-[var(--bg-recessed)] p-4 sm:p-6 border-b md:border-b-0 ${
                           reverseDesktop
                             ? "md:order-2 md:border-l border-[var(--border)]"
                             : "md:order-1 md:border-r border-[var(--border)]"
                         }`}
                       >
-                        {/* Subtle Breathing Accent Glow Behind Stencil */}
-                        <div
-                          aria-hidden="true"
-                          className="halo-breathe pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-52 w-52 rounded-full group-hover:opacity-50 blur-[56px] transition-opacity duration-500"
-                          style={{ backgroundColor: project.accentHex }}
-                        />
-
-                        {/* Hover-Activated Sweeping Laser Scan Line */}
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-x-0 h-[2px] opacity-0 group-hover:opacity-100 laser-scan-bar"
-                          style={{
-                            background: `linear-gradient(90deg, transparent, ${project.accentHex}, transparent)`,
-                          }}
-                        />
-
-                        <div className="relative z-10 flex items-center justify-between font-mono text-[11px] font-semibold tracking-[0.1em] uppercase">
-                          <span style={{ color: project.accentInkHex }}>
-                            EXHIBIT {project.index}
+                        <div className="hidden md:flex w-full items-center justify-between font-mono text-xs font-bold uppercase">
+                          <span style={{ color: project.accentTextVar }}>
+                            Project {project.index}
                           </span>
-                          <span className="rounded-[2px] border border-[var(--border)] bg-[#11141C] px-2 py-0.5 text-[10px] text-[var(--muted)]">
-                            {project.status}
+                          <span className="rounded-[2px] border border-[var(--border)] bg-[var(--card)] px-2 py-0.5 text-[11px] text-[var(--muted)]">
+                            {project.name}
                           </span>
                         </div>
 
-                        <div className="relative z-10 mx-auto my-5 aspect-square w-full max-w-[215px]">
+                        <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-44 md:h-44 shrink-0 md:my-4">
                           <AnimatedStencil
                             variant={project.id}
                             src={project.stencilSrc}
-                            alt={project.stencilAlt}
+                            alt=""
+                            priority={idx === 0}
                             className="h-full w-full"
                           />
                         </div>
 
-                        <div className="relative z-10">
-                          <ExhibitLiveTelemetryStrip id={project.id} />
+                        <div className="flex-1 md:w-full space-y-1">
+                          <div
+                            className="font-mono text-xs font-bold uppercase"
+                            style={{ color: project.accentTextVar }}
+                          >
+                            {project.index} · {project.name}
+                          </div>
+                          <span className="inline-block rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)] px-2 py-0.5 font-mono text-[11px] font-semibold uppercase text-[var(--ink-body)]">
+                            {project.formatBadge}
+                          </span>
                         </div>
                       </div>
 
-                      {/* Details & Controls Column */}
+                      {/* Content Column */}
                       <div
-                        className={`md:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-center space-y-5 ${
+                        className={`md:col-span-8 p-5 sm:p-7 lg:p-8 flex flex-col justify-between gap-4 ${
                           reverseDesktop ? "md:order-1" : "md:order-2"
                         }`}
                       >
-                        <div className="space-y-1.5">
-                          <div className="inline-flex items-center gap-2 font-mono text-xs font-bold tracking-[0.12em] uppercase">
-                            <span
-                              className="h-2 w-2 rounded-full shrink-0"
-                              style={{
-                                backgroundColor: project.accentHex,
-                                boxShadow: `0 0 10px ${project.accentHex}`,
-                              }}
-                              aria-hidden="true"
-                            />
-                            <span style={{ color: project.accentInkHex }}>
-                              {project.index} {"//"} {project.name}
-                            </span>
-                          </div>
-
-                          <h3 className="font-display font-bold text-2xl sm:text-[2rem] leading-[1.12] tracking-[-0.025em] text-[var(--ink)] text-balance">
-                            {project.shortTitle}
+                        <div className="space-y-3.5">
+                          <h3 className="font-display font-bold text-xl sm:text-2xl lg:text-[1.75rem] leading-[1.18] tracking-[-0.02em] text-[var(--ink)]">
+                            {lens === "plain"
+                              ? project.plainTitle
+                              : project.shortTitle}
                           </h3>
+
+                          <p className="text-sm sm:text-[15.5px] leading-[1.68] text-[var(--ink-body)]">
+                            {lens === "plain"
+                              ? project.plainSummary
+                              : project.technicalSummary}
+                          </p>
+
+                          <p
+                            className="border-l-2 pl-3.5 text-sm leading-[1.6] text-[var(--muted)]"
+                            style={{ borderColor: project.accentVar }}
+                          >
+                            <strong className="font-semibold text-[var(--ink)]">
+                              {lens === "plain"
+                                ? "Why it helps: "
+                                : "CTI focus: "}
+                            </strong>
+                            {lens === "plain"
+                              ? project.plainTakeaway
+                              : project.technicalTakeaway}
+                          </p>
+
+                          {/* Portfolio Metadata: Audience + Built With */}
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 text-xs">
+                            <div className="rounded-[2px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2">
+                              <span className="font-mono font-bold uppercase text-[var(--muted)] block">
+                                Built For
+                              </span>
+                              <span className="text-[var(--ink)] font-medium">
+                                {project.whoItsFor}
+                              </span>
+                            </div>
+                            <div className="rounded-[2px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2">
+                              <span className="font-mono font-bold uppercase text-[var(--muted)] block">
+                                Tech &amp; Method
+                              </span>
+                              <span className="text-[var(--ink)] font-medium">
+                                {project.builtWith.join(" · ")}
+                              </span>
+                            </div>
+                          </div>
                         </div>
 
-                        <p className="text-[15.5px] leading-[1.68] text-[var(--ink-body)]">
-                          {project.summary}
-                        </p>
-
-                        <p
-                          className="border-l-2 pl-4 text-sm leading-[1.62] text-[var(--muted)]"
-                          style={{ borderColor: project.accentHex }}
-                        >
-                          <strong className="font-semibold text-[var(--ink)]">
-                            CTI lens:{" "}
-                          </strong>
-                          {project.ctiFocus}
-                        </p>
-
-                        <ul className="flex flex-wrap gap-2 pt-1">
-                          {project.capabilities.map((cap) => (
-                            <li
-                              key={cap}
-                              className="rounded-[2px] border border-[var(--border)] bg-[#0B0D13] px-2.5 py-1 text-xs font-medium text-[var(--ink-body)]"
-                            >
-                              {cap}
-                            </li>
-                          ))}
-                        </ul>
-
-                        <div className="flex flex-wrap items-center gap-3 pt-2">
+                        {/* Actions (All >= 48px height, stack cleanly on mobile) */}
+                        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 pt-2">
                           <Link
                             href={project.href}
-                            className="primary-cta inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold tracking-[0.09em] uppercase"
+                            className="primary-cta inline-flex min-h-[48px] items-center justify-center gap-2 px-5 text-xs font-semibold tracking-[0.08em] uppercase"
                           >
                             <span>{project.ctaLabel}</span>
-                            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                           </Link>
 
                           {project.externalHref && project.externalLabel && (
@@ -412,12 +389,22 @@ export function HomePage() {
                               href={project.externalHref}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--border-strong)] bg-[var(--surface)] px-5 py-2.5 text-xs font-semibold tracking-[0.09em] uppercase text-[var(--ink)] hover:border-[var(--gold)] hover:text-[var(--gold-ink)] transition-colors"
+                              className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-[2px] border border-[var(--border-strong)] bg-[var(--surface)] px-4 text-xs font-semibold tracking-[0.07em] uppercase text-[var(--ink)] hover:border-[var(--gold)] hover:text-[var(--gold-ink)] transition-colors"
                             >
                               <span>{project.externalLabel}</span>
-                              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                             </a>
                           )}
+
+                          <a
+                            href={project.repoHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-[2px] border border-[var(--border)] px-4 text-xs font-semibold tracking-[0.07em] uppercase text-[var(--muted)] hover:border-[var(--border-strong)] hover:text-[var(--ink)] transition-colors"
+                          >
+                            <span>GitHub</span>
+                            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          </a>
                         </div>
                       </div>
                     </div>
@@ -428,40 +415,86 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* SECTION 02: INTERACTIVE FILTERABLE THREAT INTELLIGENCE MATRIX */}
+        {/* SECTION 02: ABOUT & METHODOLOGY (PORTFOLIO ESSENTIAL) */}
+        <section
+          id="about"
+          aria-labelledby="about-heading"
+          className="border-b border-[var(--border)] bg-[var(--bg-recessed)] py-12 sm:py-16"
+        >
+          <div className="mx-auto max-w-[1240px] px-4 sm:px-8 space-y-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div className="lg:col-span-5 space-y-2">
+                <p className="font-mono text-xs font-bold tracking-[0.12em] uppercase text-[var(--crimson-bright)]">
+                  02 · About &amp; Approach
+                </p>
+                <h2
+                  id="about-heading"
+                  className="font-display font-bold text-2xl sm:text-3xl tracking-[-0.025em] text-[var(--ink)] text-balance"
+                >
+                  {lens === "plain"
+                    ? "Why I Build My Own Cyber Intelligence Tools"
+                    : "From Enterprise IAM Operations to Actionable CTI"}
+                </h2>
+              </div>
+              <p className="lg:col-span-7 text-sm sm:text-base leading-[1.72] text-[var(--ink-body)]">
+                {lens === "plain"
+                  ? SITE_PROFILE.aboutPlain
+                  : SITE_PROFILE.aboutTechnical}
+              </p>
+            </div>
+
+            <ol className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {WORKFLOW_STEPS.map((item) => (
+                <li
+                  key={item.step}
+                  className="rounded-[2px] border border-[var(--border)] bg-[var(--card)] p-5 space-y-2"
+                >
+                  <div className="font-mono text-xs font-bold uppercase text-[var(--crimson-bright)]">
+                    Step {item.step}
+                  </div>
+                  <h3 className="font-display font-bold text-lg text-[var(--ink)]">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm leading-[1.62] text-[var(--ink-body)]">
+                    {lens === "plain"
+                      ? item.plainDescription
+                      : item.technicalDescription}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* SECTION 03: FILTERABLE THREAT INTELLIGENCE BRIEFS (PROPER ARIA DISCLOSURE) */}
         <section
           id="briefs"
           aria-labelledby="briefs-heading"
-          className="reveal-section border-b border-[var(--border)] bg-[#0B0D13]/75 py-16 sm:py-22"
+          className="border-b border-[var(--border)] py-12 sm:py-18"
         >
-          <div className="mx-auto max-w-[1240px] px-4 sm:px-8 space-y-8">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-              <div className="space-y-2">
-                <p className="font-mono text-[11px] font-semibold tracking-[0.14em] uppercase text-[var(--crimson-bright)]">
-                  02 {"//"} THREAT INTELLIGENCE MATRIX
+          <div className="mx-auto max-w-[1240px] px-4 sm:px-8 space-y-7">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+              <div className="space-y-1.5">
+                <p className="font-mono text-xs font-bold tracking-[0.12em] uppercase text-[var(--crimson-bright)]">
+                  03 · Threat Intelligence Briefs
                 </p>
                 <h2
                   id="briefs-heading"
-                  className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.03em] text-[var(--ink)] text-balance"
+                  className="font-display font-bold text-2xl sm:text-4xl tracking-[-0.025em] text-[var(--ink)] text-balance"
                 >
-                  Adversary Patterns I Track
+                  {lens === "plain"
+                    ? "Real Cyber Threats Explained Clearly"
+                    : "Adversary Patterns I Track"}
                 </h2>
               </div>
 
-              {/* Interactive Filter Pills */}
+              {/* Accessible Filter Buttons (min 44px height) */}
               <div
                 role="group"
-                aria-label="Filter threat intelligence briefs"
+                aria-label="Filter threat briefs"
                 className="flex flex-wrap items-center gap-2"
               >
-                {(
-                  [
-                    { id: "ALL", label: "All Briefs" },
-                    { id: "CRITICAL", label: "Critical Only" },
-                    { id: "ATT&CK", label: "MITRE ATT&CK" },
-                    { id: "ATLAS", label: "MITRE ATLAS" },
-                  ] as const
-                ).map((f) => {
+                {filterLabels.map((f) => {
                   const active = briefFilter === f.id;
                   return (
                     <button
@@ -469,13 +502,13 @@ export function HomePage() {
                       type="button"
                       onClick={() => setBriefFilter(f.id)}
                       aria-pressed={active}
-                      className={`rounded-[2px] border px-3 py-1.5 font-mono text-[11px] font-semibold tracking-[0.08em] uppercase cursor-pointer transition-all ${
+                      className={`min-h-[44px] rounded-[2px] border px-3.5 text-xs font-semibold tracking-[0.04em] cursor-pointer transition-colors ${
                         active
-                          ? "border-[var(--crimson)] bg-[var(--crimson)] text-white shadow-[0_0_18px_-4px_rgba(239,35,60,0.75)]"
-                          : "border-[var(--border)] bg-[var(--card)] text-[var(--muted)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
+                          ? "border-[var(--crimson)] bg-[var(--crimson)] text-white"
+                          : "border-[var(--border-strong)] bg-[var(--card)] text-[var(--ink-body)] hover:border-[var(--crimson-border)] hover:text-[var(--ink)]"
                       }`}
                     >
-                      {f.label}
+                      {lens === "plain" ? f.plain : f.technical}
                     </button>
                   );
                 })}
@@ -483,179 +516,205 @@ export function HomePage() {
             </div>
 
             <div className="rounded-[2px] border border-[var(--border-strong)] divide-y divide-[var(--border)] bg-[var(--card)] overflow-hidden">
-              {filteredBriefs.map((brief, idx) => {
+              {filteredBriefs.map((brief) => {
                 const isCritical = brief.severity === "CRITICAL";
+                const isOpen = expandedBriefId === brief.id;
+                const panelId = `brief-panel-${brief.id}`;
+
                 return (
-                  <details
+                  <div
                     key={brief.id}
-                    open={idx === 0}
-                    className="intel-brief-row group border-l-2 border-l-transparent open:border-l-[var(--crimson)] transition-colors"
+                    className={`border-l-4 transition-colors ${
+                      isOpen
+                        ? "border-l-[var(--crimson)]"
+                        : "border-l-transparent"
+                    }`}
                   >
-                    <summary className="cursor-pointer px-5 sm:px-7 py-5 sm:py-6 hover:bg-[#161A25] transition-colors">
-                      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                        <div className="space-y-2 min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono text-[11px] font-bold tracking-[0.11em] uppercase text-[var(--muted)]">
-                              {brief.code}
-                            </span>
+                    <div className="p-5 sm:p-6 space-y-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-xs font-bold uppercase text-[var(--muted)]">
+                          {brief.code}
+                        </span>
+                        <span
+                          className={`rounded-[2px] border px-2 py-0.5 font-mono text-xs font-bold uppercase ${
+                            isCritical
+                              ? "border-[var(--crimson-border)] bg-[var(--crimson-soft)] text-[var(--crimson-bright)]"
+                              : "border-[var(--gold-border)] bg-[var(--gold-soft)] text-[var(--gold-ink)]"
+                          }`}
+                        >
+                          {brief.severity}
+                        </span>
+                        {lens === "technical" &&
+                          brief.frameworks.map((fw) => (
                             <span
-                              className={`rounded-[2px] border px-2 py-0.5 font-mono text-[10.5px] font-bold tracking-[0.09em] uppercase ${
-                                isCritical
-                                  ? "border-[var(--crimson)]/45 bg-[var(--crimson-soft)] text-[#FF6B7D]"
-                                  : "border-[var(--gold)]/45 bg-[var(--gold-soft)] text-[var(--gold-ink)]"
-                              }`}
+                              key={fw}
+                              className="rounded-[2px] border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 font-mono text-xs font-medium text-[var(--ink-body)]"
                             >
-                              {brief.severity}
+                              {fw}
                             </span>
-                            <span className="font-mono text-[10.5px] font-medium tracking-[0.08em] uppercase text-[var(--muted)]">
-                              {brief.confidence}
-                            </span>
-                          </div>
+                          ))}
+                      </div>
 
-                          <h3 className="font-display font-bold text-xl sm:text-2xl tracking-[-0.02em] text-[var(--ink)]">
-                            {brief.title}
-                          </h3>
+                      <h3 className="font-display font-bold text-xl sm:text-2xl tracking-[-0.015em] text-[var(--ink)]">
+                        {lens === "plain" ? brief.plainTitle : brief.title}
+                      </h3>
 
-                          <p className="max-w-[74ch] text-sm sm:text-[15px] leading-[1.6] text-[var(--ink-body)]">
-                            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.09em] text-[var(--crimson-bright)] mr-2">
-                              BLUF:
-                            </span>
-                            {brief.bluf}
-                          </p>
-                        </div>
+                      <p className="max-w-[74ch] text-sm sm:text-[15px] leading-[1.65] text-[var(--ink-body)]">
+                        <span className="font-mono text-xs font-bold uppercase text-[var(--crimson-bright)] mr-2">
+                          {lens === "plain" ? "Summary:" : "BLUF:"}
+                        </span>
+                        {lens === "plain" ? brief.plainBluf : brief.technicalBluf}
+                      </p>
 
-                        <div className="flex items-center justify-between lg:flex-col lg:items-end gap-3 shrink-0">
-                          <div className="flex flex-wrap gap-1.5 lg:justify-end">
-                            {brief.frameworks.map((fw) => (
-                              <span
-                                key={fw}
-                                className="rounded-[2px] border border-[var(--border)] bg-[#090B10] px-2 py-0.5 font-mono text-[10.5px] font-semibold tracking-[0.05em] text-[var(--ink-body)]"
-                              >
-                                {fw}
-                              </span>
-                            ))}
-                          </div>
-                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--muted)] group-hover:text-[var(--ink)]">
-                            <span className="group-open:hidden">Expand analysis</span>
-                            <span className="hidden group-open:inline">Hide analysis</span>
-                            <ChevronDown
-                              className="intel-brief-chevron h-4 w-4 transition-transform duration-200"
-                              aria-hidden="true"
-                            />
+                      <div className="flex flex-wrap items-center gap-3 pt-1">
+                        <button
+                          type="button"
+                          aria-expanded={isOpen}
+                          aria-controls={panelId}
+                          onClick={() =>
+                            setExpandedBriefId(isOpen ? null : brief.id)
+                          }
+                          className="inline-flex min-h-[44px] items-center gap-2 rounded-[2px] border border-[var(--border-strong)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--ink)] hover:border-[var(--crimson)] cursor-pointer transition-colors"
+                        >
+                          <span>
+                            {isOpen
+                              ? "Hide full breakdown"
+                              : "Read 3-step breakdown"}
                           </span>
-                        </div>
-                      </div>
-                    </summary>
+                          <ChevronDown
+                            className={`h-4 w-4 transition-transform duration-200 ${
+                              isOpen ? "rotate-180" : ""
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </button>
 
-                    <div className="border-t border-[var(--border)] bg-[#0C0F16] px-5 sm:px-7 py-6 space-y-5">
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:divide-x md:divide-[var(--border)]">
-                        <div className="space-y-1.5">
-                          <div className="font-mono text-[11px] font-bold tracking-[0.1em] uppercase text-[var(--slate)]">
-                            01 {"//"} Initial Access
-                          </div>
-                          <p className="text-sm leading-[1.65] text-[var(--ink-body)]">
-                            {brief.initialAccess}
-                          </p>
-                        </div>
-
-                        <div className="md:pl-6 space-y-1.5">
-                          <div className="font-mono text-[11px] font-bold tracking-[0.1em] uppercase text-[var(--crimson-bright)]">
-                            02 {"//"} Blast Radius
-                          </div>
-                          <p className="text-sm leading-[1.65] text-[var(--ink-body)]">
-                            {brief.impact}
-                          </p>
-                        </div>
-
-                        <div className="md:pl-6 space-y-1.5">
-                          <div className="font-mono text-[11px] font-bold tracking-[0.1em] uppercase text-[var(--contained)]">
-                            03 {"//"} Containment Control
-                          </div>
-                          <p className="text-sm leading-[1.65] text-[var(--ink-body)]">
-                            {brief.containment}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex justify-end border-t border-[var(--border)] pt-4">
                         <Link
                           href={brief.relatedProject.href}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.08em] uppercase text-[var(--crimson-bright)] hover:text-white transition-colors"
+                          className="inline-flex min-h-[44px] items-center gap-1.5 px-2 text-xs font-bold uppercase tracking-[0.05em] text-[var(--crimson-bright)] hover:underline"
                         >
-                          <span>Simulate live in {brief.relatedProject.name}</span>
-                          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Try in {brief.relatedProject.name}</span>
+                          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                         </Link>
                       </div>
                     </div>
-                  </details>
+
+                    {isOpen && (
+                      <div
+                        id={panelId}
+                        className="border-t border-[var(--border)] bg-[var(--bg-recessed)] p-5 sm:p-6"
+                      >
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:divide-x md:divide-[var(--border)]">
+                          <div className="space-y-1.5">
+                            <div className="font-mono text-xs font-bold uppercase text-[var(--slate-ink)]">
+                              {lens === "plain"
+                                ? "01 · How It Starts"
+                                : "01 · Initial Access"}
+                            </div>
+                            <p className="text-sm leading-[1.65] text-[var(--ink-body)]">
+                              {lens === "plain"
+                                ? brief.plainInitialAccess
+                                : brief.technicalInitialAccess}
+                            </p>
+                          </div>
+
+                          <div className="md:pl-5 space-y-1.5">
+                            <div className="font-mono text-xs font-bold uppercase text-[var(--crimson-bright)]">
+                              {lens === "plain"
+                                ? "02 · What Is At Risk"
+                                : "02 · Blast Radius"}
+                            </div>
+                            <p className="text-sm leading-[1.65] text-[var(--ink-body)]">
+                              {lens === "plain"
+                                ? brief.plainImpact
+                                : brief.technicalImpact}
+                            </p>
+                          </div>
+
+                          <div className="md:pl-5 space-y-1.5">
+                            <div className="font-mono text-xs font-bold uppercase text-[var(--contained-ink)]">
+                              {lens === "plain"
+                                ? "03 · How To Stop It"
+                                : "03 · Containment Control"}
+                            </div>
+                            <p className="text-sm leading-[1.65] text-[var(--ink-body)]">
+                              {lens === "plain"
+                                ? brief.plainContainment
+                                : brief.technicalContainment}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 );
               })}
             </div>
           </div>
         </section>
 
-        {/* SECTION 03: INTERACTIVE ENTERPRISE TRACK RECORD & CAPABILITIES */}
+        {/* SECTION 04: ENTERPRISE EXPERIENCE & CAPABILITIES (MOBILE-FIRST TAB DOCK) */}
         <section
           id="experience"
           aria-labelledby="experience-heading"
-          className="reveal-section py-16 sm:py-22"
+          className="border-b border-[var(--border)] py-12 sm:py-18"
         >
-          <div className="mx-auto max-w-[1240px] px-4 sm:px-8 space-y-12">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-              <div className="lg:col-span-7 space-y-2">
-                <p className="font-mono text-[11px] font-semibold tracking-[0.14em] uppercase text-[var(--crimson-bright)]">
-                  03 {"//"} ENTERPRISE TRACK RECORD
-                </p>
-                <h2
-                  id="experience-heading"
-                  className="font-display font-bold text-3xl sm:text-4xl tracking-[-0.03em] text-[var(--ink)] text-balance"
-                >
-                  Why Enterprise IAM Makes Better Threat Intelligence
-                </h2>
-              </div>
-              <p className="lg:col-span-5 text-sm leading-[1.68] text-[var(--muted)]">
-                Modern intrusions rarely start with custom malware—they abuse valid OAuth grants, unrotated non-human secrets, and help-desk recovery workflows. Fifteen years operating enterprise identity systems lets me evaluate attacker tradecraft from the defender&apos;s side.
+          <div className="mx-auto max-w-[1240px] px-4 sm:px-8 space-y-10">
+            <div className="space-y-2 max-w-2xl">
+              <p className="font-mono text-xs font-bold tracking-[0.12em] uppercase text-[var(--crimson-bright)]">
+                04 · Enterprise Track Record
               </p>
+              <h2
+                id="experience-heading"
+                className="font-display font-bold text-2xl sm:text-4xl tracking-[-0.025em] text-[var(--ink)] text-balance"
+              >
+                {lens === "plain"
+                  ? "15+ Years Protecting Accounts at Major Companies"
+                  : "Why Enterprise IAM Makes Better Threat Intelligence"}
+              </h2>
             </div>
 
-            {/* Interactive Enterprise Career Explorer */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-              {/* Left 5 Columns: Selectable Organization Rail */}
+            {/* Responsive Docked Tabs: Horizontal 3-column bar on Mobile (updates card directly below!) + Left Rail on Desktop */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch">
               <div
                 role="tablist"
-                aria-label="Enterprise IAM organizations"
-                className="lg:col-span-5 flex flex-col gap-3"
+                aria-label="Enterprise organizations"
+                className="lg:col-span-4 grid grid-cols-3 lg:grid-cols-1 gap-2"
               >
                 {EXPERIENCE_HIGHLIGHTS.map((item, idx) => {
                   const active = idx === activeOrgIdx;
                   return (
                     <button
                       key={item.org}
+                      ref={(el) => {
+                        orgTabRefs.current[idx] = el;
+                      }}
+                      id={`org-tab-${idx}`}
                       type="button"
                       role="tab"
                       aria-selected={active}
+                      tabIndex={active ? 0 : -1}
                       onClick={() => setActiveOrgIdx(idx)}
-                      className={`text-left rounded-[2px] border p-5 transition-all cursor-pointer ${
+                      onKeyDown={(e) => handleOrgKeyDown(e, idx)}
+                      className={`relative min-h-[54px] text-center lg:text-left rounded-[2px] border px-2.5 sm:px-4 py-3 transition-colors cursor-pointer ${
                         active
-                          ? "border-[var(--crimson)] bg-[#141824] shadow-[0_0_28px_-10px_rgba(239,35,60,0.45)]"
-                          : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--border-strong)] hover:bg-[#141822]"
+                          ? "border-[var(--crimson)] bg-[var(--card)] text-[var(--ink)]"
+                          : "border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] text-[var(--crimson-bright)]">
-                          0{idx + 1} {"//"} {item.sector}
-                        </span>
-                        <Activity
-                          className={`h-3.5 w-3.5 ${
-                            active ? "text-[var(--crimson)]" : "text-[var(--muted)] opacity-40"
-                          }`}
+                      {active && (
+                        <span
                           aria-hidden="true"
+                          className="absolute inset-x-0 bottom-0 lg:inset-y-0 lg:inset-x-auto lg:left-0 h-[3px] lg:h-auto lg:w-[3px] bg-[var(--crimson)]"
                         />
+                      )}
+                      <div className="hidden lg:block font-mono text-[11px] font-bold uppercase text-[var(--crimson-bright)]">
+                        0{idx + 1} · {item.sector}
                       </div>
-                      <div className="mt-1 font-display font-bold text-xl text-[var(--ink)]">
+                      <div className="font-display font-bold text-xs sm:text-sm lg:text-lg leading-tight">
                         {item.org}
                       </div>
-                      <div className="mt-0.5 text-xs text-[var(--muted)]">
+                      <div className="hidden lg:block mt-0.5 text-xs text-[var(--muted)]">
                         {item.domain}
                       </div>
                     </button>
@@ -663,78 +722,76 @@ export function HomePage() {
                 })}
               </div>
 
-              {/* Right 7 Columns: Animated Active Organization Impact Brief */}
               <div
-                key={activeExperience.org}
-                className="lens-animate lg:col-span-7 rounded-[2px] border border-[var(--border-strong)] bg-[#10131C] p-6 sm:p-8 flex flex-col justify-between gap-6 relative overflow-hidden"
+                key={`${activeExperience.org}-${lens}`}
+                role="tabpanel"
+                aria-labelledby={`org-tab-${activeOrgIdx}`}
+                className="lens-animate lg:col-span-8 rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)] p-5 sm:p-7 flex flex-col justify-between gap-5"
               >
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[var(--crimson)]/12 blur-[70px]"
-                />
-
-                <div className="relative z-10 space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-4">
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3.5">
                     <div>
-                      <span className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--crimson-bright)]">
-                        ENTERPRISE IMPACT DOSSIER
-                      </span>
-                      <h3 className="mt-1 font-display font-bold text-2xl sm:text-3xl text-[var(--ink)]">
+                      <h3 className="font-display font-bold text-xl sm:text-2xl text-[var(--ink)]">
                         {activeExperience.org}
                       </h3>
+                      <p className="text-xs sm:text-sm font-medium text-[var(--muted)]">
+                        {activeExperience.domain}
+                      </p>
                     </div>
-                    <span className="rounded-[2px] border border-[var(--border-strong)] bg-[#090B10] px-3 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--gold-ink)]">
+                    <span className="rounded-[2px] border border-[var(--gold-border)] bg-[var(--gold-soft)] px-2.5 py-1 font-mono text-xs font-bold text-[var(--gold-ink)]">
                       {activeExperience.sector}
                     </span>
                   </div>
 
-                  <div className="space-y-2">
-                    <div className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--muted)]">
-                      Operational Scope
-                    </div>
-                    <p className="text-[15.5px] leading-[1.7] text-[var(--ink-body)]">
-                      {activeExperience.summary}
-                    </p>
-                  </div>
+                  <p className="text-sm sm:text-[15.5px] leading-[1.7] text-[var(--ink-body)]">
+                    {lens === "plain"
+                      ? activeExperience.plainSummary
+                      : activeExperience.technicalSummary}
+                  </p>
 
-                  <div className="rounded-[2px] border border-[var(--crimson)]/30 bg-[var(--crimson-soft)]/50 p-4 space-y-1.5">
-                    <div className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#FF6B7D]">
-                      Direct Threat Intelligence Value
+                  <div className="rounded-[2px] border border-[var(--crimson-border)] bg-[var(--crimson-soft)] p-4 space-y-1">
+                    <div className="font-mono text-xs font-bold uppercase text-[var(--crimson-bright)]">
+                      {lens === "plain"
+                        ? "How This Helps Catch Hackers"
+                        : "Direct Threat Intelligence Value"}
                     </div>
                     <p className="text-sm leading-[1.65] text-[var(--ink)]">
-                      {activeExperience.ctiRelevance}
+                      {lens === "plain"
+                        ? activeExperience.plainCtiRelevance
+                        : activeExperience.technicalCtiRelevance}
                     </p>
                   </div>
-                </div>
-
-                <div className="relative z-10 flex items-center justify-between border-t border-[var(--border)] pt-4 font-mono text-[11px] uppercase tracking-[0.09em] text-[var(--muted)]">
-                  <span>DOMAIN: {activeExperience.domain}</span>
-                  <span className="text-[var(--crimson-bright)] font-bold">
-                    0{activeOrgIdx + 1} / 0{EXPERIENCE_HIGHLIGHTS.length}
-                  </span>
                 </div>
               </div>
             </div>
 
-            {/* Core CTI & Security Capabilities Matrix */}
-            <div className="rounded-[2px] border border-[var(--border)] bg-[var(--card)] p-6 sm:p-8 space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
-                <div className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.11em] uppercase text-[var(--ink)]">
-                  <ShieldCheck className="h-4 w-4 text-[var(--crimson)]" aria-hidden="true" />
-                  <span>Core Analyst Capabilities &amp; Credentials</span>
+            {/* Core Capabilities Grid */}
+            <div className="rounded-[2px] border border-[var(--border)] bg-[var(--card)] p-5 sm:p-7 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3.5">
+                <div className="inline-flex items-center gap-2 text-sm font-bold text-[var(--ink)]">
+                  <ShieldCheck
+                    className="h-4 w-4 text-[var(--crimson-bright)]"
+                    aria-hidden="true"
+                  />
+                  <span>Skills, Frameworks &amp; Credentials</span>
                 </div>
-                <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--muted)]">
-                  PMP · ISC2 CC · 15+ YEARS ENTERPRISE SECURITY
+                <span className="font-mono text-xs font-semibold text-[var(--muted)]">
+                  PMP · ISC2 CC · 15+ Yrs Security
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 {CTI_CAPABILITY_GROUPS.map((group) => (
-                  <div key={group.category} className="space-y-3">
-                    <h3 className="text-xs font-bold tracking-[0.08em] uppercase text-[var(--crimson-bright)]">
-                      {group.category}
-                    </h3>
-                    <ul className="space-y-2 text-sm text-[var(--ink-body)]">
+                  <div key={group.category} className="space-y-2.5">
+                    <div>
+                      <h3 className="text-xs font-bold tracking-[0.06em] uppercase text-[var(--crimson-bright)]">
+                        {group.category}
+                      </h3>
+                      <p className="text-xs text-[var(--muted)]">
+                        {group.plainSubtitle}
+                      </p>
+                    </div>
+                    <ul className="space-y-1.5 text-sm text-[var(--ink-body)]">
                       {group.items.map((skill) => (
                         <li key={skill} className="leading-[1.5]">
                           {skill}
@@ -745,31 +802,99 @@ export function HomePage() {
                 ))}
               </div>
             </div>
+          </div>
+        </section>
 
-            {/* High-Contrast Signal-Red Accent CTA Banner */}
-            <div className="relative overflow-hidden rounded-[2px] border border-[var(--crimson)]/45 bg-gradient-to-r from-[#160B10] via-[#12141D] to-[#0D1017] p-7 sm:p-9 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -left-12 top-1/2 -translate-y-1/2 h-48 w-48 rounded-full bg-[var(--crimson)]/25 blur-[64px]"
-              />
-              <div className="relative z-10 space-y-1.5">
-                <p className="font-mono text-[11px] font-semibold tracking-[0.13em] uppercase text-[#FF6B7D]">
-                  HIRING FOR CYBER THREAT INTELLIGENCE?
+        {/* SECTION 05: DIRECT CONTACT & RESUME (PORTFOLIO ESSENTIAL — NO MODAL REQUIRED) */}
+        <section
+          id="contact"
+          aria-labelledby="contact-heading"
+          className="py-12 sm:py-16 bg-[var(--bg-recessed)]"
+        >
+          <div className="mx-auto max-w-[1240px] px-4 sm:px-8">
+            <div className="rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)] p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-7 space-y-3">
+                <p className="font-mono text-xs font-bold tracking-[0.12em] uppercase text-[var(--crimson-bright)]">
+                  05 · Contact &amp; Resume
                 </p>
-                <h3 className="font-display font-bold text-2xl sm:text-[1.75rem] tracking-[-0.025em] text-[var(--ink)] text-balance">
-                  Let&apos;s talk threat intelligence, identity risk, and security operations.
-                </h3>
+                <h2
+                  id="contact-heading"
+                  className="font-display font-bold text-2xl sm:text-3xl tracking-[-0.025em] text-[var(--ink)] text-balance"
+                >
+                  Want a live walkthrough or hiring for Threat Intelligence?
+                </h2>
+                <p className="text-sm sm:text-base leading-[1.68] text-[var(--ink-body)] max-w-[58ch]">
+                  {SITE_PROFILE.contactNote}
+                </p>
               </div>
 
-              <div className="relative z-10 flex flex-wrap items-center gap-3 shrink-0">
-                <button
-                  type="button"
-                  onClick={openContact}
-                  className="primary-cta inline-flex items-center gap-2 px-5 py-3 text-xs font-semibold tracking-[0.1em] uppercase cursor-pointer"
-                >
-                  <span>Resume &amp; Contact</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
+              <div className="lg:col-span-5 space-y-3">
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  <a
+                    href={SITE_PROFILE.resumePath}
+                    download="Bruce-Eric-Davis-Resume.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="primary-cta flex-1 inline-flex min-h-[48px] items-center justify-center gap-2 px-4 text-xs font-semibold tracking-[0.07em] uppercase"
+                  >
+                    <FileDown className="h-4 w-4" aria-hidden="true" />
+                    <span>Download Resume (PDF)</span>
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={handleCopyEmailInline}
+                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[2px] border border-[var(--border-strong)] bg-[var(--surface)] px-4 text-xs font-semibold tracking-[0.07em] uppercase text-[var(--ink)] hover:border-[var(--crimson)] cursor-pointer transition-colors"
+                  >
+                    {copiedEmail ? (
+                      <>
+                        <Check
+                          className="h-4 w-4 text-[var(--contained-ink)]"
+                          aria-hidden="true"
+                        />
+                        <span>Email Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-4 w-4" aria-hidden="true" />
+                        <span>Copy Email</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                  <a
+                    href={`mailto:${SITE_PROFILE.email}`}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[2px] border border-[var(--border)] bg-[var(--surface)] px-3 text-[var(--ink)] hover:border-[var(--crimson-border)]"
+                  >
+                    <Mail className="h-3.5 w-3.5 text-[var(--crimson-bright)]" aria-hidden="true" />
+                    <span className="font-mono">{SITE_PROFILE.email}</span>
+                  </a>
+                  <a
+                    href={SITE_PROFILE.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] items-center gap-1 rounded-[2px] border border-[var(--border)] bg-[var(--surface)] px-3 text-[var(--ink)] hover:border-[var(--crimson-border)]"
+                  >
+                    <span>LinkedIn</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                  <a
+                    href={SITE_PROFILE.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] items-center gap-1 rounded-[2px] border border-[var(--border)] bg-[var(--surface)] px-3 text-[var(--ink)] hover:border-[var(--crimson-border)]"
+                  >
+                    <span>GitHub</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                </div>
+                <div role="status" aria-live="polite" className="sr-only">
+                  {copiedEmail
+                    ? `Copied ${SITE_PROFILE.email} to clipboard.`
+                    : ""}
+                </div>
               </div>
             </div>
           </div>

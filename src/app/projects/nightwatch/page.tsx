@@ -6,14 +6,14 @@ import { SiteHeader } from "@/components/SiteHeader";
 export const metadata: Metadata = {
   title: "NIGHTWATCH — Interactive Attack-Chain Replay | Bruce Eric Davis",
   description:
-    "Project 03: Interactive attack-chain time-scrubber visualizing OAuth token theft, indirect AI prompt injection, and IT help-desk identity pivots.",
+    "Project 03: Step-by-step interactive cyberattack replay showing OAuth token theft, indirect AI prompt injection, and IT help-desk identity takeovers.",
 };
 
 export default function NightwatchProjectPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--ink)]">
       <SiteHeader />
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         <PulseExperience />
       </main>
       <SiteFooter />
