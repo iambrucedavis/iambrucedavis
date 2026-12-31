@@ -7,7 +7,7 @@ import { usePortfolio } from "./PortfolioContext";
 import { StencilArtwork } from "./StencilArtwork";
 
 export function Hero() {
-  const { triggerClick } = usePortfolio();
+  const { lens, triggerClick } = usePortfolio();
 
   return (
     <section
@@ -15,13 +15,12 @@ export function Hero() {
       aria-labelledby="hero-heading"
       className="border-b border-[var(--border)]"
     >
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 lg:pt-16 pb-12 sm:pb-16">
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-12 sm:pb-16">
         {/* Balanced 2-Column Desktop Hero (60% Left Typography / 40% Right Interactive Stencil Art) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left ~60% (7 cols): Eyebrow, H1, Subheadline, Open Gallery Skill Tags, Primary CTAs */}
-          <div className="lg:col-span-7 space-y-7">
-            {/* Clean Recruiter-Friendly Credential Eyebrow */}
-            <p className="inline-flex items-center gap-2.5 font-mono text-[11px] sm:text-xs font-semibold tracking-[0.09em] uppercase text-[var(--muted)]">
+          {/* Left ~60% */}
+          <div className="lg:col-span-7 space-y-6">
+            <p className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.09em] uppercase text-[var(--muted)]">
               <span
                 className="h-2 w-2 bg-[var(--accent)] shrink-0"
                 aria-hidden="true"
@@ -29,44 +28,41 @@ export function Hero() {
               <span>{HERO_CONTENT.eyebrow}</span>
             </p>
 
-            {/* Bold Swiss Geometric Display Headline */}
             <h1
               id="hero-heading"
-              className="font-display font-bold text-[2.35rem] sm:text-[3.35rem] xl:text-[4rem] leading-[1.02] tracking-[-0.035em] text-[var(--ink)]"
+              className="font-display font-bold text-[2.3rem] sm:text-[3.35rem] xl:text-[4rem] leading-[1.01] tracking-[-0.035em] text-[var(--ink)]"
             >
               {HERO_CONTENT.headline}
             </h1>
 
-            {/* Crisp Subheadline */}
-            <p className="text-lg sm:text-[1.22rem] leading-[1.62] text-[var(--muted)] max-w-[54ch]">
-              {HERO_CONTENT.subheadline}
+            {/* Concise 1-Line Caption */}
+            <p
+              key={lens}
+              className="lens-animate text-lg sm:text-[1.18rem] leading-[1.55] text-[var(--muted)] max-w-[48ch]"
+            >
+              {HERO_CONTENT.caption[lens]}
             </p>
 
             {/* Always-Visible Neo-Brutalist Gallery Skill Tags */}
-            <div className="space-y-2.5 pt-1">
-              <div className="font-mono text-[10px] font-semibold tracking-[0.12em] uppercase text-[var(--muted)]">
-                CORE CAPABILITIES
-              </div>
-              <ul
-                className="flex flex-wrap gap-2.5"
-                aria-label="Core security and architecture skills"
-              >
-                {HERO_CONTENT.skills.map((skill) => (
-                  <li
-                    key={skill}
-                    className="gallery-tag inline-flex items-center gap-2 px-3 py-1.5 font-mono text-[11px] font-semibold tracking-[0.08em] uppercase cursor-default"
-                  >
-                    <span
-                      className="h-1.5 w-1.5 bg-[var(--accent)] shrink-0"
-                      aria-hidden="true"
-                    />
-                    <span>{skill}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <ul
+              className="flex flex-wrap gap-2.5 pt-1"
+              aria-label="Core security and architecture skills"
+            >
+              {HERO_CONTENT.skills.map((skill) => (
+                <li
+                  key={skill}
+                  className="gallery-tag inline-flex items-center gap-2 px-3 py-1.5 font-mono text-[11px] font-semibold tracking-[0.08em] uppercase cursor-default"
+                >
+                  <span
+                    className="h-1.5 w-1.5 bg-[var(--accent)] shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{skill}</span>
+                </li>
+              ))}
+            </ul>
 
-            {/* Primary CTAs with Sharp 2px Corners + Offset Hover Lift */}
+            {/* Primary CTAs */}
             <div className="flex flex-col sm:flex-row gap-3.5 pt-2">
               <a
                 href="#featured"
@@ -88,43 +84,25 @@ export function Hero() {
                 <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </a>
             </div>
-          </div>
 
-          {/* Right ~40% (5 cols): Interactive Techno-Banksy Stencil Artwork */}
-          <div className="lg:col-span-5">
-            <StencilArtwork />
-          </div>
-        </div>
-
-        {/* Clean 3-Column Enterprise Pedigree Strip */}
-        <div className="mt-14 sm:mt-16 rounded-[2px] border border-[var(--border)] bg-[var(--card)]">
-          <div className="border-b border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 flex items-center justify-between">
-            <span className="font-mono text-[10px] font-semibold tracking-[0.12em] uppercase text-[var(--muted)]">
-              ENTERPRISE TRACK RECORD {"//"} PRODUCTION IAM &amp; ACCESS ARCHITECTURE
-            </span>
-            <span className="font-mono text-[10px] font-semibold tracking-[0.12em] uppercase text-[var(--ink)] hidden sm:inline">
-              15+ YEARS
-            </span>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[var(--border)]">
-            {HERO_CONTENT.pedigree.map((item) => (
-              <div
-                key={item.org}
-                className="px-5 py-4 sm:py-5 flex flex-col justify-between gap-1 bg-[var(--card)] hover:bg-[var(--surface)]"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-display text-sm sm:text-[15px] font-bold tracking-[0.1em] uppercase text-[var(--ink)]">
+            {/* Compact Single-Row Enterprise Pedigree */}
+            <div className="pt-4 border-t border-[var(--border)] flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[11px]">
+              {HERO_CONTENT.pedigree.map((item) => (
+                <span key={item.org} className="inline-flex items-center gap-2">
+                  <span className="font-bold tracking-[0.09em] text-[var(--ink)]">
                     {item.org}
                   </span>
-                  <span className="font-mono text-[10px] tracking-[0.1em] text-[var(--accent)] font-semibold">
-                    {item.code}
+                  <span className="text-[var(--muted)] hidden sm:inline">
+                    · {item.role}
                   </span>
-                </div>
-                <span className="font-mono text-xs text-[var(--muted)]">
-                  {item.role}
                 </span>
-              </div>
-            ))}
+              ))}
+            </div>
+          </div>
+
+          {/* Right ~40%: Multi-Layered 3D Parallax & Cursor-Tracking CCTV + X-Ray Loupe */}
+          <div className="lg:col-span-5">
+            <StencilArtwork />
           </div>
         </div>
       </div>

@@ -10,6 +10,8 @@ import React, {
 import type { AudienceLens, SurfaceTheme } from "@/data/portfolio";
 import { playMechanicalClick, type ClickKind } from "@/lib/audio";
 
+export type EasterEggId = "cctv-lens" | "xray-marker" | "footer-stencil";
+
 interface PortfolioContextValue {
   theme: SurfaceTheme;
   setTheme: (theme: SurfaceTheme) => void;
@@ -21,6 +23,13 @@ interface PortfolioContextValue {
   contactOpen: boolean;
   openContact: () => void;
   closeContact: () => void;
+  discoveredEggs: EasterEggId[];
+  lastDiscovered: EasterEggId | null;
+  discoverEgg: (id: EasterEggId) => void;
+  resetEggs: () => void;
+  labVaultOpen: boolean;
+  openLabVault: () => void;
+  closeLabVault: () => void;
   triggerClick: (kind?: ClickKind) => void;
 }
 
@@ -84,6 +93,9 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
 
   const [lens, setLensState] = useState<AudienceLens>("executive");
   const [contactOpen, setContactOpen] = useState<boolean>(false);
+  const [discoveredEggs, setDiscoveredEggs] = useState<EasterEggId[]>([]);
+  const [lastDiscovered, setLastDiscovered] = useState<EasterEggId | null>(null);
+  const [labVaultOpen, setLabVaultOpen] = useState<boolean>(false);
 
   const triggerClick = useCallback(
     (kind: ClickKind = "toggle") => {
@@ -147,6 +159,34 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
     setContactOpen(false);
   }, []);
 
+  const discoverEgg = useCallback(
+    (id: EasterEggId) => {
+      setDiscoveredEggs((prev) => {
+        if (prev.includes(id)) return prev;
+        if (soundEnabled) playMechanicalClick("toggle");
+        setLastDiscovered(id);
+        return [...prev, id];
+      });
+    },
+    [soundEnabled]
+  );
+
+  const resetEggs = useCallback(() => {
+    if (soundEnabled) playMechanicalClick("tick");
+    setDiscoveredEggs([]);
+    setLastDiscovered(null);
+    setLabVaultOpen(false);
+  }, [soundEnabled]);
+
+  const openLabVault = useCallback(() => {
+    if (soundEnabled) playMechanicalClick("drawer");
+    setLabVaultOpen(true);
+  }, [soundEnabled]);
+
+  const closeLabVault = useCallback(() => {
+    setLabVaultOpen(false);
+  }, []);
+
   return (
     <PortfolioContext.Provider
       value={{
@@ -160,6 +200,13 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
         contactOpen,
         openContact,
         closeContact,
+        discoveredEggs,
+        lastDiscovered,
+        discoverEgg,
+        resetEggs,
+        labVaultOpen,
+        openLabVault,
+        closeLabVault,
         triggerClick,
       }}
     >

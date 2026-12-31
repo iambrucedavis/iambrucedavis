@@ -212,12 +212,14 @@ export function TopologyCanvas() {
 
     let rafId = 0;
     let cageScale = containedRef.current ? 0.92 : 1.48;
-    const clock = new THREE.Clock();
+    let prevTime = performance.now();
+    const startTime = prevTime;
 
-    const animate = () => {
+    const animate = (now: number) => {
       rafId = requestAnimationFrame(animate);
-      const delta = Math.min(clock.getDelta(), 0.05);
-      const elapsed = clock.getElapsedTime();
+      const delta = Math.min((now - prevTime) / 1000, 0.05);
+      prevTime = now;
+      const elapsed = (now - startTime) / 1000;
 
       const isContained = containedRef.current;
 
@@ -263,7 +265,7 @@ export function TopologyCanvas() {
       renderer.render(scene, camera);
     };
 
-    animate();
+    rafId = requestAnimationFrame(animate);
 
     return () => {
       cancelAnimationFrame(rafId);

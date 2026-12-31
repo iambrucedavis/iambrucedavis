@@ -1,40 +1,42 @@
 "use client";
 
 import React from "react";
-import { ArrowUp, ChevronDown, Volume2, VolumeX } from "lucide-react";
+import { ArrowUp, Volume2, VolumeX } from "lucide-react";
 import { CONTACT_INFO, HERO_CONTENT } from "@/data/portfolio";
 import { usePortfolio } from "./PortfolioContext";
 
 export function Footer() {
-  const { theme, soundEnabled, toggleSound, openContact, triggerClick } =
-    usePortfolio();
+  const {
+    soundEnabled,
+    toggleSound,
+    openContact,
+    discoveredEggs,
+    discoverEgg,
+    triggerClick,
+  } = usePortfolio();
+
+  const stencilFound = discoveredEggs.includes("footer-stencil");
 
   return (
     <footer className="mt-auto bg-[var(--surface)]">
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8">
-        {/* Top Footer Control Row */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-8 border-b border-[var(--border)]">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 font-mono text-xs font-bold tracking-[0.1em] uppercase text-[var(--ink)]">
-              <span
-                className="h-2.5 w-2.5 bg-[var(--accent)]"
-                aria-hidden="true"
-              />
-              <span>{HERO_CONTENT.brandMark}</span>
-            </div>
-            <p className="text-sm text-[var(--muted)] max-w-md">
-              Cyber Threat Intelligence &amp; Interactive Security Design.
-              Turning complex identity and AI risks into clear visual tools.
-            </p>
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 pt-10 pb-20 sm:py-12 space-y-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 pb-6 border-b border-[var(--border)]">
+          <div className="flex items-center gap-3">
+            <span
+              className="h-2.5 w-2.5 bg-[var(--accent)] shrink-0"
+              aria-hidden="true"
+            />
+            <span className="font-mono text-xs font-bold tracking-[0.1em] uppercase text-[var(--ink)]">
+              {HERO_CONTENT.brandMark}
+            </span>
           </div>
 
-          {/* Utility Controls */}
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={toggleSound}
               aria-pressed={soundEnabled}
-              className="gallery-control inline-flex items-center gap-2 border-[1.5px] border-[var(--tag-border)] bg-[var(--card)] px-3.5 py-2 font-mono text-[11px] font-semibold tracking-[0.08em] uppercase text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer"
+              className="gallery-control inline-flex items-center gap-2 border-[1.5px] border-[var(--tag-border)] bg-[var(--card)] px-3 py-1.5 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer"
             >
               {soundEnabled ? (
                 <Volume2
@@ -53,7 +55,7 @@ export function Footer() {
             <button
               type="button"
               onClick={openContact}
-              className="gallery-control border-[1.5px] border-[var(--tag-border)] bg-[var(--card)] px-3.5 py-2 font-mono text-[11px] font-semibold tracking-[0.08em] uppercase text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
+              className="gallery-control border-[1.5px] border-[var(--tag-border)] bg-[var(--card)] px-3 py-1.5 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
             >
               CONTACT &amp; RESUME ↗
             </button>
@@ -62,78 +64,55 @@ export function Footer() {
               href="#top"
               onClick={() => triggerClick("tick")}
               aria-label="Back to top"
-              className="gallery-control inline-flex items-center justify-center border-[1.5px] border-[var(--tag-border)] bg-[var(--card)] p-2 text-[var(--ink)] hover:border-[var(--accent)]"
+              className="gallery-control inline-flex items-center justify-center border-[1.5px] border-[var(--tag-border)] bg-[var(--card)] p-1.5 text-[var(--ink)] hover:border-[var(--accent)]"
             >
-              <ArrowUp className="h-4 w-4" aria-hidden="true" />
+              <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>
         </div>
 
-        {/* Expandable Site Colophon & Provenance */}
-        <details
-          className="editorial-drawer group rounded-[2px] border border-[var(--border)] bg-[var(--card)]"
-          onToggle={() => triggerClick("drawer")}
-        >
-          <summary className="flex items-center justify-between gap-4 px-5 py-4 font-mono text-xs font-semibold tracking-[0.1em] uppercase text-[var(--ink)] hover:bg-[var(--surface)]">
-            <span className="inline-flex items-center gap-2.5">
-              <ChevronDown
-                className="h-4 w-4 text-[var(--accent)] transition-transform group-open:rotate-180"
+        {/* Bottom Bar + Easter Egg #3 Hidden Footer Spray-Can Stencil */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 font-mono text-[11px] tracking-[0.08em] uppercase text-[var(--muted)] pr-0 sm:pr-44">
+          <div className="inline-flex items-center gap-3">
+            <span>© 2026 {CONTACT_INFO.name.toUpperCase()}</span>
+
+            {/* Easter Egg #3: Subtle Hidden Stencil Spray-Can Motif */}
+            <button
+              type="button"
+              onClick={() => discoverEgg("footer-stencil")}
+              aria-label="Hidden stencil spray-can mark"
+              title={
+                stencilFound
+                  ? "Stencil mark discovered (3/3)"
+                  : "Curious mark — click to inspect"
+              }
+              className={`group inline-flex items-center gap-1.5 rounded-[2px] px-1.5 py-0.5 cursor-pointer transition-opacity ${
+                stencilFound
+                  ? "opacity-100 text-[var(--accent)]"
+                  : "opacity-35 hover:opacity-100 hover:text-[var(--accent)]"
+              }`}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="h-4 w-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
                 aria-hidden="true"
-              />
-              <span>SITE COLOPHON &amp; BUILD NOTES</span>
-            </span>
-            <span className="text-[10px] text-[var(--muted)] hidden sm:inline">
-              HUMAN-DESIGNED · AI-COMPILED
-            </span>
-          </summary>
-
-          <div className="border-t border-[var(--border)] p-5 sm:p-6 grid grid-cols-1 md:grid-cols-3 gap-6 text-xs leading-[1.7] text-[var(--muted)]">
-            <div className="space-y-2">
-              <div className="font-mono text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--accent)]">
-                01 {"//"} AUTHORSHIP &amp; RESEARCH
-              </div>
-              <p>
-                Bruce Davis designed the information architecture, threat briefs
-                (MITRE ATT&amp;CK, MITRE ATLAS, NIST AI RMF), and GLASSBOX
-                auditor workflows—backed by 15+ years of enterprise IAM delivery
-                at Bank of America, Wells Fargo, and Starbucks.
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <div className="font-mono text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--ink)]">
-                02 {"//"} ENGINEERING WORKFLOW
-              </div>
-              <p>
-                Bruce orchestrated AI coding tools to compile the Next.js App
-                Router, TypeScript, Tailwind CSS, Three.js blast-radius
-                topology, and custom stencil graphics—reviewing every security
-                claim and interaction directly.
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <div className="font-mono text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--ink)]">
-                03 {"//"} VISUAL SYSTEM
-              </div>
-              <ul className="font-mono text-[11px] space-y-1 text-[var(--ink)]/90">
-                <li>DISPLAY: Space Grotesk</li>
-                <li>BODY: Plus Jakarta Sans</li>
-                <li>MONO: JetBrains Mono</li>
-                <li>
-                  THEME:{" "}
-                  {theme === "light"
-                    ? "Gallery Light (#FAFAFA / #111215 / #E11D48)"
-                    : "Studio Dark (#0D0E11 / #F5F6F8 / #E11D48)"}
-                </li>
-              </ul>
-            </div>
+              >
+                <rect x="7" y="9" width="10" height="12" rx="1" />
+                <path d="M9 9 L10.5 5.5 L13.5 5.5 L15 9" />
+                <line x1="12" y1="3" x2="12" y2="5" />
+                <circle cx="16.5" cy="4" r="0.8" fill="currentColor" />
+                <circle cx="19" cy="2.8" r="0.7" fill="currentColor" />
+                <circle cx="19.2" cy="5.5" r="0.6" fill="currentColor" />
+              </svg>
+              {stencilFound && (
+                <span className="text-[9px] font-bold">STENCIL ●</span>
+              )}
+            </button>
           </div>
-        </details>
 
-        {/* Bottom Copyright Bar */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-1 font-mono text-[11px] tracking-[0.08em] uppercase text-[var(--muted)]">
-          <span>© 2026 {CONTACT_INFO.name.toUpperCase()}</span>
           <div className="flex flex-wrap items-center gap-4">
             <a
               href={CONTACT_INFO.glassbox}

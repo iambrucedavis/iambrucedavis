@@ -1,9 +1,11 @@
 import { BriefingDossier } from "@/components/BriefingDossier";
-import { FeaturedArtifactSection } from "@/components/FeaturedArtifactSection";
+import { EasterEggHud } from "@/components/EasterEggHud";
+import { ExhibitionGrid } from "@/components/ExhibitionGrid";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
-import { IntelligenceDeskSection } from "@/components/IntelligenceDeskSection";
+import { LabVaultDrawer } from "@/components/LabVaultDrawer";
+import { PulseTimeline } from "@/components/PulseTimeline";
 
 export default function Home() {
   return (
@@ -11,11 +13,13 @@ export default function Home() {
       <Header />
       <main className="flex-1">
         <Hero />
-        <FeaturedArtifactSection />
-        <IntelligenceDeskSection />
+        <ExhibitionGrid />
+        <PulseTimeline />
       </main>
       <Footer />
       <BriefingDossier />
+      <LabVaultDrawer />
+      <EasterEggHud />
     </div>
   );
 }

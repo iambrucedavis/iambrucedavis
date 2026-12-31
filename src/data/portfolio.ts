@@ -11,8 +11,12 @@ export const HERO_CONTENT = {
   eyebrow:
     "CHARLOTTE, NC • PMP • ISC2 CC • 15+ YRS ENTERPRISE IAM & SECURITY ARCHITECTURE",
   headline: "Cyber Threat Intelligence & Interactive Security Design.",
-  subheadline:
-    "I turn breaking cyber threats and complex identity risks into clear, interactive visual tools that help teams see—and stop—modern attacks.",
+  caption: {
+    executive:
+      "Visual security tools that expose hidden cloud and AI attacks—and stop them fast.",
+    technical:
+      "Interactive visual systems for OAuth abuse, non-human identity sprawl, and MCP attack paths.",
+  } satisfies DualCopy,
   skills: [
     "IDENTITY & IAM",
     "AI AGENT SECURITY",
@@ -21,241 +25,225 @@ export const HERO_CONTENT = {
     "HASHICORP VAULT",
   ],
   pedigree: [
-    {
-      org: "BANK OF AMERICA",
-      role: "Enterprise IAM & HashiCorp Vault",
-      code: "01",
-    },
-    {
-      org: "WELLS FARGO",
-      role: "IAM & SharePoint UAT",
-      code: "02",
-    },
-    {
-      org: "STARBUCKS",
-      role: "Enterprise Identity Operations",
-      code: "03",
-    },
+    { org: "BANK OF AMERICA", role: "Enterprise IAM & Vault" },
+    { org: "WELLS FARGO", role: "IAM & SharePoint UAT" },
+    { org: "STARBUCKS", role: "Identity Operations" },
   ],
 } as const;
 
-export const FEATURED_PROJECT = {
-  sectionCode: "01 // FEATURED PROJECT",
-  status: "LIVE INTERACTIVE DEMO",
-  title: "GLASSBOX — Interactive AI & Cloud Permission Auditor",
-  liveUrl: "https://glassbox.iambrucedavis.com",
-  liveLabel: "Launch GLASSBOX Live Demo",
-  tags: [
-    "NON-HUMAN IDENTITY",
-    "OWASP LLM06",
-    "ENTRA ID / GCP",
-    "MCP GUARDRAILS",
-  ],
-  framing: {
-    executive:
-      "An interactive visual auditor that exposes hidden AI agent, bot, and cloud app permissions in plain English—giving leadership, recruiters, and operations teams an instant risk map and clear top-three remediation steps without sifting through raw security logs.",
-    technical:
-      "Parses Entra ID service principals, GCP RAG service accounts, MCP tool manifests, and raw multi-cloud JSON policies to score lateral blast radius, isolate wildcard privilege escalation paths, and generate least-privilege remediation diffs mapped to NIST AI RMF and OWASP LLM06.",
-  } satisfies DualCopy,
-  metrics: [
-    {
-      label: "TRIAGE VELOCITY",
-      executive: "< 10 SEC RISK SUMMARY",
-      technical: "AUTOMATED BLAST-RADIUS SCORING",
-    },
-    {
-      label: "COVERAGE",
-      executive: "CLOUD APPS + AI AGENTS",
-      technical: "ENTRA SP · GCP IAM · MCP JSON",
-    },
-    {
-      label: "REMEDIATION",
-      executive: "PLAIN-ENGLISH ACTION PLAN",
-      technical: "LEAST-PRIVILEGE DIFF + HITL GATE",
-    },
-  ],
-} as const;
-
-export interface SupportingProject {
-  id: string;
-  code: string;
-  title: string;
-  tag: string;
-  summary: DualCopy;
-  drawerLabel: string;
-  bullets: { heading: string; detail: DualCopy }[];
+export interface ExhibitionProject {
+  id: "glassbox" | "shadowvet" | "pulse";
+  index: string;
+  name: string;
+  subtitle: string;
+  caption: DualCopy;
+  tags: string[];
+  actionLabel: string;
+  href?: string;
+  external?: boolean;
 }
 
-export const SUPPORTING_PROJECTS: SupportingProject[] = [
+export const EXHIBITION_PROJECTS: ExhibitionProject[] = [
   {
-    id: "mcp-oauth-guardrails",
-    code: "02 // AGENTIC AI",
-    title: "AI Agent & MCP Permission Guardrails",
-    tag: "RFC 8693 · HITL",
-    summary: {
+    id: "glassbox",
+    index: "01",
+    name: "GLASSBOX",
+    subtitle: "AI & Cloud Permission Auditor",
+    caption: {
       executive:
-        "Keeps autonomous AI assistants within strict boundaries—issuing short-lived access passes and pausing for human approval before sending data, moving money, or modifying files.",
+        "Maps hidden AI bot permissions into a plain-English risk score and instant fix.",
       technical:
-        "Enforces OAuth 2.0 RFC 8693 Token Exchange with explicit actor (act) claims across MCP servers, downscoping permissions per tool call with cryptographic human-in-the-loop gates.",
+        "Audits Entra ID, GCP RAG, and MCP tool manifests for least-privilege blast radius.",
     },
-    drawerLabel: "VIEW ARCHITECTURE DETAILS // RFC 8693 & HITL",
-    bullets: [
-      {
-        heading: "Short-Lived Scoped Tokens",
-        detail: {
-          executive:
-            "AI assistants never receive standing master credentials—every tool call uses a 5-minute single-purpose pass.",
-          technical:
-            "Single-audience JWTs with sub + act provenance claims prevent token replay and cross-service lateral movement.",
-        },
-      },
-      {
-        heading: "Human-in-the-Loop Interlock",
-        detail: {
-          executive:
-            "High-impact actions pause and display a plain-English impact summary before any record is changed or exported.",
-          technical:
-            "Deterministic policy engine intercepts destructive MCP mutations (fs_exec, sql_write, external egress) for explicit operator sign-off.",
-        },
-      },
-    ],
+    tags: ["ENTRA ID", "MCP", "LIVE DEMO"],
+    actionLabel: "Launch Live Demo",
+    href: "https://glassbox.iambrucedavis.com",
+    external: true,
   },
   {
-    id: "enterprise-vault-governance",
-    code: "03 // ENTERPRISE IAM",
-    title: "Password & HashiCorp Vault Access Governance",
-    tag: "VAULT · CYBERARK · PMP",
-    summary: {
+    id: "shadowvet",
+    index: "02",
+    name: "SHADOWVET",
+    subtitle: "Shadow AI & Vendor Risk Radar",
+    caption: {
       executive:
-        "15+ years modernizing business access at Bank of America, Wells Fargo, and Starbucks—eliminating static passwords, rotating keys automatically, and delivering zero-downtime cutovers.",
+        "Scores new AI tools in seconds before customer records slip into unvetted clouds.",
       technical:
-        "Architected dynamic secret rotation pipelines using HashiCorp Vault engines and CyberArk PAM safes, reconciling service accounts through structured SharePoint UAT gates and audit traceability.",
+        "OSINT posture checks, OAuth consent blast radius, and NIST AI RMF verdicts.",
     },
-    drawerLabel: "VIEW DELIVERY CASE STUDY // VAULT & CUTOVERS",
-    bullets: [
-      {
-        heading: "Automated Secret Lifecycle",
-        detail: {
-          executive:
-            "Replaces static shared credentials and spreadsheets with automated 24-hour rotating access leases.",
-          technical:
-            "Migrated legacy application-tier service accounts into HashiCorp Vault dynamic secret engines with LOB namespace taxonomies.",
-        },
-      },
-      {
-        heading: "Zero-Downtime Cutover Discipline",
-        detail: {
-          executive:
-            "PMP-led checklists and clear testing gates keep daily operations running smoothly while passing regulatory audits cleanly.",
-          technical:
-            "Coordinated multi-team IAM, app engineering, and SharePoint UAT sign-offs across Tier-1 financial infrastructure cutovers.",
-        },
-      },
-    ],
+    tags: ["NIST AI RMF", "OSINT", "VENDOR RISK"],
+    actionLabel: "Inspect Risk Matrix",
+    href: "#pulse",
+    external: false,
+  },
+  {
+    id: "pulse",
+    index: "03",
+    name: "PULSE",
+    subtitle: "Interactive Attack Time-Scrubber",
+    caption: {
+      executive:
+        "Scrub forward and backward through live cloud identity attacks in seconds.",
+      technical:
+        "Interactive MITRE ATT&CK and ATLAS kill-chain visualizer from compromise to containment.",
+    },
+    tags: ["MITRE ATT&CK", "ATLAS", "TIMELINE"],
+    actionLabel: "Scrub Timeline",
+    href: "#pulse",
+    external: false,
   },
 ];
 
-export interface IntelligenceBrief {
-  id: string;
-  briefCode: string;
-  categoryLabel: string;
-  title: string;
+export interface PulseScenario {
+  id: "oauth" | "prompt" | "shadow";
+  label: string;
   framework: string;
-  techniqueId: string;
-  severity: "CRITICAL" | "HIGH";
-  summary: DualCopy;
-  attackMechanism: DualCopy;
-  defensiveControl: DualCopy;
-  auditArtifact: string;
+  nodes: [string, string, string];
+  stages: {
+    secure: {
+      timestamp: string;
+      status: string;
+      caption: DualCopy;
+      telemetry: [string, string, string];
+    };
+    breach: {
+      timestamp: string;
+      status: string;
+      caption: DualCopy;
+      telemetry: [string, string, string];
+    };
+    locked: {
+      timestamp: string;
+      status: string;
+      caption: DualCopy;
+      telemetry: [string, string, string];
+    };
+  };
 }
 
-export const INTELLIGENCE_BRIEFS: IntelligenceBrief[] = [
+export const PULSE_SCENARIOS: PulseScenario[] = [
   {
-    id: "oauth-token-trap",
-    briefCode: "BRIEF 01 // IDENTITY",
-    categoryLabel: "CLOUD IDENTITY & MFA",
-    title:
-      "Brief 01: The OAuth Token Trap — How Attackers Bypass MFA in Cloud Apps",
-    framework: "MITRE ATT&CK",
-    techniqueId: "T1528 · STEAL APPLICATION ACCESS TOKEN",
-    severity: "CRITICAL",
-    summary: {
-      executive:
-        "Even when staff use strong passwords and multi-factor authentication, attackers trick users or apps into granting over-broad cloud OAuth permissions—gaining silent, persistent access without ever triggering an MFA prompt again.",
-      technical:
-        "Illicit consent grants, hijacked refresh tokens, and over-scoped Entra ID service principals bypass interactive MFA completely by operating directly at the OAuth 2.0 bearer-token layer across Microsoft Graph and cloud APIs.",
+    id: "oauth",
+    label: "OAUTH TOKEN TRAP",
+    framework: "MITRE ATT&CK · T1528",
+    nodes: ["IDENTITY TOKEN", "CLOUD API", "VAULT"],
+    stages: {
+      secure: {
+        timestamp: "T-00: SECURE",
+        status: "BASELINE VERIFIED",
+        caption: {
+          executive:
+            "Every connected app uses short-lived keys with verified owners and strict folder limits.",
+          technical:
+            "Entra ID service principals scoped to least privilege; 15m Vault dynamic leases active.",
+        },
+        telemetry: ["TTL: 15m SCOPED", "READ-ONLY API", "VAULT SEALED"],
+      },
+      breach: {
+        timestamp: "T+04m: BREACH",
+        status: "MFA BYPASSED · EXFIL ACTIVE",
+        caption: {
+          executive:
+            "A stolen OAuth app token bypasses MFA completely and drains records straight from cloud storage.",
+          technical:
+            "Illicit Mail.ReadWrite + offline_access bearer token pivots across Graph API toward Vault secrets.",
+        },
+        telemetry: ["TOKEN HIJACKED", "WILDCARD GRAPH", "EXPOSURE: 94%"],
+      },
+      locked: {
+        timestamp: "T+18m: LOCKED DOWN",
+        status: "CONTAINED & ROTATED",
+        caption: {
+          executive:
+            "Stolen token revoked automatically, permissions narrowed, and Vault keys rotated with zero downtime.",
+          technical:
+            "CAE revokes session, RFC 8693 downscopes token, HashiCorp Vault rotates dynamic lease.",
+        },
+        telemetry: ["REVOKED + CAE", "SCOPED RFC 8693", "ROTATED · 0%"],
+      },
     },
-    attackMechanism: {
-      executive:
-        "A single deceptive 'Sign in with Microsoft/Google' consent click—or a leaked app token—hands an attacker long-term read/write access to email, shared drives, and billing tools.",
-      technical:
-        "Adversaries abuse offline_access, Mail.ReadWrite, and Directory.ReadWrite.All delegated/app scopes via device-code phishing or compromised service principals.",
-    },
-    defensiveControl: {
-      executive:
-        "Lock down who can approve new connected apps, audit every active app token on one visual map, and automatically expire unused digital keys.",
-      technical:
-        "Restrict Entra ID user consent to admin-verified publishers, enforce Continuous Access Evaluation (CAE) + token protection, and run GLASSBOX continuous scope-diff audits.",
-    },
-    auditArtifact: "OAuth App Consent Inventory + Token Scope Diff Ledger",
   },
   {
-    id: "hijacking-the-assistant",
-    briefCode: "BRIEF 02 // AGENTIC AI",
-    categoryLabel: "AI AGENT EXPLOITATION",
-    title:
-      "Brief 02: Hijacking the Assistant — Indirect Prompt Injection in Enterprise AI",
-    framework: "MITRE ATLAS",
-    techniqueId: "AML.T0051.001 · INDIRECT PROMPT INJECTION",
-    severity: "CRITICAL",
-    summary: {
-      executive:
-        "When an AI assistant reads an incoming email, PDF, or web page containing hidden instructions, it can be tricked into treating attacker text as your command—quietly exporting private files or triggering connected tools.",
-      technical:
-        "Adversarial instructions embedded inside untrusted RAG documents or external tool outputs hijack the LLM control plane, chaining connected MCP tools under the invoking user's full standing session privileges.",
+    id: "prompt",
+    label: "PROMPT INJECTION",
+    framework: "MITRE ATLAS · AML.T0051",
+    nodes: ["AI ASSISTANT", "MCP TOOL API", "DATA VAULT"],
+    stages: {
+      secure: {
+        timestamp: "T-00: SECURE",
+        status: "GUARDRAILS ARMED",
+        caption: {
+          executive:
+            "The AI helper reads only approved folders and requires human approval for sensitive actions.",
+          technical:
+            "MCP manifest pinned to read-only URIs; HITL approval gate enforced on write tools.",
+        },
+        telemetry: ["SCOPED RAG", "MCP READ-ONLY", "HITL ARMED"],
+      },
+      breach: {
+        timestamp: "T+04m: BREACH",
+        status: "AGENT HIJACKED",
+        caption: {
+          executive:
+            "Hidden text inside an external email tricks the AI assistant into exporting private vault files.",
+          technical:
+            "Indirect prompt injection hijacks LLM control plane, invoking unguarded mcp://fs/* egress.",
+        },
+        telemetry: ["POISONED INPUT", "mcp://fs/* EXEC", "EGRESS SPIKE"],
+      },
+      locked: {
+        timestamp: "T+18m: LOCKED DOWN",
+        status: "HITL INTERLOCK HELD",
+        caption: {
+          executive:
+            "Human approval gate freezes the export mid-flight and isolates the compromised AI session.",
+          technical:
+            "Deterministic HITL interlock blocks unsigned mutation; downscoped act-claim token invalidated.",
+        },
+        telemetry: ["INPUT QUARANTINED", "HITL BLOCKED", "VAULT INTACT"],
+      },
     },
-    attackMechanism: {
-      executive:
-        "Hidden text inside an external resume, invoice, or support ticket instructs the AI helper to search internal folders and email sensitive data to an outside address.",
-      technical:
-        "Untrusted data crosses the LLM instruction boundary without privilege separation, invoking unguarded MCP tool calls (`hitl: false`) with broad delegated tokens.",
-    },
-    defensiveControl: {
-      executive:
-        "Give AI assistants read-only access to only the exact folders they need, and require a clear human click before any AI tool sends data outside or edits records.",
-      technical:
-        "Enforce OAuth 2.0 RFC 8693 token downscoping per MCP tool, strict JSON-schema parameter validation, and mandatory human-in-the-loop cryptographic approval gates.",
-    },
-    auditArtifact: "MCP Least-Privilege Manifest + HITL Approval Audit Trail",
   },
   {
-    id: "shadow-ai-vendor-risk",
-    briefCode: "BRIEF 03 // GOVERNANCE",
-    categoryLabel: "THIRD-PARTY & SHADOW AI",
-    title:
-      "Brief 03: Shadow AI & Vendor Risk — Vetting New AI Tools Before Adoption",
-    framework: "NIST AI RMF",
-    techniqueId: "MAP 4.1 · THIRD-PARTY AI RISK",
-    severity: "HIGH",
-    summary: {
-      executive:
-        "Teams adopt new AI tools faster than traditional security reviews can keep up. Blanket bans just drive usage underground—leaving customer data flowing into unvetted apps and opaque vendor models.",
-      technical:
-        "Ungoverned SaaS copilots, unpinned serialized model weights, and sprawling third-party OAuth integrations create unmonitored data egress paths and supply-chain exposure outside compliance baselines.",
+    id: "shadow",
+    label: "SHADOW AI LEAK",
+    framework: "NIST AI RMF · MAP 4.1",
+    nodes: ["VENDOR APP", "TENANT OAUTH", "CUSTOMER DATA"],
+    stages: {
+      secure: {
+        timestamp: "T-00: SECURE",
+        status: "CATALOG VETTED",
+        caption: {
+          executive:
+            "Only pre-vetted AI tools with zero-data-retention terms can connect to company accounts.",
+          technical:
+            "Approved AIBOM catalog enforced via Entra ID app consent policies and ZDR contracts.",
+        },
+        telemetry: ["AIBOM VERIFIED", "CONSENT GATED", "ZDR ENFORCED"],
+      },
+      breach: {
+        timestamp: "T+04m: BREACH",
+        status: "UNVETTED APP CONNECTED",
+        caption: {
+          executive:
+            "An unapproved meeting bot grabs tenant-wide inbox access and trains on confidential client data.",
+          technical:
+            "NotePulse AI granted unrestricted offline_access; audio routed to 3 unlisted sub-processors.",
+        },
+        telemetry: ["RISK SCORE: 84", "TENANT CONSENT", "TRAINING LEAK"],
+      },
+      locked: {
+        timestamp: "T+18m: LOCKED DOWN",
+        status: "VENDOR BLOCKED",
+        caption: {
+          executive:
+            "SHADOWVET flags the vendor red, blocks tenant consent, and steers staff to an approved alternative.",
+          technical:
+            "Entra ID app registration disabled; team routed to ZDR-verified VPC FinBrief tier.",
+        },
+        telemetry: ["VERDICT: BLOCK", "CONSENT REVOKED", "SAFE TIER LIVE"],
+      },
     },
-    attackMechanism: {
-      executive:
-        "Well-meaning employees paste client records into free AI apps or connect third-party plugins that quietly retain data for model training or expose it during a vendor breach.",
-      technical:
-        "Unvetted API endpoints, unsafe pickle serialization, and standing vendor OAuth tokens bypass DLP policies, AIBOM tracking, and SOC 2 / ISO 42001 vendor controls.",
-    },
-    defensiveControl: {
-      executive:
-        "Replace slow red tape with a clear, fast vetting checklist and an approved AI tool catalog—so teams get safe tools quickly while leadership sees every vendor touching company data.",
-      technical:
-        "Implement a lightweight AIBOM & vendor intake rubric mapped to NIST AI RMF MAP 4.1, enforce SafeTensors/data-retention clauses, and isolate third-party integrations behind tenant-scoped OAuth policies.",
-    },
-    auditArtifact: "AI Tool Vetting Rubric + Approved Vendor Boundary Registry",
   },
 ];
 
@@ -264,21 +252,17 @@ export const RAW_PERMISSION_JSON = `{
   "principal": {
     "objectId": "sp-rag-orchestrator-prod",
     "type": "ServicePrincipal::AutonomousAgent",
-    "owner": null,
-    "created": "2024-03-18T14:22:09Z"
+    "owner": null
   },
   "entra_appRoles": [
     "Directory.ReadWrite.All",
     "Mail.ReadWrite",
-    "Files.ReadWrite.All",
-    "Application.ReadWrite.OwnedBy"
+    "Files.ReadWrite.All"
   ],
   "gcp_iam_bindings": [
-    { "role": "roles/owner", "resource": "projects/fin-rag-prod" },
-    { "role": "roles/storage.admin", "condition": null }
+    { "role": "roles/owner", "resource": "projects/fin-rag-prod" }
   ],
   "mcp_tool_manifest": {
-    "transport": "streamable-http",
     "tools": [
       { "name": "fs_exec", "scope": "mcp://fs/*", "hitl": false },
       { "name": "sql_query", "scope": "db://prod/ledger:*", "hitl": false }
@@ -287,18 +271,17 @@ export const RAW_PERMISSION_JSON = `{
   "credentials": {
     "client_secret_id": "key_id_9a8f21e",
     "rotation_policy": "NONE",
-    "age_days": 418,
-    "last_audit": "UNKNOWN"
+    "age_days": 418
   }
 }`;
 
 export const CONTACT_INFO = {
   name: "Bruce Davis",
   email: "bruce@iambrucedavis.com",
-  location: "Charlotte, NC • Open to Remote & Hybrid",
+  location: "Charlotte, NC • Remote & Hybrid",
   credentials: ["PMP", "ISC2 CC", "15+ Yrs Enterprise IAM"],
   welcomeNote:
-    "Open to connecting with hiring teams, security leaders, agencies, and business owners looking for clear, interactive threat intelligence and identity governance.",
+    "Open to hiring teams, security leaders, agencies, and business owners building clearer AI and identity defenses.",
   github: "https://github.com/iambrucedavis",
   linkedin: "https://www.linkedin.com/in/iambrucedavis",
   glassbox: "https://glassbox.iambrucedavis.com",
