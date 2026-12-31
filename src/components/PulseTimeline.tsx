@@ -14,9 +14,11 @@ function getPhase(val: number): Phase {
 }
 
 export function PulseTimeline() {
-  const { lens, triggerClick } = usePortfolio();
+  const { theme, lens, triggerClick } = usePortfolio();
+  const isXray = theme === "dark";
+
   const [scenarioIndex, setScenarioIndex] = useState<number>(0);
-  const [scrub, setScrub] = useState<number>(50); // Start on Breach moment for immediate visual drama
+  const [scrub, setScrub] = useState<number>(50);
   const [playing, setPlaying] = useState<boolean>(false);
 
   const scenario = PULSE_SCENARIOS[scenarioIndex];
@@ -37,13 +39,23 @@ export function PulseTimeline() {
     setScrub(target);
   };
 
-  // Visual state derivation for the 3-node diagram
   const isBreach = phase === "breach";
   const isLocked = phase === "locked";
 
-  // Flow progress along left conduit (0..50) and right conduit (25..68)
-  const breachFlowA = isBreach ? Math.min(1, Math.max(0.25, (scrub - 20) / 30)) : 0;
-  const breachFlowB = isBreach ? Math.min(1, Math.max(0.15, (scrub - 35) / 28)) : 0;
+  const breachFlowA = isBreach
+    ? Math.min(1, Math.max(0.25, (scrub - 20) / 30))
+    : 0;
+  const breachFlowB = isBreach
+    ? Math.min(1, Math.max(0.15, (scrub - 35) / 28))
+    : 0;
+
+  const alertColor = isXray ? "#EF4444" : "#E11D48";
+  const safePathColor = isXray ? "#EAB308" : "#2563EB";
+  const nodeStroke = isBreach
+    ? alertColor
+    : isXray
+      ? "#EAB308"
+      : "var(--ink)";
 
   return (
     <section
@@ -66,7 +78,6 @@ export function PulseTimeline() {
             </h2>
           </div>
 
-          {/* Scenario Selector Chips */}
           <div
             role="tablist"
             aria-label="Attack timeline scenarios"
@@ -87,8 +98,8 @@ export function PulseTimeline() {
                   }}
                   className={`gallery-control border-[1.5px] px-3 py-1.5 font-mono text-[10px] font-semibold tracking-[0.09em] uppercase cursor-pointer ${
                     active
-                      ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--bg)]"
-                      : "border-[var(--border)] bg-[var(--card)] text-[var(--muted)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
+                      ? "border-[var(--interactive)] bg-[var(--interactive)] text-[var(--interactive-ink)]"
+                      : "border-[var(--border)] bg-[var(--card)] text-[var(--muted)] hover:border-[var(--interactive)] hover:text-[var(--ink)]"
                   }`}
                 >
                   {item.label}
@@ -99,16 +110,16 @@ export function PulseTimeline() {
         </div>
 
         {/* Visual Interactive Timeline Stage */}
-        <div className="rounded-[2px] border-[1.5px] border-[var(--tag-border)] bg-[var(--card)] shadow-[5px_5px_0_0_var(--frame-shadow)] overflow-hidden">
+        <div className="spatial-card rounded-[2px] border-[1.5px] border-[var(--tag-border)] shadow-[5px_5px_0_0_var(--frame-shadow)] overflow-hidden">
           {/* Status Strip */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface)] px-5 py-3 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.1em]">
             <div className="flex items-center gap-2.5">
               <span
                 className={`h-2.5 w-2.5 ${
                   isBreach
-                    ? "bg-[var(--accent)]"
+                    ? "bg-[var(--alert)]"
                     : isLocked
-                      ? "bg-[var(--ink)]"
+                      ? "bg-[var(--interactive)]"
                       : "bg-[var(--muted)]"
                 }`}
                 aria-hidden="true"
@@ -116,10 +127,14 @@ export function PulseTimeline() {
               <span className="font-bold text-[var(--ink)]">
                 {stage.timestamp}
               </span>
-              <span className="text-[var(--border-strong)]">|</span>
+              <span className="text-[var(--border)]">|</span>
               <span
                 className={`font-semibold ${
-                  isBreach ? "text-[var(--accent)]" : "text-[var(--muted)]"
+                  isBreach
+                    ? "text-[var(--alert)]"
+                    : isLocked
+                      ? "text-[var(--interactive)]"
+                      : "text-[var(--muted)]"
                 }`}
               >
                 {stage.status}
@@ -139,8 +154,8 @@ export function PulseTimeline() {
                 aria-pressed={playing}
                 className={`gallery-control inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase cursor-pointer ${
                   playing
-                    ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
-                    : "border-[var(--tag-border)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--accent)]"
+                    ? "border-[var(--interactive)] bg-[var(--interactive)] text-[var(--interactive-ink)]"
+                    : "border-[var(--tag-border)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--interactive)]"
                 }`}
               >
                 {playing ? (
@@ -158,7 +173,7 @@ export function PulseTimeline() {
             </div>
           </div>
 
-          {/* 3-Node Visual Stencil Diagram */}
+          {/* Mode-Shifting 3-Node Visual Stencil Diagram */}
           <div className="gallery-halftone px-4 sm:px-8 py-6 sm:py-8">
             <svg
               viewBox="0 0 880 220"
@@ -166,13 +181,34 @@ export function PulseTimeline() {
               role="img"
               aria-label={`Three-node attack diagram for ${scenario.label} at ${stage.timestamp}: ${scenario.nodes.join(" to ")}`}
             >
+              {/* Hidden Tactical Gold Laser Alignment Guides (Illuminated in Dark X-Ray Mode) */}
+              {isXray && (
+                <g stroke="#EAB308" strokeOpacity="0.22" strokeWidth="1">
+                  <line x1="36" y1="26" x2="844" y2="26" strokeDasharray="4 6" />
+                  <line x1="36" y1="196" x2="844" y2="196" strokeDasharray="4 6" />
+                  <line x1="140" y1="16" x2="140" y2="206" strokeDasharray="3 5" />
+                  <line x1="440" y1="16" x2="440" y2="206" strokeDasharray="3 5" />
+                  <line x1="740" y1="16" x2="740" y2="206" strokeDasharray="3 5" />
+                  <text
+                    x="40"
+                    y="18"
+                    fill="#EAB308"
+                    fontFamily="var(--font-mono), monospace"
+                    fontSize="8.5"
+                    stroke="none"
+                  >
+                    X-RAY TELEMETRY // SCRUB {scrub}%
+                  </text>
+                </g>
+              )}
+
               {/* Connecting Conduit 1 -> 2 */}
               <line
                 x1="210"
                 y1="96"
                 x2="370"
                 y2="96"
-                stroke="var(--border)"
+                stroke={isXray ? "rgba(234,179,8,0.32)" : "var(--border)"}
                 strokeWidth="3"
                 strokeDasharray="6 5"
               />
@@ -182,18 +218,19 @@ export function PulseTimeline() {
                   y1="96"
                   x2={210 + 160 * breachFlowA}
                   y2="96"
-                  stroke="#E11D48"
+                  stroke={alertColor}
                   strokeWidth="4"
                 />
               )}
-              {isLocked && (
+              {!isBreach && (
                 <line
                   x1="210"
                   y1="96"
                   x2="370"
                   y2="96"
-                  stroke="var(--ink)"
-                  strokeWidth="2.5"
+                  stroke={safePathColor}
+                  strokeWidth={isLocked ? "3" : "2"}
+                  strokeOpacity={isLocked ? "1" : "0.55"}
                 />
               )}
 
@@ -203,7 +240,7 @@ export function PulseTimeline() {
                 y1="96"
                 x2="670"
                 y2="96"
-                stroke="var(--border)"
+                stroke={isXray ? "rgba(234,179,8,0.32)" : "var(--border)"}
                 strokeWidth="3"
                 strokeDasharray="6 5"
               />
@@ -213,33 +250,34 @@ export function PulseTimeline() {
                   y1="96"
                   x2={510 + 160 * breachFlowB}
                   y2="96"
-                  stroke="#E11D48"
+                  stroke={alertColor}
                   strokeWidth="4"
                 />
               )}
-              {isLocked && (
+              {!isBreach && (
                 <line
                   x1="510"
                   y1="96"
                   x2="670"
                   y2="96"
-                  stroke="var(--ink)"
-                  strokeWidth="2.5"
+                  stroke={safePathColor}
+                  strokeWidth={isLocked ? "3" : "2"}
+                  strokeOpacity={isLocked ? "1" : "0.55"}
                 />
               )}
 
-              {/* Firewall / Containment Gates when T+18m LOCKED DOWN */}
+              {/* Containment Firewall Gates at T+18m LOCKED DOWN */}
               {isLocked && (
                 <g>
-                  <rect x="284" y="64" width="12" height="64" fill="var(--ink)" />
-                  <rect x="288" y="72" width="4" height="48" fill="#E11D48" />
-                  <rect x="584" y="64" width="12" height="64" fill="var(--ink)" />
-                  <rect x="588" y="72" width="4" height="48" fill="#E11D48" />
+                  <rect x="284" y="64" width="12" height="64" fill={safePathColor} />
+                  <rect x="288" y="72" width="4" height="48" fill="var(--card)" />
+                  <rect x="584" y="64" width="12" height="64" fill={safePathColor} />
+                  <rect x="588" y="72" width="4" height="48" fill="var(--card)" />
                   <text
                     x="290"
                     y="52"
                     textAnchor="middle"
-                    fill="var(--ink)"
+                    fill={safePathColor}
                     fontFamily="var(--font-mono), monospace"
                     fontSize="9"
                     fontWeight="700"
@@ -250,7 +288,7 @@ export function PulseTimeline() {
                     x="590"
                     y="52"
                     textAnchor="middle"
-                    fill="var(--ink)"
+                    fill={safePathColor}
                     fontFamily="var(--font-mono), monospace"
                     fontSize="9"
                     fontWeight="700"
@@ -260,20 +298,20 @@ export function PulseTimeline() {
                 </g>
               )}
 
-              {/* Breach Pulse Packet Indicators */}
+              {/* Breach Pulse Packets */}
               {isBreach && (
                 <g>
                   <circle
                     cx={210 + 160 * breachFlowA}
                     cy="96"
                     r="6"
-                    fill="#E11D48"
+                    fill={alertColor}
                   />
                   <circle
                     cx={510 + 160 * breachFlowB}
                     cy="96"
                     r="6"
-                    fill="#E11D48"
+                    fill={alertColor}
                   />
                 </g>
               )}
@@ -283,9 +321,9 @@ export function PulseTimeline() {
                 {isBreach && (
                   <circle
                     r="58"
-                    fill="#E11D48"
+                    fill={alertColor}
                     fillOpacity="0.1"
-                    stroke="#E11D48"
+                    stroke={alertColor}
                     strokeWidth="1.5"
                     strokeDasharray="4 3"
                   />
@@ -297,16 +335,15 @@ export function PulseTimeline() {
                   height="88"
                   rx="2"
                   fill="var(--card)"
-                  stroke={isBreach ? "#E11D48" : "var(--ink)"}
+                  stroke={nodeStroke}
                   strokeWidth="2.2"
                 />
-                {/* Stenciled Key / Token Icon */}
                 <circle
                   cx="-12"
                   cy="-4"
                   r="11"
                   fill="none"
-                  stroke={isBreach ? "#E11D48" : "var(--ink)"}
+                  stroke={isBreach ? alertColor : safePathColor}
                   strokeWidth="3"
                 />
                 <line
@@ -314,7 +351,7 @@ export function PulseTimeline() {
                   y1="-4"
                   x2="24"
                   y2="-4"
-                  stroke={isBreach ? "#E11D48" : "var(--ink)"}
+                  stroke={isBreach ? alertColor : safePathColor}
                   strokeWidth="3"
                 />
                 <line
@@ -322,7 +359,7 @@ export function PulseTimeline() {
                   y1="-4"
                   x2="14"
                   y2="6"
-                  stroke={isBreach ? "#E11D48" : "var(--ink)"}
+                  stroke={isBreach ? alertColor : safePathColor}
                   strokeWidth="3"
                 />
                 <line
@@ -330,7 +367,7 @@ export function PulseTimeline() {
                   y1="-4"
                   x2="22"
                   y2="8"
-                  stroke={isBreach ? "#E11D48" : "var(--ink)"}
+                  stroke={isBreach ? alertColor : safePathColor}
                   strokeWidth="3"
                 />
                 <text
@@ -346,7 +383,7 @@ export function PulseTimeline() {
                 <text
                   y="72"
                   textAnchor="middle"
-                  fill={isBreach ? "#E11D48" : "var(--muted)"}
+                  fill={isBreach ? alertColor : safePathColor}
                   fontFamily="var(--font-mono), monospace"
                   fontSize="10"
                   fontWeight="700"
@@ -360,9 +397,9 @@ export function PulseTimeline() {
                 {isBreach && (
                   <circle
                     r="60"
-                    fill="#E11D48"
+                    fill={alertColor}
                     fillOpacity="0.12"
-                    stroke="#E11D48"
+                    stroke={alertColor}
                     strokeWidth="1.5"
                     strokeDasharray="4 3"
                   />
@@ -374,14 +411,13 @@ export function PulseTimeline() {
                   height="88"
                   rx="2"
                   fill="var(--card)"
-                  stroke={isBreach ? "#E11D48" : "var(--ink)"}
+                  stroke={nodeStroke}
                   strokeWidth="2.2"
                 />
-                {/* Stenciled Cloud API / Node Brackets */}
                 <path
                   d="M-18 -14 L-28 -4 L-18 6 M18 -14 L28 -4 L18 6"
                   fill="none"
-                  stroke={isBreach ? "#E11D48" : "var(--ink)"}
+                  stroke={isBreach ? alertColor : safePathColor}
                   strokeWidth="3"
                   strokeLinecap="square"
                 />
@@ -389,7 +425,7 @@ export function PulseTimeline() {
                   cx="0"
                   cy="-4"
                   r="6"
-                  fill={isBreach ? "#E11D48" : "var(--ink)"}
+                  fill={isBreach ? alertColor : safePathColor}
                 />
                 <text
                   y="32"
@@ -404,7 +440,7 @@ export function PulseTimeline() {
                 <text
                   y="72"
                   textAnchor="middle"
-                  fill={isBreach ? "#E11D48" : "var(--muted)"}
+                  fill={isBreach ? alertColor : safePathColor}
                   fontFamily="var(--font-mono), monospace"
                   fontSize="10"
                   fontWeight="700"
@@ -418,9 +454,9 @@ export function PulseTimeline() {
                 {isBreach && (
                   <circle
                     r="60"
-                    fill="#E11D48"
+                    fill={alertColor}
                     fillOpacity="0.14"
-                    stroke="#E11D48"
+                    stroke={alertColor}
                     strokeWidth="1.8"
                   />
                 )}
@@ -432,8 +468,8 @@ export function PulseTimeline() {
                     height="104"
                     rx="2"
                     fill="none"
-                    stroke="var(--ink)"
-                    strokeWidth="1.4"
+                    stroke={safePathColor}
+                    strokeWidth="1.5"
                     strokeDasharray="5 3"
                   />
                 )}
@@ -444,10 +480,9 @@ export function PulseTimeline() {
                   height="88"
                   rx="2"
                   fill="var(--card)"
-                  stroke={isBreach ? "#E11D48" : "var(--ink)"}
+                  stroke={nodeStroke}
                   strokeWidth="2.2"
                 />
-                {/* Stenciled Padlock / Vault Icon (opens slightly on Breach, seals on Locked) */}
                 <path
                   d={
                     isBreach
@@ -455,7 +490,7 @@ export function PulseTimeline() {
                       : "M-9 -10 L-9 -20 A9 9 0 0 1 9 -20 L9 -10"
                   }
                   fill="none"
-                  stroke={isBreach ? "#E11D48" : "var(--ink)"}
+                  stroke={isBreach ? alertColor : safePathColor}
                   strokeWidth="3"
                 />
                 <rect
@@ -463,7 +498,7 @@ export function PulseTimeline() {
                   y="-10"
                   width="28"
                   height="22"
-                  fill={isBreach ? "#E11D48" : "var(--ink)"}
+                  fill={isBreach ? alertColor : safePathColor}
                 />
                 <circle cx="0" cy="1" r="3" fill="var(--card)" />
                 <text
@@ -479,7 +514,7 @@ export function PulseTimeline() {
                 <text
                   y="72"
                   textAnchor="middle"
-                  fill={isBreach ? "#E11D48" : "var(--ink)"}
+                  fill={isBreach ? alertColor : safePathColor}
                   fontFamily="var(--font-mono), monospace"
                   fontSize="10"
                   fontWeight="700"
@@ -490,9 +525,8 @@ export function PulseTimeline() {
             </svg>
           </div>
 
-          {/* Interactive Draggable Time Scrubber + 3 Clickable Milestones + 1-Sentence Caption */}
+          {/* Interactive Draggable Time Scrubber + 3 Clickable Milestones + 12-Word Caption */}
           <div className="border-t border-[var(--border)] bg-[var(--surface)] px-5 sm:px-7 py-5 space-y-4">
-            {/* Precision Range Scrubber */}
             <div className="space-y-2.5">
               <input
                 type="range"
@@ -504,15 +538,22 @@ export function PulseTimeline() {
                   setScrub(Number(e.target.value));
                 }}
                 aria-label="Attack timeline time scrubber"
-                className="w-full h-2 appearance-none bg-[var(--surface-recessed)] border border-[var(--border)] rounded-[2px] cursor-ew-resize accent-[var(--accent)]"
+                className="w-full h-2 appearance-none bg-[var(--surface-recessed)] border border-[var(--border)] rounded-[2px] cursor-ew-resize accent-[var(--interactive)]"
               />
 
-              {/* 3 Clickable Milestone Buttons */}
               <div className="grid grid-cols-3 gap-2">
                 {[
                   { label: "T-00: SECURE", val: 0, id: "secure" as const },
-                  { label: "T+04m: BREACH", val: 50, id: "breach" as const },
-                  { label: "T+18m: LOCKED DOWN", val: 100, id: "locked" as const },
+                  {
+                    label: "T+04m: TOKEN HIJACKED",
+                    val: 50,
+                    id: "breach" as const,
+                  },
+                  {
+                    label: "T+18m: LOCKED DOWN",
+                    val: 100,
+                    id: "locked" as const,
+                  },
                 ].map((m) => {
                   const active = phase === m.id;
                   return (
@@ -521,12 +562,12 @@ export function PulseTimeline() {
                       type="button"
                       onClick={() => snapTo(m.val)}
                       aria-pressed={active}
-                      className={`gallery-control border-[1.5px] px-2 sm:px-3 py-2 font-mono text-[10px] sm:text-[11px] font-bold tracking-[0.07em] uppercase text-center cursor-pointer ${
+                      className={`gallery-control border-[1.5px] px-2 sm:px-3 py-2 font-mono text-[9.5px] sm:text-[11px] font-bold tracking-[0.06em] uppercase text-center cursor-pointer ${
                         active
                           ? m.id === "breach"
-                            ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
-                            : "border-[var(--ink)] bg-[var(--ink)] text-[var(--bg)]"
-                          : "border-[var(--border)] bg-[var(--card)] text-[var(--muted)] hover:border-[var(--ink)] hover:text-[var(--ink)]"
+                            ? "border-[var(--alert)] bg-[var(--alert)] text-white"
+                            : "border-[var(--interactive)] bg-[var(--interactive)] text-[var(--interactive-ink)]"
+                          : "border-[var(--border)] bg-[var(--card)] text-[var(--muted)] hover:border-[var(--interactive)] hover:text-[var(--ink)]"
                       }`}
                     >
                       {m.label}
@@ -536,7 +577,6 @@ export function PulseTimeline() {
               </div>
             </div>
 
-            {/* Single Concise 1-Sentence Caption */}
             <div className="pt-2 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <p
                 key={`${scenario.id}-${phase}-${lens}`}

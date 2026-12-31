@@ -140,13 +140,13 @@ export const PULSE_SCENARIOS: PulseScenario[] = [
         telemetry: ["TTL: 15m SCOPED", "READ-ONLY API", "VAULT SEALED"],
       },
       breach: {
-        timestamp: "T+04m: BREACH",
+        timestamp: "T+04m: TOKEN HIJACKED",
         status: "MFA BYPASSED · EXFIL ACTIVE",
         caption: {
           executive:
-            "A stolen OAuth app token bypasses MFA completely and drains records straight from cloud storage.",
+            "A stolen OAuth token bypasses MFA and pulls private records from cloud storage.",
           technical:
-            "Illicit Mail.ReadWrite + offline_access bearer token pivots across Graph API toward Vault secrets.",
+            "Hijacked Mail.ReadWrite bearer token pivots across Graph API straight toward Vault secrets.",
         },
         telemetry: ["TOKEN HIJACKED", "WILDCARD GRAPH", "EXPOSURE: 94%"],
       },
@@ -181,13 +181,13 @@ export const PULSE_SCENARIOS: PulseScenario[] = [
         telemetry: ["SCOPED RAG", "MCP READ-ONLY", "HITL ARMED"],
       },
       breach: {
-        timestamp: "T+04m: BREACH",
+        timestamp: "T+04m: TOKEN HIJACKED",
         status: "AGENT HIJACKED",
         caption: {
           executive:
-            "Hidden text inside an external email tricks the AI assistant into exporting private vault files.",
+            "Hidden instructions inside an email trick the AI into exporting private vault files.",
           technical:
-            "Indirect prompt injection hijacks LLM control plane, invoking unguarded mcp://fs/* egress.",
+            "Indirect prompt injection hijacks the agent token to invoke unguarded mcp://fs/* egress.",
         },
         telemetry: ["POISONED INPUT", "mcp://fs/* EXEC", "EGRESS SPIKE"],
       },
@@ -222,13 +222,13 @@ export const PULSE_SCENARIOS: PulseScenario[] = [
         telemetry: ["AIBOM VERIFIED", "CONSENT GATED", "ZDR ENFORCED"],
       },
       breach: {
-        timestamp: "T+04m: BREACH",
+        timestamp: "T+04m: TOKEN HIJACKED",
         status: "UNVETTED APP CONNECTED",
         caption: {
           executive:
-            "An unapproved meeting bot grabs tenant-wide inbox access and trains on confidential client data.",
+            "An unapproved meeting bot grabs tenant-wide inbox access and trains on client data.",
           technical:
-            "NotePulse AI granted unrestricted offline_access; audio routed to 3 unlisted sub-processors.",
+            "NotePulse AI obtains unrestricted offline_access, routing transcripts to three unlisted sub-processors.",
         },
         telemetry: ["RISK SCORE: 84", "TENANT CONSENT", "TRAINING LEAK"],
       },

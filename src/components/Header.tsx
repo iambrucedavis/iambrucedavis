@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ArrowUpRight, Moon, Sun } from "lucide-react";
+import { ArrowUpRight, ScanEye, Sun } from "lucide-react";
 import { usePortfolio } from "./PortfolioContext";
 
 export function Header() {
@@ -47,7 +47,7 @@ export function Header() {
                 onClick={() => setLens("executive")}
                 className={`px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-[0.09em] uppercase cursor-pointer ${
                   lens === "executive"
-                    ? "bg-[var(--ink)] text-[var(--bg)]"
+                    ? "bg-[var(--interactive)] text-[var(--interactive-ink)]"
                     : "bg-[var(--card)] text-[var(--muted)] hover:text-[var(--ink)]"
                 }`}
               >
@@ -60,7 +60,7 @@ export function Header() {
                 onClick={() => setLens("technical")}
                 className={`px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-[0.09em] uppercase cursor-pointer ${
                   lens === "technical"
-                    ? "bg-[var(--ink)] text-[var(--bg)]"
+                    ? "bg-[var(--interactive)] text-[var(--interactive-ink)]"
                     : "bg-[var(--card)] text-[var(--muted)] hover:text-[var(--ink)]"
                 }`}
               >
@@ -69,21 +69,29 @@ export function Header() {
             </div>
           </div>
 
-          {/* Top-Right Theme Switch (LIGHT / DARK) + Contact */}
+          {/* Top-Right Mode-Shift Switch (DAYLIGHT <-> OBSIDIAN X-RAY) + Contact */}
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={toggleTheme}
-              aria-label={`Switch to ${theme === "light" ? "Dark" : "Light"} mode`}
-              title="Toggle Light / Dark Theme"
-              className="gallery-control inline-flex items-center gap-1.5 border-[1.5px] border-[var(--tag-border)] bg-[var(--card)] px-2.5 sm:px-3 py-1.5 font-mono text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] uppercase text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
+              aria-label={`Switch to ${
+                theme === "light"
+                  ? "Obsidian & Gold X-Ray dark mode"
+                  : "Concrete & Gallery Stencil light mode"
+              }`}
+              title="Switch Gallery Daylight ↔ Obsidian X-Ray Mode"
+              className={`gallery-control inline-flex items-center gap-1.5 border-[1.5px] px-2.5 sm:px-3 py-1.5 font-mono text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] uppercase cursor-pointer ${
+                theme === "dark"
+                  ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+                  : "border-[var(--tag-border)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--interactive)] hover:text-[var(--interactive)]"
+              }`}
             >
               {theme === "light" ? (
-                <Sun className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                <Sun className="h-3.5 w-3.5 text-[var(--interactive)]" aria-hidden="true" />
               ) : (
-                <Moon className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                <ScanEye className="h-3.5 w-3.5" aria-hidden="true" />
               )}
-              <span>{theme === "light" ? "LIGHT" : "DARK"}</span>
+              <span>{theme === "light" ? "DAYLIGHT" : "X-RAY"}</span>
             </button>
 
             <button
@@ -114,7 +122,7 @@ export function Header() {
               onClick={() => setLens("executive")}
               className={`px-2 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase text-center cursor-pointer ${
                 lens === "executive"
-                  ? "bg-[var(--ink)] text-[var(--bg)]"
+                  ? "bg-[var(--interactive)] text-[var(--interactive-ink)]"
                   : "bg-[var(--card)] text-[var(--muted)]"
               }`}
             >
@@ -127,7 +135,7 @@ export function Header() {
               onClick={() => setLens("technical")}
               className={`px-2 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase text-center cursor-pointer ${
                 lens === "technical"
-                  ? "bg-[var(--ink)] text-[var(--bg)]"
+                  ? "bg-[var(--interactive)] text-[var(--interactive-ink)]"
                   : "bg-[var(--card)] text-[var(--muted)]"
               }`}
             >

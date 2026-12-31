@@ -67,7 +67,7 @@ export function Hero() {
               <a
                 href="#featured"
                 onClick={() => triggerClick("tick")}
-                className="gallery-cta inline-flex items-center justify-between gap-4 border-[1.5px] border-[var(--ink)] bg-[var(--ink)] px-5 py-3.5 font-mono text-xs font-semibold tracking-[0.09em] uppercase text-[var(--bg)] hover:bg-[var(--accent)] hover:border-[var(--accent)] hover:text-[var(--accent-ink)]"
+                className="gallery-cta inline-flex items-center justify-between gap-4 border-[1.5px] border-[var(--interactive)] bg-[var(--interactive)] px-5 py-3.5 font-mono text-xs font-semibold tracking-[0.09em] uppercase text-[var(--interactive-ink)] hover:opacity-95"
               >
                 <span>INSPECT GLASSBOX AUDITOR</span>
                 <ArrowDown className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -78,7 +78,7 @@ export function Hero() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => triggerClick("tick")}
-                className="gallery-cta inline-flex items-center justify-between gap-4 border-[1.5px] border-[var(--tag-border)] bg-[var(--card)] px-5 py-3.5 font-mono text-xs font-semibold tracking-[0.09em] uppercase text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                className="gallery-cta inline-flex items-center justify-between gap-4 border-[1.5px] border-[var(--tag-border)] bg-[var(--card)] px-5 py-3.5 font-mono text-xs font-semibold tracking-[0.09em] uppercase text-[var(--ink)] hover:border-[var(--interactive)] hover:text-[var(--interactive)]"
               >
                 <span>LAUNCH GLASSBOX LIVE DEMO</span>
                 <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />

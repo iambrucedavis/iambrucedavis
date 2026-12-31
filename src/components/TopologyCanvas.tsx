@@ -53,13 +53,21 @@ export function TopologyCanvas() {
     const mats = matsRef.current;
     if (!mats) return;
     const isDark = theme === "dark";
-    mats.coreMat.color.setHex(0xe11d48);
-    mats.cageMat.color.setHex(isDark ? 0xf5f6f8 : 0x111215);
-    mats.safeEdgeMat.color.setHex(isDark ? 0xf5f6f8 : 0x111215);
-    mats.riskEdgeMat.color.setHex(0xe11d48);
+    mats.coreMat.color.setHex(isDark ? 0xef4444 : 0xe11d48);
+    mats.cageMat.color.setHex(isDark ? 0xeab308 : 0x2563eb);
+    mats.safeEdgeMat.color.setHex(isDark ? 0xeab308 : 0x2563eb);
+    mats.riskEdgeMat.color.setHex(isDark ? 0xef4444 : 0xe11d48);
     mats.nodeMats.forEach((m, i) => {
       const isHighRisk = i < 3;
-      m.color.setHex(isHighRisk ? 0xe11d48 : isDark ? 0xf5f6f8 : 0x111215);
+      m.color.setHex(
+        isHighRisk
+          ? isDark
+            ? 0xef4444
+            : 0xe11d48
+          : isDark
+            ? 0xf4f4f5
+            : 0x111315
+      );
     });
   }, [theme]);
 
@@ -103,7 +111,7 @@ export function TopologyCanvas() {
 
     const coreGeo = new THREE.OctahedronGeometry(0.42, 0);
     const coreMat = new THREE.MeshBasicMaterial({
-      color: 0xe11d48,
+      color: isDark ? 0xef4444 : 0xe11d48,
       wireframe: true,
     });
     disposables.push(coreGeo, coreMat);
@@ -113,21 +121,21 @@ export function TopologyCanvas() {
     const cageGeo = new THREE.IcosahedronGeometry(1.48, 1);
     const cageEdges = new THREE.EdgesGeometry(cageGeo);
     const cageMat = new THREE.LineBasicMaterial({
-      color: isDark ? 0xf5f6f8 : 0x111215,
+      color: isDark ? 0xeab308 : 0x2563eb,
       transparent: true,
-      opacity: 0.45,
+      opacity: 0.55,
     });
     disposables.push(cageGeo, cageEdges, cageMat);
     const cageMesh = new THREE.LineSegments(cageEdges, cageMat);
     cluster.add(cageMesh);
 
     const safeEdgeMat = new THREE.LineBasicMaterial({
-      color: isDark ? 0xf5f6f8 : 0x111215,
+      color: isDark ? 0xeab308 : 0x2563eb,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.82,
     });
     const riskEdgeMat = new THREE.LineBasicMaterial({
-      color: 0xe11d48,
+      color: isDark ? 0xef4444 : 0xe11d48,
       transparent: true,
       opacity: 0.9,
     });
@@ -157,7 +165,13 @@ export function TopologyCanvas() {
     nodeDirections.forEach((dir, i) => {
       const isHighRisk = i < 3;
       const mat = new THREE.MeshBasicMaterial({
-        color: isHighRisk ? 0xe11d48 : isDark ? 0xf5f6f8 : 0x111215,
+        color: isHighRisk
+          ? isDark
+            ? 0xef4444
+            : 0xe11d48
+          : isDark
+            ? 0xf4f4f5
+            : 0x111315,
       });
       disposables.push(mat);
       nodeMats.push(mat);

@@ -98,8 +98,8 @@ export function SignalNoiseSlider() {
                 onClick={() => setPreset(preset.val)}
                 className={`rounded-[2px] px-2.5 py-1 font-mono text-[10px] tracking-[0.07em] uppercase border cursor-pointer active:translate-y-[1px] ${
                   isActive
-                    ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)] font-semibold"
-                    : "border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--ink)]"
+                    ? "border-[var(--interactive)] bg-[var(--interactive)] text-[var(--interactive-ink)] font-semibold"
+                    : "border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--interactive)]"
                 }`}
               >
                 {preset.label}
@@ -132,7 +132,7 @@ export function SignalNoiseSlider() {
                 </span>
               </div>
 
-              <div className="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--accent)] bg-[var(--accent-soft)] px-2 py-0.5 font-mono text-[10px] font-bold tracking-[0.08em] uppercase text-[var(--accent)]">
+              <div className="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--alert)] bg-[var(--alert-soft)] px-2 py-0.5 font-mono text-[10px] font-bold tracking-[0.08em] uppercase text-[var(--alert)]">
                 <ShieldAlert className="h-3 w-3" aria-hidden="true" />
                 <span>BLAST RADIUS: 92 / 100</span>
               </div>
