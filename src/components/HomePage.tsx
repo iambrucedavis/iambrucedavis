@@ -4,14 +4,13 @@ import React, { useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
+  BookOpen,
   Check,
   ChevronDown,
-  Clock,
   Copy,
   ExternalLink,
   FileDown,
   Mail,
-  Play,
   ShieldCheck,
 } from "lucide-react";
 import {
@@ -187,8 +186,8 @@ export function HomePage() {
                     href="/projects/glassbox"
                     className="primary-cta inline-flex min-h-[48px] items-center justify-center gap-2 px-5 py-3 text-xs font-semibold tracking-[0.08em] uppercase"
                   >
-                    <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                    <span>Launch Live Demo</span>
+                    <span>Inspect Study 01</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
 
                   <button
@@ -196,14 +195,14 @@ export function HomePage() {
                     onClick={() => setTourOpen(true)}
                     className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)] px-5 py-3 text-xs font-semibold tracking-[0.08em] uppercase text-[var(--ink)] hover:border-[var(--crimson)] hover:text-[var(--crimson-bright)] cursor-pointer transition-colors"
                   >
-                    <Clock className="h-4 w-4 text-[var(--crimson-bright)]" aria-hidden="true" />
-                    <span>10-Second Recruiter Tour</span>
+                    <BookOpen className="h-4 w-4 text-[var(--crimson-bright)]" aria-hidden="true" />
+                    <span>Curator&apos;s Index</span>
                   </button>
                 </div>
 
-                {/* Direct 1-Click Exhibit Launcher Bar (0 scrolls + 1 click to all 3 tools) */}
+                {/* Direct 1-Click Case Study Bar (0 scrolls + 1 click to all 3 studies) */}
                 <div
-                  aria-label="Direct interactive tool launchers"
+                  aria-label="Direct interactive case study links"
                   className="grid grid-cols-3 gap-2 pt-0.5"
                 >
                   {[
@@ -216,13 +215,13 @@ export function HomePage() {
                     {
                       href: "/projects/shadowvet",
                       name: "SHADOWVET",
-                      role: "AI GRC / TPRM",
+                      role: "AI Vendor Risk",
                       accent: "var(--crimson-bright)",
                     },
                     {
                       href: "/projects/nightwatch",
                       name: "NIGHTWATCH",
-                      role: "CTI Replay",
+                      role: "Attack Replay",
                       accent: "var(--slate-ink)",
                     },
                   ].map((tool) => (
@@ -294,21 +293,21 @@ export function HomePage() {
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[var(--border-strong)] pb-5">
               <div className="space-y-1.5">
                 <p className="font-mono text-xs font-bold tracking-[0.12em] uppercase text-[var(--crimson-bright)]">
-                  01 · Homebrewed Security Tools
+                  01 · Interactive Case Studies
                 </p>
                 <h2
                   id="projects-heading"
                   className="font-display font-bold text-2xl sm:text-4xl tracking-[-0.025em] text-[var(--ink)] text-balance"
                 >
                   {lens === "plain"
-                    ? "Three Interactive Tools You Can Test Right Now"
+                    ? "Three Studies You Can Open and Inspect"
                     : "Applied Cyber Threat Intelligence Exhibits"}
                 </h2>
               </div>
               <p className="max-w-md text-sm leading-[1.65] text-[var(--muted)]">
                 {lens === "plain"
-                  ? "Every project below was designed and built from scratch to make real security problems clear to both everyday readers and engineers."
-                  : "Three homebrewed intelligence apps covering non-human identity sprawl, Shadow AI vendor vetting, and multi-stage intrusion replays."}
+                  ? "Each study below was built from scratch to show how real identity and AI weaknesses unfold—in plain language first, with technical notes underneath."
+                  : "Three working studies covering non-human identity sprawl, Shadow AI vendor exposure, and multi-stage intrusion replays."}
               </p>
             </div>
 
@@ -331,7 +330,7 @@ export function HomePage() {
                       >
                         <div className="hidden md:flex w-full items-center justify-between font-mono text-xs font-bold uppercase">
                           <span style={{ color: project.accentTextVar }}>
-                            Project {project.index}
+                            Study {project.index}
                           </span>
                           <span className="rounded-[2px] border border-[var(--border)] bg-[var(--card)] px-2 py-0.5 text-[11px] text-[var(--muted)]">
                             {project.name}
@@ -386,15 +385,15 @@ export function HomePage() {
                           >
                             <strong className="font-semibold text-[var(--ink)]">
                               {lens === "plain"
-                                ? "Why it helps: "
-                                : "CTI focus: "}
+                                ? "What it shows: "
+                                : "Technical note: "}
                             </strong>
                             {lens === "plain"
                               ? project.plainTakeaway
                               : project.technicalTakeaway}
                           </p>
 
-                          {/* Subtle Scannable Active Threat Context Callout */}
+                          {/* Field Context Callout */}
                           <div className="rounded-[2px] border border-[var(--border)] bg-[var(--bg-recessed)] px-3.5 py-2.5 space-y-1.5">
                             <div className="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)] px-2 py-0.5 font-mono text-[10.5px] font-bold tracking-[0.07em] uppercase text-[var(--ink)]">
                               <span
@@ -402,18 +401,18 @@ export function HomePage() {
                                 style={{ backgroundColor: project.accentVar }}
                                 aria-hidden="true"
                               />
-                              <span>Why This Matters Now</span>
+                              <span>Field Context</span>
                             </div>
                             <p className="text-xs sm:text-[13px] leading-[1.6] text-[var(--ink-body)]">
                               {project.activeThreatContext}
                             </p>
                           </div>
 
-                          {/* Portfolio Metadata: Audience + Built With */}
+                          {/* Study Metadata: Audience + Method */}
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 text-xs">
                             <div className="rounded-[2px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2">
                               <span className="font-mono font-bold uppercase text-[var(--muted)] block">
-                                Built For
+                                Relevant To
                               </span>
                               <span className="text-[var(--ink)] font-medium">
                                 {project.whoItsFor}
@@ -421,7 +420,7 @@ export function HomePage() {
                             </div>
                             <div className="rounded-[2px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2">
                               <span className="font-mono font-bold uppercase text-[var(--muted)] block">
-                                Tech &amp; Method
+                                Frameworks &amp; Method
                               </span>
                               <span className="text-[var(--ink)] font-medium">
                                 {project.builtWith.join(" · ")}
@@ -488,7 +487,7 @@ export function HomePage() {
                   className="font-display font-bold text-2xl sm:text-3xl tracking-[-0.025em] text-[var(--ink)] text-balance"
                 >
                   {lens === "plain"
-                    ? "Why I Build My Own Cyber Intelligence Tools"
+                    ? "Why These Studies Are Interactive"
                     : "From Enterprise IAM Operations to Actionable CTI"}
                 </h2>
               </div>
@@ -649,7 +648,7 @@ export function HomePage() {
                           href={brief.relatedProject.href}
                           className="inline-flex min-h-[44px] items-center gap-1.5 px-2 text-xs font-bold uppercase tracking-[0.05em] text-[var(--crimson-bright)] hover:underline"
                         >
-                          <span>Try in {brief.relatedProject.name}</span>
+                          <span>Inspect in {brief.relatedProject.name}</span>
                           <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                         </Link>
                       </div>
@@ -808,7 +807,7 @@ export function HomePage() {
                   <div className="rounded-[2px] border border-[var(--crimson-border)] bg-[var(--crimson-soft)] p-4 space-y-1">
                     <div className="font-mono text-xs font-bold uppercase text-[var(--crimson-bright)]">
                       {lens === "plain"
-                        ? "How This Helps Catch Hackers"
+                        ? "What This Informs"
                         : "Direct Threat Intelligence Value"}
                     </div>
                     <p className="text-sm leading-[1.65] text-[var(--ink)]">
@@ -877,7 +876,7 @@ export function HomePage() {
                   id="contact-heading"
                   className="font-display font-bold text-2xl sm:text-3xl tracking-[-0.025em] text-[var(--ink)] text-balance"
                 >
-                  Want a live walkthrough or hiring for Threat Intelligence?
+                  Walk through a study or discuss a role
                 </h2>
                 <p className="text-sm sm:text-base leading-[1.68] text-[var(--ink-body)] max-w-[58ch]">
                   {SITE_PROFILE.contactNote}

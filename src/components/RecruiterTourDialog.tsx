@@ -4,8 +4,8 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
+  BookOpen,
   Check,
-  Clock,
   Copy,
   FileDown,
   ShieldCheck,
@@ -175,18 +175,18 @@ export function RecruiterTourDialog({
                 id="recruiter-tour-heading"
                 className="flex items-center gap-2 font-mono text-xs font-bold tracking-[0.11em] uppercase text-[var(--ink)]"
               >
-                <Clock
+                <BookOpen
                   className="h-3.5 w-3.5 text-[var(--crimson-bright)] shrink-0"
                   aria-hidden="true"
                 />
-                <span>10-Second Recruiter Tour</span>
+                <span>Curator&apos;s Index</span>
               </h2>
 
               <button
                 type="button"
                 autoFocus
                 onClick={() => void animatedClose()}
-                aria-label="Close 10-Second Recruiter Tour"
+                aria-label="Close Curator's Index"
                 className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)] px-3 text-xs font-semibold text-[var(--ink)] hover:border-[var(--crimson)] hover:text-[var(--crimson-bright)] cursor-pointer transition-colors"
               >
                 <span>Close</span>
@@ -194,16 +194,16 @@ export function RecruiterTourDialog({
               </button>
             </div>
 
-            {/* Step 01: Role Fit & Enterprise Snapshot */}
+            {/* Step 01: Overview & Background */}
             <div className="border-b border-[var(--border)] px-5 sm:px-6 py-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-[11px] font-bold tracking-[0.1em] uppercase text-[var(--crimson-bright)]">
-                  01 · Candidate Fit Snapshot
+                  01 · Overview &amp; Background
                 </span>
 
                 <div
                   role="radiogroup"
-                  aria-label="Tour reading mode"
+                  aria-label="Index reading mode"
                   className="inline-flex items-center rounded-[2px] border border-[var(--border-strong)] bg-[var(--surface)] p-0.5"
                 >
                   <button
@@ -217,7 +217,7 @@ export function RecruiterTourDialog({
                         : "text-[var(--muted)] hover:text-[var(--ink)]"
                     }`}
                   >
-                    Recruiter
+                    Plain
                   </button>
                   <button
                     type="button"
@@ -241,7 +241,7 @@ export function RecruiterTourDialog({
                 </p>
                 <p className="text-sm leading-[1.6] text-[var(--ink-body)]">
                   {lens === "plain"
-                    ? "15+ years defending enterprise accounts at Bank of America, Wells Fargo, and Starbucks. Builds live interactive tools that turn hidden identity and AI risks into clear business and security decisions."
+                    ? "15+ years defending enterprise identity and infrastructure at Bank of America, Wells Fargo, and Starbucks. Builds interactive case studies that make hidden permission and AI risks clear to inspect."
                     : "15+ years in regulated enterprise IAM & HashiCorp Vault governance (Bank of America, Wells Fargo, Starbucks). Translates OAuth, NHI, and Shadow AI tradecraft into MITRE ATT&CK / ATLAS, OWASP LLM, and NIST AI RMF controls."}
                 </p>
               </div>
@@ -264,14 +264,14 @@ export function RecruiterTourDialog({
               </div>
             </div>
 
-            {/* Step 02: 1-Click Live Demos Mapped to Open Roles */}
+            {/* Step 02: Case Studies by Focus Area */}
             <div className="border-b border-[var(--border)] px-5 sm:px-6 py-5 space-y-3.5">
               <div className="space-y-1">
                 <p className="font-mono text-[11px] font-bold tracking-[0.1em] uppercase text-[var(--crimson-bright)]">
-                  02 · Test a Live Tool by Role (1 Click)
+                  02 · Case Studies by Focus Area
                 </p>
                 <p className="text-xs text-[var(--muted)]">
-                  Every demo runs live in-browser—no login, slides, or setup required.
+                  Each study opens directly in the browser—no login or setup required.
                 </p>
               </div>
 
@@ -326,7 +326,7 @@ export function RecruiterTourDialog({
                             style={{ backgroundColor: project.accentVar }}
                             aria-hidden="true"
                           />
-                          <span>Why This Matters Now</span>
+                          <span>Field Context</span>
                         </span>
                         <p className="text-xs leading-[1.52] text-[var(--ink-body)]">
                           {project.activeThreatContext}
@@ -338,10 +338,10 @@ export function RecruiterTourDialog({
               </div>
             </div>
 
-            {/* Step 03: Fast Navigation */}
+            {/* Step 03: Jump to Section */}
             <div className="px-5 sm:px-6 py-4 space-y-2.5">
               <p className="font-mono text-[11px] font-bold tracking-[0.1em] uppercase text-[var(--muted)]">
-                03 · Skip Straight to Proof
+                03 · Jump to Section
               </p>
               <div className="grid grid-cols-2 gap-2">
                 <button

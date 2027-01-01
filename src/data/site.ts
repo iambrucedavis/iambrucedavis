@@ -85,23 +85,23 @@ export const SITE_PROFILE = {
   glassboxLiveUrl: "https://glassbox.iambrucedavis.com",
   resumePath: "/resume.pdf",
   credentials: ["PMP", "ISC2 CC", "15+ Yrs Enterprise Security"],
-  heroEyebrow: "CTI · GRC · AI SECURITY · CHARLOTTE, NC",
-  plainHeroHeadlineStart: "Stopping ",
-  plainHeroHeadlineAccent: "stolen logins and unsafe AI",
-  plainHeroHeadlineEnd: " before company data leaks.",
-  technicalHeroHeadlineStart: "Disrupting ",
-  technicalHeroHeadlineAccent: "identity abuse and adversarial AI",
+  heroEyebrow: "BRUCE DAVIS · THREAT INTELLIGENCE & AI RISK",
+  plainHeroHeadlineStart: "A closer look at ",
+  plainHeroHeadlineAccent: "the permissions, AI tools, and weak spots",
+  plainHeroHeadlineEnd: " most teams miss.",
+  technicalHeroHeadlineStart: "Mapping ",
+  technicalHeroHeadlineAccent: "delegated identity abuse and adversarial AI",
   technicalHeroHeadlineEnd: " across enterprise clouds.",
   plainHeroSummary:
-    "Bottom line: attackers no longer break in—they abuse trusted employee logins, over-trusted bots, and unapproved AI apps. Backed by 15+ years protecting enterprise accounts at Bank of America, Wells Fargo, and Starbucks, I build interactive threat intelligence and governance tools that turn hidden identity and AI risks into clear security decisions.",
+    "Three interactive case studies from 15 years in enterprise identity and infrastructure. Open any piece to inspect how real-world attacks unfold in plain English, or switch to the technical notes underneath.",
   technicalHeroSummary:
-    "BLUF: Modern intrusions bypass endpoint controls through delegated OAuth consent phishing, over-privileged Non-Human Identities (NHI), and unvetted Shadow AI agents. Drawing on 15+ years of regulated enterprise IAM and HashiCorp Vault governance at Bank of America, Wells Fargo, and Starbucks, I translate adversary tradecraft into MITRE ATT&CK / ATLAS detections, OWASP LLM guardrails, and NIST AI RMF governance controls.",
+    "Three working prototypes examining delegated OAuth consent phishing, over-privileged Non-Human Identities (NHI), and unvetted Shadow AI workflows—mapping 15 years of enterprise IAM and HashiCorp Vault work to MITRE ATT&CK, MITRE ATLAS, OWASP LLM, and NIST AI RMF controls.",
   aboutPlain:
-    "Most modern cyberattacks do not rely on movie-style viruses. Attackers trick an employee into clicking 'Approve' on a fake helper app, sweet-talk an IT help desk into resetting a login, or hide secret commands inside a document read by an AI assistant. I built every tool on this site myself to make those invisible risks easy to see, test, and fix.",
+    "Most modern cyberattacks do not rely on movie-style viruses. Attackers trick an employee into clicking 'Approve' on a fake helper app, talk an IT help desk into resetting a login, or hide instructions inside a document read by an AI assistant. Each study on this site was built from scratch to make those quiet paths visible, testable, and easier to fix.",
   aboutTechnical:
-    "Modern intrusions increasingly bypass endpoint defenses by abusing valid OAuth 2.0 grants, unrotated non-human credentials, and over-privileged MCP/AI agent workflows. Every exhibit here is a homebrewed intelligence prototype translating 15+ years of regulated enterprise IAM and HashiCorp Vault governance into MITRE ATT&CK / ATLAS detections and least-privilege diffs.",
+    "Modern intrusions increasingly bypass endpoint defenses by abusing valid OAuth 2.0 grants, unrotated non-human credentials, and over-privileged MCP/AI agent workflows. Every study here translates 15+ years of regulated enterprise IAM and HashiCorp Vault governance into MITRE ATT&CK / ATLAS detections and least-privilege diffs.",
   contactNote:
-    "Targeting Cyber Threat Intelligence Analyst roles (Remote or Charlotte, NC hybrid). Happy to walk through any of my tools live with hiring managers, SOC/CTI leads, or recruiters.",
+    "Open to Cyber Threat Intelligence and AI Risk roles (Remote or Charlotte, NC hybrid). Always glad to walk through any of these studies in detail with hiring managers, SOC/CTI leads, or recruiters.",
 } as const;
 
 export const WORKFLOW_STEPS: ProcessStep[] = [
@@ -138,7 +138,7 @@ export const PORTFOLIO_PROJECTS: ProjectOverview[] = [
     name: "GLASSBOX",
     shortTitle: "Non-Human Identity & AI Agent Permission Auditor",
     plainTitle: "Lock Down Over-Trusted Bots and AI Assistants",
-    formatBadge: "LIVE WEB APP + INTERACTIVE DEMO",
+    formatBadge: "STUDY 01 · INTERACTIVE AUDIT",
     accentVar: "var(--gold)",
     accentTextVar: "var(--gold-ink)",
     accentSoftVar: "var(--gold-soft)",
@@ -146,11 +146,11 @@ export const PORTFOLIO_PROJECTS: ProjectOverview[] = [
     stencilSrc: "/stencils/glassbox-key.png",
     stencilAlt: "",
     plainSummary:
-      "Problem: Companies routinely hand automated accounts and AI assistants master-key access to internal email, files, and cloud systems. What it demonstrates: GLASSBOX audits live permission profiles, shows exactly what a hijacked bot could steal, and lets you test a one-click locked-down fix side by side.",
+      "Companies routinely hand automated accounts and AI assistants broad access to internal email, files, and cloud systems. GLASSBOX inspects real permission profiles, traces what a hijacked bot could reach, and compares a locked-down configuration side by side.",
     technicalSummary:
       "Tradecraft & Architecture: Targets adversary abuse of over-privileged Entra ID service principals, primitive GCP IAM roles, and wildcard MCP tool manifests (MITRE ATT&CK T1528 / T1098, MITRE ATLAS AML.T0051, OWASP LLM06 Excessive Agency). Built as a deterministic rule engine that audits Non-Human Identity permission graphs and simulates least-privilege remediation without mutating production tenants.",
     plainTakeaway:
-      "Cuts simulated account exposure from critical risk (91/100) to safe least-privilege levels (16/100) and generates ready-to-apply governance fixes in minutes instead of weeks.",
+      "Reduces simulated account exposure from critical (91/100) to least-privilege levels (16/100) and generates ready-to-review configuration diffs.",
     technicalTakeaway:
       "Maps identity privilege sprawl to concrete exploitation paths and exports copy-ready RFC 8693 downscoped JSON diffs, HashiCorp Vault lease patterns, and human-in-the-loop MCP gates.",
     activeThreatContext:
@@ -164,9 +164,9 @@ export const PORTFOLIO_PROJECTS: ProjectOverview[] = [
       "Copy-Ready Safe Configs",
     ],
     href: "/projects/glassbox",
-    ctaLabel: "Try GLASSBOX Demo",
+    ctaLabel: "Inspect Study 01",
     externalHref: "https://glassbox.iambrucedavis.com",
-    externalLabel: "Open Live App",
+    externalLabel: "Open Standalone App",
     repoHref: "https://github.com/iambrucedavis",
   },
   {
@@ -175,7 +175,7 @@ export const PORTFOLIO_PROJECTS: ProjectOverview[] = [
     name: "SHADOWVET",
     shortTitle: "Shadow AI Vendor Risk & TPRM Scoring Engine",
     plainTitle: "Vet Unapproved AI Apps Before Company Data Leaks",
-    formatBadge: "INTERACTIVE TOOL ON THIS SITE",
+    formatBadge: "STUDY 02 · INTERACTIVE SCORING",
     accentVar: "var(--crimson)",
     accentTextVar: "var(--crimson-bright)",
     accentSoftVar: "var(--crimson-soft)",
@@ -183,11 +183,11 @@ export const PORTFOLIO_PROJECTS: ProjectOverview[] = [
     stencilSrc: "/stencils/shadowvet-mug.png",
     stencilAlt: "",
     plainSummary:
-      "Problem: Employees connect unreviewed AI note-takers and writing apps to corporate calendars and inboxes faster than security teams can review them. What it demonstrates: SHADOWVET scores any AI vendor from 0 to 100 across privacy, breach history, and data-sharing red flags, issuing an instant Block, Guardrail, or Approve call—plus a live custom risk calculator.",
+      "Teams often connect unreviewed AI note-takers and writing apps to corporate calendars and inboxes faster than security reviews can keep up. SHADOWVET scores an AI tool from 0 to 100 across privacy, breach history, and data-sharing terms to support a Block, Guardrail, or Approve call.",
     technicalSummary:
       "Tradecraft & Architecture: Counters unauthorized SaaS/AI data exfiltration and default model-training leakage (MITRE ATT&CK T1528, MITRE ATLAS AML.T0051, OWASP LLM02 Sensitive Information Disclosure & LLM03 Supply Chain). Combines passive OSINT posture signals, OAuth scope blast-radius mapping, and Zero-Data-Retention (ZDR) contract checks into a weighted 5-axis vendor scoring engine.",
     plainTakeaway:
-      "Turns slow, ad-hoc third-party AI reviews into repeatable governance decisions and exports an executive summary brief that procurement and legal teams can act on immediately.",
+      "Replaces ad-hoc AI tool reviews with a repeatable scoring record and an exportable summary brief for security, procurement, and legal teams.",
     technicalTakeaway:
       "Operationalizes NIST AI RMF 1.0 (MAP 4.1) third-party governance with interactive guardrail toggles, deterministic 0–100 risk weighting, and exportable Markdown risk dossiers.",
     activeThreatContext:
@@ -201,7 +201,7 @@ export const PORTFOLIO_PROJECTS: ProjectOverview[] = [
       "Custom Tool Risk Calculator",
     ],
     href: "/projects/shadowvet",
-    ctaLabel: "Open SHADOWVET Tool",
+    ctaLabel: "Inspect Study 02",
     repoHref: "https://github.com/iambrucedavis",
   },
   {
@@ -210,7 +210,7 @@ export const PORTFOLIO_PROJECTS: ProjectOverview[] = [
     name: "NIGHTWATCH",
     shortTitle: "Interactive Adversary Attack-Chain & Telemetry Replay",
     plainTitle: "Replay Real Cloud and AI Breaches Step by Step",
-    formatBadge: "INTERACTIVE SIMULATOR ON THIS SITE",
+    formatBadge: "STUDY 03 · INTERACTIVE REPLAY",
     accentVar: "var(--slate)",
     accentTextVar: "var(--slate-ink)",
     accentSoftVar: "var(--slate-soft)",
@@ -218,11 +218,11 @@ export const PORTFOLIO_PROJECTS: ProjectOverview[] = [
     stencilSrc: "/stencils/nightwatch-lamp.png",
     stencilAlt: "",
     plainSummary:
-      "Problem: Security reports rarely show how a single deceptive app prompt, help-desk phone call, or hidden document instruction escalates into a full data breach. What it demonstrates: NIGHTWATCH replays three modern corporate attacks along an interactive minute-by-minute timeline—showing where standard logins fail and the exact safeguard that shuts the attacker out.",
+      "Security reports rarely show how a single app prompt, help-desk call, or hidden document instruction escalates into a breach. NIGHTWATCH walks through three modern corporate intrusions minute by minute—showing where routine logins fall short and which safeguard stops the chain.",
     technicalSummary:
       "Tradecraft & Architecture: Reconstructs three multi-stage intrusion chains—OAuth consent phishing (MITRE ATT&CK T1528 / T1114.002), indirect prompt injection against enterprise copilots (MITRE ATLAS AML.T0051.001 / OWASP LLM01), and help-desk MFA reset social engineering (T1621 / T1098). Built on a stateful timeline engine pairing node-graph blast radius with live-style Entra ID JSON breach telemetry.",
     plainTakeaway:
-      "Aligns executives and defenders on the same attack timeline in under two minutes, connecting real business risk directly to the controls that stop repeat intrusions.",
+      "Puts leaders and defenders on the same attack timeline, linking business impact directly to the controls that interrupt repeat intrusions.",
     technicalTakeaway:
       "Bridges executive threat intelligence with SOC execution by pairing each intrusion stage with raw log artifacts, Continuous Access Evaluation (CAE) containment controls, and copy-ready KQL hunt queries.",
     activeThreatContext:
@@ -236,7 +236,7 @@ export const PORTFOLIO_PROJECTS: ProjectOverview[] = [
       "Copy-Ready Detection Queries",
     ],
     href: "/projects/nightwatch",
-    ctaLabel: "Launch NIGHTWATCH Replay",
+    ctaLabel: "Inspect Study 03",
     repoHref: "https://github.com/iambrucedavis",
   },
 ];
