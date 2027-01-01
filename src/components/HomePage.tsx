@@ -18,7 +18,6 @@ import {
   Play,
 } from "lucide-react";
 import {
-  EXPERIENCE_HIGHLIGHTS,
   SITE_PROFILE,
   THREAT_BRIEFS,
 } from "@/data/site";
@@ -40,6 +39,22 @@ const ExhibitMesh3D = dynamic(
   () =>
     import("./ExhibitMesh3D").then((m) => ({
       default: m.ExhibitMesh3D,
+    })),
+  { ssr: false }
+);
+
+const AttackWireStage3D = dynamic(
+  () =>
+    import("./AttackWireStage3D").then((m) => ({
+      default: m.AttackWireStage3D,
+    })),
+  { ssr: false }
+);
+
+const TrackRecordStage3D = dynamic(
+  () =>
+    import("./TrackRecordStage3D").then((m) => ({
+      default: m.TrackRecordStage3D,
     })),
   { ssr: false }
 );
@@ -146,53 +161,6 @@ const EXHIBITS: ExhibitConfig[] = [
   },
 ];
 
-const ATTACK_WIRE_STAGES = [
-  {
-    step: "01 · ENTRY",
-    plainTitle: "One Click or Shadow App",
-    techTitle: "Consent Phish / Shadow AI",
-    subPlain: "Fake Helper App · Unvetted AI",
-    subTech: "T1528 OAuth · Unvetted SaaS",
-    color: "#FF4D6A",
-    href: "/projects/nightwatch?campaign=pulse-01-oauth-trap",
-    offset: "24px",
-    zStep: "4px",
-  },
-  {
-    step: "02 · ESCALATION",
-    plainTitle: "Over-Trusted Bot Key",
-    techTitle: "Wildcard Token Sprawl",
-    subPlain: "Quiet Token · Full Inbox",
-    subTech: "Mail.ReadWrite · MCP fs:*",
-    color: "#F5B82E",
-    href: "/projects/glassbox",
-    offset: "36px",
-    zStep: "14px",
-  },
-  {
-    step: "03 · BLAST RADIUS",
-    plainTitle: "Silent Data Leak",
-    techTitle: "Graph API / Model Egress",
-    subPlain: "Emails · Calls · AI Training",
-    subTech: "External ASN · Offshore LLM",
-    color: "#56B4FF",
-    href: "/projects/shadowvet?vendor=v-01-notepulse",
-    offset: "48px",
-    zStep: "24px",
-  },
-  {
-    step: "04 · CONTAINMENT",
-    plainTitle: "Exact Fix & Stop Rule",
-    techTitle: "Least-Privilege Diff & KQL",
-    subPlain: "Revoke Token · Scope Bot",
-    subTech: "RFC 8693 · CAE · KQL Hunt",
-    color: "#34D399",
-    href: "/projects/glassbox",
-    offset: "60px",
-    zStep: "34px",
-  },
-] as const;
-
 export function HomePage() {
   const { lens, setLens, theme } = usePortfolio();
   const isDark = theme === "dark";
@@ -210,7 +178,6 @@ export function HomePage() {
   });
   const [isDesktop, setIsDesktop] = useState<boolean>(false);
   const [briefsOpen, setBriefsOpen] = useState<boolean>(false);
-  const [activeOrgIdx, setActiveOrgIdx] = useState<number>(0);
   const [copiedEmail, setCopiedEmail] = useState<boolean>(false);
   const [tourOpen, setTourOpen] = useState<boolean>(false);
 
@@ -279,9 +246,6 @@ export function HomePage() {
     setCopiedEmail(true);
     window.setTimeout(() => setCopiedEmail(false), 2400);
   };
-
-  const activeOrg =
-    EXPERIENCE_HIGHLIGHTS[activeOrgIdx] ?? EXPERIENCE_HIGHLIGHTS[0];
 
   return (
     <div
@@ -882,8 +846,7 @@ export function HomePage() {
         </section>
 
         {/* ================================================================
-            BAND 02: SCROLL-DRIVEN 3D ATTACK WIRE CONSOLE
-            (Replaces the About Essay, Workflow Prose Cards & Brief Walls!)
+            BAND 02: LIVE 3D INTERACTIVE ATTACK WIRE SIMULATOR
             ================================================================ */}
         <section
           id="briefs"
@@ -894,15 +857,15 @@ export function HomePage() {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div className="space-y-1">
                 <p className="font-mono text-[11px] font-bold tracking-[0.12em] uppercase text-[var(--crimson-bright)]">
-                  02 · Visual Attack Wire
+                  02 · Live 3D Attack Wire Simulator
                 </p>
                 <h2
                   id="wire-heading"
                   className="font-display font-bold text-xl sm:text-2xl tracking-[-0.02em] text-[var(--ink)]"
                 >
                   {lens === "plain"
-                    ? "How modern breaches move — click any node to test it"
-                    : "Intrusion lifecycle — click any node to inspect telemetry"}
+                    ? "Watch a breach move in 3D — then cut the wire"
+                    : "Interactive 3D intrusion graph — click nodes or engage containment"}
                 </h2>
               </div>
 
@@ -925,86 +888,11 @@ export function HomePage() {
               </button>
             </div>
 
-            {/* 4 Tilted Console Modules Connected by Continuous Luminous Signal Trace */}
-            <div className="wire-console-scene relative">
-              {/* Continuous Desktop Glowing Signal Wire Behind Modules */}
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 1200 12"
-                preserveAspectRatio="none"
-                className="pointer-events-none hidden lg:block absolute left-6 right-6 top-1/2 -translate-y-1/2 h-3 w-[calc(100%-3rem)]"
-              >
-                <defs>
-                  <linearGradient id="attackWireGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#FF4D6A" />
-                    <stop offset="35%" stopColor="#F5B82E" />
-                    <stop offset="68%" stopColor="#56B4FF" />
-                    <stop offset="100%" stopColor="#34D399" />
-                  </linearGradient>
-                </defs>
-                <line
-                  x1="0"
-                  y1="6"
-                  x2="1200"
-                  y2="6"
-                  stroke="url(#attackWireGrad)"
-                  strokeWidth="2.5"
-                  strokeDasharray="7 5"
-                />
-              </svg>
-
-              <ol className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {ATTACK_WIRE_STAGES.map((node) => (
-                  <li key={node.step}>
-                    <Link
-                      href={node.href}
-                      className={`wire-console-card group flex h-full flex-col justify-between rounded-[4px] border p-4 sm:p-5 transition-all hover:-translate-y-1 ${
-                        isDark
-                          ? "bg-gradient-to-b from-[#1A1F2D] to-[#10131C] shadow-[0_14px_28px_-6px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.16)]"
-                          : "bg-white shadow-[0_10px_24px_-12px_rgba(15,23,42,0.14)]"
-                      }`}
-                      style={
-                        {
-                          borderColor: `${node.color}88`,
-                          "--wire-offset": node.offset,
-                          "--wire-z": node.zStep,
-                        } as React.CSSProperties
-                      }
-                    >
-                      <div className="space-y-1.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-2 font-mono text-[10.5px] font-bold tracking-[0.09em] uppercase">
-                            <span
-                              className="h-2 w-2 rounded-full shrink-0"
-                              style={{
-                                backgroundColor: node.color,
-                                boxShadow: `0 0 8px ${node.color}`,
-                              }}
-                              aria-hidden="true"
-                            />
-                            <span style={{ color: isDark ? node.color : "var(--ink)" }}>
-                              {node.step}
-                            </span>
-                          </span>
-                          <ArrowUpRight
-                            className="h-3.5 w-3.5 text-[var(--muted)] group-hover:text-[var(--ink)] transition-colors"
-                            aria-hidden="true"
-                          />
-                        </div>
-
-                        <h3 className="font-display font-bold text-base sm:text-lg text-[var(--ink)]">
-                          {lens === "plain" ? node.plainTitle : node.techTitle}
-                        </h3>
-                      </div>
-
-                      <p className="mt-2 font-mono text-[11px] text-[var(--muted)]">
-                        {lens === "plain" ? node.subPlain : node.subTech}
-                      </p>
-                    </Link>
-                  </li>
-                ))}
-              </ol>
-            </div>
+            <AttackWireStage3D
+              theme={theme}
+              lens={lens}
+              reducedMotion={effectiveReducedMotion}
+            />
 
             {/* On-Demand Compact Field Notes (Hidden by Default to Keep Page Visual-First!) */}
             {briefsOpen && (
@@ -1048,7 +936,7 @@ export function HomePage() {
         </section>
 
         {/* ================================================================
-            BAND 03: SCULPTED PROVENANCE PLAQUES & DIRECT CONTACT
+            BAND 03: LIVE 3D ENTERPRISE TRACK RECORD MONUMENTS & CONTACT DECK
             ================================================================ */}
         <section
           id="experience"
@@ -1056,160 +944,109 @@ export function HomePage() {
           className="py-11 sm:py-14 bg-[var(--bg)]"
         >
           <div className="mx-auto max-w-[1320px] px-4 sm:px-8 space-y-6">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              {/* 3 Interactive Metallic Provenance Plaques */}
-              <div className="space-y-3 flex-1">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2
-                    id="experience-heading"
-                    className="font-mono text-[11px] font-bold tracking-[0.12em] uppercase text-[var(--crimson-bright)]"
-                  >
-                    03 · 15+ Years Enterprise Track Record
-                  </h2>
-                  <span className="font-mono text-[11px] font-semibold text-[var(--muted)]">
-                    PMP · ISC2 CC · Charlotte, NC &amp; Remote
-                  </span>
-                </div>
-
-                <div
-                  role="tablist"
-                  aria-label="Enterprise experience plaques"
-                  className="grid grid-cols-1 sm:grid-cols-3 gap-3"
-                >
-                  {EXPERIENCE_HIGHLIGHTS.map((org, idx) => {
-                    const active = idx === activeOrgIdx;
-                    const dotCol =
-                      idx === 0
-                        ? "#FF4D6A"
-                        : idx === 1
-                          ? "#F5B82E"
-                          : "#34D399";
-                    const shortRole =
-                      idx === 0
-                        ? "Vault & IAM Governance"
-                        : idx === 1
-                          ? "Security Testing & Rollouts"
-                          : "Global Login Operations";
-                    return (
-                      <button
-                        key={org.org}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        onClick={() => setActiveOrgIdx(idx)}
-                        className={`text-left rounded-[3px] border px-4 py-3.5 transition-all cursor-pointer ${
-                          isDark
-                            ? active
-                              ? "border-[var(--crimson)] bg-gradient-to-b from-[#1E2333] to-[#121621] shadow-[0_12px_24px_-6px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.2)]"
-                              : "border-white/14 bg-gradient-to-b from-[#161A26] to-[#0E1119] hover:border-white/30"
-                            : active
-                              ? "border-[var(--crimson)] bg-white shadow-md"
-                              : "border-slate-300 bg-[var(--card)] hover:border-slate-400"
-                        }`}
-                      >
-                        <div className="flex items-center gap-2">
-                          <span
-                            className="h-2 w-2 rounded-full shrink-0"
-                            style={{ backgroundColor: dotCol }}
-                            aria-hidden="true"
-                          />
-                          <span className="font-display font-bold text-sm tracking-[0.04em] uppercase text-[var(--ink)]">
-                            {org.org}
-                          </span>
-                        </div>
-                        <div className="mt-1 font-mono text-[11px] text-[var(--muted)]">
-                          {shortRole}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Single Crisp Impact Line for Active Plaque */}
-                <p
-                  key={`${activeOrg.org}-${lens}`}
-                  className="lens-animate text-sm leading-[1.6] text-[var(--ink-body)] max-w-[78ch]"
-                >
-                  <strong className="font-semibold text-[var(--ink)]">
-                    {activeOrg.org}:{" "}
-                  </strong>
-                  {lens === "plain"
-                    ? activeOrg.plainCtiRelevance
-                    : activeOrg.technicalCtiRelevance}
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+              <div className="space-y-1">
+                <p className="font-mono text-[11px] font-bold tracking-[0.12em] uppercase text-[var(--crimson-bright)]">
+                  03 · Interactive 3D Enterprise Track Record
                 </p>
+                <h2
+                  id="experience-heading"
+                  className="font-display font-bold text-xl sm:text-2xl tracking-[-0.02em] text-[var(--ink)]"
+                >
+                  {lens === "plain"
+                    ? "15+ years securing accounts at Fortune 100 scale"
+                    : "Enterprise IAM, Vault & Delivery Provenance"}
+                </h2>
+              </div>
+              <span className="font-mono text-[11px] font-semibold text-[var(--muted)]">
+                Charlotte, NC &amp; Remote · Open to CTI &amp; AI Risk Roles
+              </span>
+            </div>
+
+            <TrackRecordStage3D
+              theme={theme}
+              lens={lens}
+              reducedMotion={effectiveReducedMotion}
+            />
+
+            {/* Sleek Sculpted Direct Contact & Resume Bar */}
+            <div
+              id="contact"
+              className={`rounded-[4px] border p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
+                isDark
+                  ? "border-white/15 bg-gradient-to-r from-[#141824] via-[#10131C] to-[#141824] shadow-[0_14px_32px_-10px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.14)]"
+                  : "border-slate-300 bg-white shadow-sm"
+              }`}
+            >
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.85)]" aria-hidden="true" />
+                <span className="font-display font-bold text-base sm:text-lg text-[var(--ink)]">
+                  Walk through a live exhibit or discuss a role
+                </span>
+                <a
+                  href={`mailto:${SITE_PROFILE.email}`}
+                  className="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--ink-body)] hover:border-[var(--crimson)] hover:text-[var(--crimson-bright)] transition-colors"
+                >
+                  <Mail className="h-3.5 w-3.5 text-[var(--crimson-bright)]" aria-hidden="true" />
+                  <span>{SITE_PROFILE.email}</span>
+                </a>
               </div>
 
-              {/* Direct Resume & Email Actions */}
-              <div
-                id="contact"
-                className="flex flex-col gap-2.5 lg:w-[340px] shrink-0"
-              >
-                <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5">
-                  <a
-                    href={SITE_PROFILE.resumePath}
-                    download="Bruce-Eric-Davis-Resume.pdf"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="primary-cta inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 px-5 font-mono text-xs font-bold tracking-[0.08em] uppercase shadow-[0_10px_24px_-4px_rgba(200,16,46,0.45)]"
-                  >
-                    <FileDown className="h-4 w-4" aria-hidden="true" />
-                    <span>Download Resume (PDF)</span>
-                  </a>
+              <div className="flex flex-wrap lg:flex-nowrap items-center gap-2.5 shrink-0">
+                <a
+                  href={SITE_PROFILE.resumePath}
+                  download="Bruce-Eric-Davis-Resume.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="primary-cta inline-flex min-h-[44px] items-center justify-center gap-2 px-4 font-mono text-xs font-bold tracking-[0.07em] uppercase whitespace-nowrap shadow-[0_10px_24px_-4px_rgba(200,16,46,0.45)]"
+                >
+                  <FileDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Resume (PDF)</span>
+                </a>
 
-                  <button
-                    type="button"
-                    onClick={handleCopyEmail}
-                    className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)] px-4 font-mono text-xs font-bold tracking-[0.07em] uppercase text-[var(--ink)] hover:border-[var(--crimson)] cursor-pointer transition-colors"
-                  >
-                    {copiedEmail ? (
-                      <>
-                        <Check
-                          className="h-4 w-4 text-[var(--contained-ink)]"
-                          aria-hidden="true"
-                        />
-                        <span>Email Copied</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-4 w-4" aria-hidden="true" />
-                        <span>Copy Email</span>
-                      </>
-                    )}
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[2px] border border-[var(--border-strong)] bg-[var(--surface)] px-4 font-mono text-xs font-bold tracking-[0.07em] uppercase whitespace-nowrap text-[var(--ink)] hover:border-[var(--crimson)] cursor-pointer transition-colors"
+                >
+                  {copiedEmail ? (
+                    <>
+                      <Check
+                        className="h-4 w-4 text-[var(--contained-ink)] shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>Copy Email</span>
+                    </>
+                  )}
+                </button>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs font-semibold">
-                  <a
-                    href={`mailto:${SITE_PROFILE.email}`}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 font-mono text-[11px] text-[var(--ink-body)] hover:text-[var(--crimson-bright)] transition-colors"
-                  >
-                    <Mail className="h-3.5 w-3.5 text-[var(--crimson-bright)]" aria-hidden="true" />
-                    <span>{SITE_PROFILE.email}</span>
-                  </a>
-                  <div className="flex items-center gap-3 font-mono text-[11px] uppercase">
-                    <a
-                      href={SITE_PROFILE.linkedin}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[var(--muted)] hover:text-[var(--ink)] transition-colors"
-                    >
-                      LinkedIn ↗
-                    </a>
-                    <a
-                      href={SITE_PROFILE.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[var(--muted)] hover:text-[var(--ink)] transition-colors"
-                    >
-                      GitHub ↗
-                    </a>
-                  </div>
-                </div>
-                <div role="status" aria-live="polite" className="sr-only">
-                  {copiedEmail
-                    ? `Copied ${SITE_PROFILE.email} to clipboard.`
-                    : ""}
-                </div>
+                <a
+                  href={SITE_PROFILE.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center px-2.5 font-mono text-xs font-bold uppercase whitespace-nowrap text-[var(--muted)] hover:text-[var(--ink)] transition-colors"
+                >
+                  LinkedIn ↗
+                </a>
+                <a
+                  href={SITE_PROFILE.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center px-2.5 font-mono text-xs font-bold uppercase whitespace-nowrap text-[var(--muted)] hover:text-[var(--ink)] transition-colors"
+                >
+                  GitHub ↗
+                </a>
+              </div>
+
+              <div role="status" aria-live="polite" className="sr-only">
+                {copiedEmail
+                  ? `Copied ${SITE_PROFILE.email} to clipboard.`
+                  : ""}
               </div>
             </div>
           </div>
