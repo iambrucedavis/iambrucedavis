@@ -15,6 +15,7 @@ export interface ProjectOverview {
   technicalSummary: string;
   plainTakeaway: string;
   technicalTakeaway: string;
+  activeThreatContext: string;
   whoItsFor: string;
   builtWith: string[];
   capabilities: string[];
@@ -84,17 +85,17 @@ export const SITE_PROFILE = {
   glassboxLiveUrl: "https://glassbox.iambrucedavis.com",
   resumePath: "/resume.pdf",
   credentials: ["PMP", "ISC2 CC", "15+ Yrs Enterprise Security"],
-  heroEyebrow: "CYBER THREAT INTELLIGENCE ANALYST · CHARLOTTE, NC",
-  plainHeroHeadlineStart: "I build practical tools that show how hackers abuse ",
-  plainHeroHeadlineAccent: "work logins and AI",
-  plainHeroHeadlineEnd: "—and how to stop them.",
-  technicalHeroHeadlineStart: "Exposing how adversaries abuse ",
-  technicalHeroHeadlineAccent: "enterprise identities",
-  technicalHeroHeadlineEnd: " and AI.",
+  heroEyebrow: "CTI · GRC · AI SECURITY · CHARLOTTE, NC",
+  plainHeroHeadlineStart: "Stopping ",
+  plainHeroHeadlineAccent: "stolen logins and unsafe AI",
+  plainHeroHeadlineEnd: " before company data leaks.",
+  technicalHeroHeadlineStart: "Disrupting ",
+  technicalHeroHeadlineAccent: "identity abuse and adversarial AI",
+  technicalHeroHeadlineEnd: " across enterprise clouds.",
   plainHeroSummary:
-    "After 15+ years protecting employee accounts and security systems at Bank of America, Wells Fargo, and Starbucks, I now build homebrewed cyber intelligence tools. They turn hidden account risks and unapproved AI apps into clear fixes that both business leaders and security engineers can act on.",
+    "Bottom line: attackers no longer break in—they abuse trusted employee logins, over-trusted bots, and unapproved AI apps. Backed by 15+ years protecting enterprise accounts at Bank of America, Wells Fargo, and Starbucks, I build interactive threat intelligence and governance tools that turn hidden identity and AI risks into clear security decisions.",
   technicalHeroSummary:
-    "Backed by 15+ years defending enterprise IAM across Bank of America, Wells Fargo, and Starbucks, I investigate OAuth consent phishing, non-human privilege sprawl, and Shadow AI supply-chain risk—translating complex intrusions into detection-ready SOC intelligence and executive risk briefs.",
+    "BLUF: Modern intrusions bypass endpoint controls through delegated OAuth consent phishing, over-privileged Non-Human Identities (NHI), and unvetted Shadow AI agents. Drawing on 15+ years of regulated enterprise IAM and HashiCorp Vault governance at Bank of America, Wells Fargo, and Starbucks, I translate adversary tradecraft into MITRE ATT&CK / ATLAS detections, OWASP LLM guardrails, and NIST AI RMF governance controls.",
   aboutPlain:
     "Most modern cyberattacks do not rely on movie-style viruses. Attackers trick an employee into clicking 'Approve' on a fake helper app, sweet-talk an IT help desk into resetting a login, or hide secret commands inside a document read by an AI assistant. I built every tool on this site myself to make those invisible risks easy to see, test, and fix.",
   aboutTechnical:
@@ -135,8 +136,8 @@ export const PORTFOLIO_PROJECTS: ProjectOverview[] = [
     id: "glassbox",
     index: "01",
     name: "GLASSBOX",
-    shortTitle: "Cloud & AI Permission Exposure Auditor",
-    plainTitle: "Finds Over-Trusted Cloud & AI Accounts",
+    shortTitle: "Non-Human Identity & AI Agent Permission Auditor",
+    plainTitle: "Lock Down Over-Trusted Bots and AI Assistants",
     formatBadge: "LIVE WEB APP + INTERACTIVE DEMO",
     accentVar: "var(--gold)",
     accentTextVar: "var(--gold-ink)",
@@ -145,15 +146,17 @@ export const PORTFOLIO_PROJECTS: ProjectOverview[] = [
     stencilSrc: "/stencils/glassbox-key.png",
     stencilAlt: "",
     plainSummary:
-      "Companies often give automated bots and AI helpers a master key to everything instead of only what they need. GLASSBOX scans those hidden digital keys, explains the danger in plain English, and generates a safer locked-down version.",
+      "Problem: Companies routinely hand automated accounts and AI assistants master-key access to internal email, files, and cloud systems. What it demonstrates: GLASSBOX audits live permission profiles, shows exactly what a hijacked bot could steal, and lets you test a one-click locked-down fix side by side.",
     technicalSummary:
-      "Audits non-human identities, Entra ID service principals, GCP IAM bindings, and MCP tool manifests to uncover wildcard admin access and stale credentials before attackers exploit them.",
+      "Tradecraft & Architecture: Targets adversary abuse of over-privileged Entra ID service principals, primitive GCP IAM roles, and wildcard MCP tool manifests (MITRE ATT&CK T1528 / T1098, MITRE ATLAS AML.T0051, OWASP LLM06 Excessive Agency). Built as a deterministic rule engine that audits Non-Human Identity permission graphs and simulates least-privilege remediation without mutating production tenants.",
     plainTakeaway:
-      "Shows before-and-after permission fixes side by side so teams can lock down risky bots in minutes.",
+      "Cuts simulated account exposure from critical risk (91/100) to safe least-privilege levels (16/100) and generates ready-to-apply governance fixes in minutes instead of weeks.",
     technicalTakeaway:
-      "Maps identity privilege sprawl to MITRE ATT&CK & ATLAS abuse paths with copyable RFC 8693 and least-privilege JSON diffs.",
+      "Maps identity privilege sprawl to concrete exploitation paths and exports copy-ready RFC 8693 downscoped JSON diffs, HashiCorp Vault lease patterns, and human-in-the-loop MCP gates.",
+    activeThreatContext:
+      "Recent cloud breaches increasingly target stolen OAuth tokens and over-privileged machine accounts rather than employee passwords. Auditing bot and AI permissions before an incident closes the quiet backdoors attackers rely on to move across corporate data.",
     whoItsFor: "Cloud Security, IAM Engineers & AI Platform Teams",
-    builtWith: ["Next.js", "TypeScript", "Deterministic Rule Engine", "MITRE ATT&CK / ATLAS"],
+    builtWith: ["Deterministic Rule Engine", "MITRE ATT&CK / ATLAS", "OWASP LLM Top 10", "Next.js / TS"],
     capabilities: [
       "Microsoft Entra ID Audits",
       "AI Tool Manifest Checks",
@@ -170,8 +173,8 @@ export const PORTFOLIO_PROJECTS: ProjectOverview[] = [
     id: "shadowvet",
     index: "02",
     name: "SHADOWVET",
-    shortTitle: "Shadow AI & SaaS Vendor Risk Dossier",
-    plainTitle: "Safety Checker for Unapproved AI Apps",
+    shortTitle: "Shadow AI Vendor Risk & TPRM Scoring Engine",
+    plainTitle: "Vet Unapproved AI Apps Before Company Data Leaks",
     formatBadge: "INTERACTIVE TOOL ON THIS SITE",
     accentVar: "var(--crimson)",
     accentTextVar: "var(--crimson-bright)",
@@ -180,15 +183,17 @@ export const PORTFOLIO_PROJECTS: ProjectOverview[] = [
     stencilSrc: "/stencils/shadowvet-mug.png",
     stencilAlt: "",
     plainSummary:
-      "Employees adopt new AI meeting and writing apps faster than security teams can review them. SHADOWVET scores any AI vendor from 0 to 100, checks whether it trains on company data, and gives a clear Block, Guardrail, or Approve decision.",
+      "Problem: Employees connect unreviewed AI note-takers and writing apps to corporate calendars and inboxes faster than security teams can review them. What it demonstrates: SHADOWVET scores any AI vendor from 0 to 100 across privacy, breach history, and data-sharing red flags, issuing an instant Block, Guardrail, or Approve call—plus a live custom risk calculator.",
     technicalSummary:
-      "Evaluates unvetted AI and SaaS tools before employee OAuth grants leak company data—combining external OSINT posture signals, OAuth blast radius, and Zero-Data-Retention checks into live BLOCK, GUARDRAIL, or APPROVE dossiers.",
+      "Tradecraft & Architecture: Counters unauthorized SaaS/AI data exfiltration and default model-training leakage (MITRE ATT&CK T1528, MITRE ATLAS AML.T0051, OWASP LLM02 Sensitive Information Disclosure & LLM03 Supply Chain). Combines passive OSINT posture signals, OAuth scope blast-radius mapping, and Zero-Data-Retention (ZDR) contract checks into a weighted 5-axis vendor scoring engine.",
     plainTakeaway:
-      "Includes a live calculator where you can toggle risk red flags and export a ready-to-share summary brief.",
+      "Turns slow, ad-hoc third-party AI reviews into repeatable governance decisions and exports an executive summary brief that procurement and legal teams can act on immediately.",
     technicalTakeaway:
-      "Quantifies third-party AI supply-chain exposure across 5 weighted risk axes and exports executive Markdown briefs aligned with NIST AI RMF 1.0.",
+      "Operationalizes NIST AI RMF 1.0 (MAP 4.1) third-party governance with interactive guardrail toggles, deterministic 0–100 risk weighting, and exportable Markdown risk dossiers.",
+    activeThreatContext:
+      "Enterprise teams are connecting unapproved AI note-takers and writing apps to company email and files faster than traditional vendor reviews can keep up. Fast, consistent vendor vetting lets security and governance teams set clear guardrails before sensitive records enter outside training pipelines.",
     whoItsFor: "Security Leaders, Procurement & Risk Analysts",
-    builtWith: ["Next.js", "TypeScript", "NIST AI RMF 1.0 Scoring", "Markdown Export"],
+    builtWith: ["NIST AI RMF 1.0", "OWASP LLM Top 10", "Passive OSINT Scoring", "Markdown Export"],
     capabilities: [
       "Public Security Background Checks",
       "5-Area Risk Breakdown",
@@ -203,8 +208,8 @@ export const PORTFOLIO_PROJECTS: ProjectOverview[] = [
     id: "nightwatch",
     index: "03",
     name: "NIGHTWATCH",
-    shortTitle: "Adversary Attack-Chain Simulator",
-    plainTitle: "Step-by-Step Cyberattack Replay Lab",
+    shortTitle: "Interactive Adversary Attack-Chain & Telemetry Replay",
+    plainTitle: "Replay Real Cloud and AI Breaches Step by Step",
     formatBadge: "INTERACTIVE SIMULATOR ON THIS SITE",
     accentVar: "var(--slate)",
     accentTextVar: "var(--slate-ink)",
@@ -213,15 +218,17 @@ export const PORTFOLIO_PROJECTS: ProjectOverview[] = [
     stencilSrc: "/stencils/nightwatch-lamp.png",
     stencilAlt: "",
     plainSummary:
-      "Watch three real-world cloud and AI cyberattacks unfold in slow motion—from the first trick to data theft to full lockdown. Switch anytime between an everyday explanation and the raw security logs defenders use to catch it.",
+      "Problem: Security reports rarely show how a single deceptive app prompt, help-desk phone call, or hidden document instruction escalates into a full data breach. What it demonstrates: NIGHTWATCH replays three modern corporate attacks along an interactive minute-by-minute timeline—showing where standard logins fail and the exact safeguard that shuts the attacker out.",
     technicalSummary:
-      "Replays modern cloud identity and AI intrusions step by step—from baseline access and MFA bypass to exfiltration and containment—paired with Entra ID telemetry snippets and copyable KQL hunt queries.",
+      "Tradecraft & Architecture: Reconstructs three multi-stage intrusion chains—OAuth consent phishing (MITRE ATT&CK T1528 / T1114.002), indirect prompt injection against enterprise copilots (MITRE ATLAS AML.T0051.001 / OWASP LLM01), and help-desk MFA reset social engineering (T1621 / T1098). Built on a stateful timeline engine pairing node-graph blast radius with live-style Entra ID JSON breach telemetry.",
     plainTakeaway:
-      "Drag a simple timeline slider to see exactly what happened at each minute and which safeguard stops it.",
+      "Aligns executives and defenders on the same attack timeline in under two minutes, connecting real business risk directly to the controls that stop repeat intrusions.",
     technicalTakeaway:
-      "Bridges executive impact narratives with technical MITRE ATT&CK / ATLAS telemetry, raw JSON log evidence, and KQL detection logic.",
+      "Bridges executive threat intelligence with SOC execution by pairing each intrusion stage with raw log artifacts, Continuous Access Evaluation (CAE) containment controls, and copy-ready KQL hunt queries.",
+    activeThreatContext:
+      "During breaking cloud and infrastructure incidents, defenders have minutes—not days—to separate real attack activity from routine login noise. Practicing rapid telemetry triage turns raw alerts into immediate containment decisions that both leadership and analysts can act on.",
     whoItsFor: "SOC Analysts, Executives & Security Awareness",
-    builtWith: ["Next.js", "TypeScript", "Interactive Timeline Engine", "KQL Hunt Library"],
+    builtWith: ["MITRE ATT&CK / ATLAS", "Entra ID Telemetry", "KQL Hunt Library", "Interactive Timeline"],
     capabilities: [
       "3 Real-World Attack Replays",
       "Plain English & Technical Toggle",

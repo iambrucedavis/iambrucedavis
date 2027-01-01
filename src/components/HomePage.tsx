@@ -3,14 +3,15 @@
 import React, { useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowDown,
   ArrowUpRight,
   Check,
   ChevronDown,
+  Clock,
   Copy,
   ExternalLink,
   FileDown,
   Mail,
+  Play,
   ShieldCheck,
 } from "lucide-react";
 import {
@@ -24,17 +25,19 @@ import {
 import { AnimatedStencil } from "./AnimatedStencil";
 import { HeroThreatStage } from "./HeroThreatStage";
 import { usePortfolio } from "./PortfolioContext";
+import { RecruiterTourDialog } from "./RecruiterTourDialog";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 
 type BriefFilter = "ALL" | "CRITICAL" | "ATT&CK" | "ATLAS";
 
 export function HomePage() {
-  const { openContact, lens, setLens } = usePortfolio();
+  const { lens, setLens } = usePortfolio();
   const [briefFilter, setBriefFilter] = useState<BriefFilter>("ALL");
   const [expandedBriefId, setExpandedBriefId] = useState<string | null>(null);
   const [activeOrgIdx, setActiveOrgIdx] = useState<number>(0);
   const [copiedEmail, setCopiedEmail] = useState<boolean>(false);
+  const [tourOpen, setTourOpen] = useState<boolean>(false);
   const orgTabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const filteredBriefs = THREAT_BRIEFS.filter((brief) => {
@@ -105,49 +108,43 @@ export function HomePage() {
           aria-labelledby="hero-heading"
           className="relative border-b border-[var(--border)] tactical-grid overflow-hidden"
         >
-          <div className="relative mx-auto max-w-[1240px] px-4 sm:px-8 py-8 sm:py-14 lg:py-18">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div className="relative mx-auto max-w-[1240px] px-4 sm:px-8 py-5 sm:py-12 lg:py-16">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-center">
               {/* Left 7 Columns */}
-              <div className="lg:col-span-7 space-y-5">
-                {/* Inline Reading-Mode Switcher so visitors on phones & desktops pick Plain English vs Technical immediately */}
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="inline-flex items-center gap-2 rounded-[2px] border border-[var(--crimson-border)] bg-[var(--crimson-soft)] px-3 py-1 font-mono text-xs font-bold tracking-[0.08em] uppercase text-[var(--crimson-bright)]">
+              <div className="lg:col-span-7 space-y-4 sm:space-y-5">
+                {/* Eyebrow + Compact Mobile Reading-Mode Pill (keeps proof & demos above the 390x844 fold) */}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 rounded-[2px] border border-[var(--crimson-border)] bg-[var(--crimson-soft)] px-2.5 sm:px-3 py-1 font-mono text-[11px] sm:text-xs font-bold tracking-[0.07em] uppercase text-[var(--crimson-bright)]">
                     <span>{SITE_PROFILE.heroEyebrow}</span>
                   </span>
-                </div>
 
-                {/* Mobile & Tablet Visible Audience Switcher */}
-                <div className="md:hidden rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)] p-2.5 space-y-2">
-                  <div className="text-xs font-semibold text-[var(--muted)]">
-                    Choose how you want to read this portfolio:
-                  </div>
                   <div
                     role="radiogroup"
                     aria-label="Portfolio reading mode"
-                    className="grid grid-cols-2 gap-2"
+                    className="md:hidden inline-flex items-center rounded-[2px] border border-[var(--border-strong)] bg-[var(--surface)] p-0.5"
                   >
                     <button
                       type="button"
                       role="radio"
                       aria-checked={lens === "plain"}
                       onClick={() => setLens("plain")}
-                      className={`min-h-[44px] rounded-[2px] border px-3 text-xs font-semibold cursor-pointer transition-colors ${
+                      className={`min-h-[36px] rounded-[2px] px-2.5 text-[11px] font-semibold cursor-pointer transition-colors ${
                         lens === "plain"
-                          ? "border-[var(--crimson)] bg-[var(--crimson)] text-white"
-                          : "border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink)]"
+                          ? "bg-[var(--crimson)] text-white"
+                          : "text-[var(--muted)]"
                       }`}
                     >
-                      Plain English
+                      Plain
                     </button>
                     <button
                       type="button"
                       role="radio"
                       aria-checked={lens === "technical"}
                       onClick={() => setLens("technical")}
-                      className={`min-h-[44px] rounded-[2px] border px-3 text-xs font-semibold cursor-pointer transition-colors ${
+                      className={`min-h-[36px] rounded-[2px] px-2.5 text-[11px] font-semibold cursor-pointer transition-colors ${
                         lens === "technical"
-                          ? "border-[var(--crimson)] bg-[var(--crimson)] text-white"
-                          : "border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink)]"
+                          ? "bg-[var(--crimson)] text-white"
+                          : "text-[var(--muted)]"
                       }`}
                     >
                       Technical
@@ -157,7 +154,7 @@ export function HomePage() {
 
                 <h1
                   id="hero-heading"
-                  className="font-display font-bold text-3xl sm:text-5xl lg:text-[3.35rem] leading-[1.06] tracking-[-0.03em] text-[var(--ink)] text-balance"
+                  className="font-display font-bold text-[1.85rem] sm:text-5xl lg:text-[3.35rem] leading-[1.06] tracking-[-0.03em] text-[var(--ink)] text-balance"
                 >
                   {lens === "plain" ? (
                     <>
@@ -178,57 +175,101 @@ export function HomePage() {
                   )}
                 </h1>
 
-                <p className="max-w-[60ch] text-base sm:text-[17px] leading-[1.68] text-[var(--ink-body)]">
+                <p className="max-w-[60ch] text-[15px] sm:text-[17px] leading-[1.6] sm:leading-[1.68] text-[var(--ink-body)]">
                   {lens === "plain"
                     ? SITE_PROFILE.plainHeroSummary
                     : SITE_PROFILE.technicalHeroSummary}
                 </p>
 
-                {/* Primary Actions (All >= 48px touch height) */}
-                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
-                  <a
-                    href="#projects"
+                {/* Primary Above-the-Fold Entry Points (All >= 48px touch height) */}
+                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-0.5">
+                  <Link
+                    href="/projects/glassbox"
                     className="primary-cta inline-flex min-h-[48px] items-center justify-center gap-2 px-5 py-3 text-xs font-semibold tracking-[0.08em] uppercase"
                   >
-                    <span>Explore 3 Interactive Tools</span>
-                    <ArrowDown className="h-4 w-4" aria-hidden="true" />
-                  </a>
+                    <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                    <span>Launch Live Demo</span>
+                  </Link>
 
                   <button
                     type="button"
-                    onClick={openContact}
+                    onClick={() => setTourOpen(true)}
                     className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)] px-5 py-3 text-xs font-semibold tracking-[0.08em] uppercase text-[var(--ink)] hover:border-[var(--crimson)] hover:text-[var(--crimson-bright)] cursor-pointer transition-colors"
                   >
-                    <FileDown className="h-4 w-4" aria-hidden="true" />
-                    <span>Resume &amp; Contact</span>
+                    <Clock className="h-4 w-4 text-[var(--crimson-bright)]" aria-hidden="true" />
+                    <span>10-Second Recruiter Tour</span>
                   </button>
                 </div>
 
-                {/* High-Contrast Enterprise Proof Rail (Wraps Safely on 320px+ Phones) */}
-                <dl className="grid grid-cols-2 sm:grid-cols-3 gap-4 border-t border-[var(--border)] pt-5">
+                {/* Direct 1-Click Exhibit Launcher Bar (0 scrolls + 1 click to all 3 tools) */}
+                <div
+                  aria-label="Direct interactive tool launchers"
+                  className="grid grid-cols-3 gap-2 pt-0.5"
+                >
+                  {[
+                    {
+                      href: "/projects/glassbox",
+                      name: "GLASSBOX",
+                      role: "AI & IAM Audit",
+                      accent: "var(--gold-ink)",
+                    },
+                    {
+                      href: "/projects/shadowvet",
+                      name: "SHADOWVET",
+                      role: "AI GRC / TPRM",
+                      accent: "var(--crimson-bright)",
+                    },
+                    {
+                      href: "/projects/nightwatch",
+                      name: "NIGHTWATCH",
+                      role: "CTI Replay",
+                      accent: "var(--slate-ink)",
+                    },
+                  ].map((tool) => (
+                    <Link
+                      key={tool.name}
+                      href={tool.href}
+                      className="group flex min-h-[48px] flex-col justify-center rounded-[2px] border border-[var(--border)] bg-[var(--card)] px-2.5 sm:px-3 py-2 hover:border-[var(--crimson)] transition-colors"
+                    >
+                      <span className="flex items-center justify-between gap-1 font-mono text-[10.5px] sm:text-[11px] font-bold tracking-[0.05em] uppercase">
+                        <span style={{ color: tool.accent }}>{tool.name}</span>
+                        <ArrowUpRight
+                          className="h-3 w-3 shrink-0 text-[var(--muted)] group-hover:text-[var(--crimson-bright)] transition-colors"
+                          aria-hidden="true"
+                        />
+                      </span>
+                      <span className="mt-0.5 text-[11px] sm:text-xs font-medium text-[var(--ink-body)] truncate">
+                        {tool.role}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+
+                {/* High-Contrast Enterprise Proof Rail (Fits Above 844px Fold on Mobile) */}
+                <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 border-t border-[var(--border)] pt-4">
                   <div>
-                    <dt className="text-xs font-medium text-[var(--muted)]">
+                    <dt className="text-[11px] sm:text-xs font-medium text-[var(--muted)]">
                       Experience
                     </dt>
-                    <dd className="mt-0.5 font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[var(--ink)]">
+                    <dd className="mt-0.5 font-display text-lg sm:text-2xl font-bold tracking-[-0.02em] text-[var(--ink)]">
                       15+ Years
                     </dd>
                   </div>
 
                   <div>
-                    <dt className="text-xs font-medium text-[var(--muted)]">
+                    <dt className="text-[11px] sm:text-xs font-medium text-[var(--muted)]">
                       Certifications
                     </dt>
-                    <dd className="mt-0.5 font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[var(--ink)]">
+                    <dd className="mt-0.5 font-display text-lg sm:text-2xl font-bold tracking-[-0.02em] text-[var(--ink)]">
                       PMP · ISC2 CC
                     </dd>
                   </div>
 
                   <div className="col-span-2 sm:col-span-1">
-                    <dt className="text-xs font-medium text-[var(--muted)]">
+                    <dt className="text-[11px] sm:text-xs font-medium text-[var(--muted)]">
                       Enterprise Background
                     </dt>
-                    <dd className="mt-0.5 font-display text-base sm:text-lg font-bold leading-snug text-[var(--ink)]">
+                    <dd className="mt-0.5 font-display text-sm sm:text-lg font-bold leading-snug text-[var(--ink)]">
                       Bank of America, Wells Fargo &amp; Starbucks
                     </dd>
                   </div>
@@ -352,6 +393,21 @@ export function HomePage() {
                               ? project.plainTakeaway
                               : project.technicalTakeaway}
                           </p>
+
+                          {/* Subtle Scannable Active Threat Context Callout */}
+                          <div className="rounded-[2px] border border-[var(--border)] bg-[var(--bg-recessed)] px-3.5 py-2.5 space-y-1.5">
+                            <div className="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)] px-2 py-0.5 font-mono text-[10.5px] font-bold tracking-[0.07em] uppercase text-[var(--ink)]">
+                              <span
+                                className="h-1.5 w-1.5 rounded-full shrink-0"
+                                style={{ backgroundColor: project.accentVar }}
+                                aria-hidden="true"
+                              />
+                              <span>Why This Matters Now</span>
+                            </div>
+                            <p className="text-xs sm:text-[13px] leading-[1.6] text-[var(--ink-body)]">
+                              {project.activeThreatContext}
+                            </p>
+                          </div>
 
                           {/* Portfolio Metadata: Audience + Built With */}
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 text-xs">
@@ -902,6 +958,10 @@ export function HomePage() {
       </main>
 
       <SiteFooter />
+      <RecruiterTourDialog
+        open={tourOpen}
+        onClose={() => setTourOpen(false)}
+      />
     </div>
   );
 }
