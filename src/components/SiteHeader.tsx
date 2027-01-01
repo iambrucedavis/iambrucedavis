@@ -8,10 +8,9 @@ import { SITE_PROFILE } from "@/data/site";
 import { usePortfolio } from "./PortfolioContext";
 
 const NAV_LINKS = [
-  { label: "Projects", href: "/#projects", matchPrefix: "/projects" },
-  { label: "About", href: "/#about", matchPrefix: "/about" },
-  { label: "Threat Briefs", href: "/#briefs", matchPrefix: "/briefs" },
-  { label: "Experience", href: "/#experience", matchPrefix: "/experience" },
+  { label: "3D Exhibits", href: "/#projects", matchPrefix: "/projects" },
+  { label: "Attack Wire", href: "/#briefs", matchPrefix: "/briefs" },
+  { label: "Track Record", href: "/#experience", matchPrefix: "/experience" },
 ] as const;
 
 export function SiteHeader() {

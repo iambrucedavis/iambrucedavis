@@ -501,6 +501,78 @@ dialog.stage-dossier-dialog[open]:where(:not([data-closing])) {
   }
 }
 
+/* ==========================================================================
+   3D Evidence Wall Parallax & Scroll-Driven Depth System
+   ========================================================================== */
+.evidence-alcove-scene {
+  perspective: 1380px;
+  perspective-origin: 50% 44%;
+}
+
+.evidence-monolith {
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease;
+}
+
+.evidence-z-well {
+  transform-style: preserve-3d;
+  transform: translateZ(16px);
+}
+
+.evidence-z-print {
+  transform: translateZ(34px);
+}
+
+.evidence-z-tape {
+  transform: translateZ(42px);
+}
+
+.evidence-z-stamp {
+  transform: translateZ(58px);
+}
+
+.evidence-z-telemetry {
+  transform: translateZ(20px);
+}
+
+/* 3D Console Attack Wire Rail (Progressive Scroll-Driven Parallax) */
+.wire-console-scene {
+  perspective: 1120px;
+}
+
+.wire-console-card {
+  transform-style: preserve-3d;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease,
+    box-shadow 240ms ease;
+}
+
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @keyframes wireConsoleRise {
+    from {
+      opacity: 0.45;
+      transform: translateY(var(--wire-offset, 32px)) rotateX(16deg) translateZ(0px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0px) rotateX(6deg) translateZ(var(--wire-z, 12px));
+    }
+  }
+
+  .wire-console-scene {
+    view-timeline: --wire-rail;
+  }
+
+  .wire-console-card {
+    animation: wireConsoleRise linear both;
+    animation-timeline: --wire-rail;
+    animation-range: entry 8% cover 38%;
+  }
+}
+
 /* Reduced Motion Preference (WCAG 2.3.3) */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -510,5 +582,19 @@ dialog.stage-dossier-dialog[open]:where(:not([data-closing])) {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .wire-console-card {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .evidence-monolith,
+  .evidence-z-well,
+  .evidence-z-print,
+  .evidence-z-tape,
+  .evidence-z-stamp,
+  .evidence-z-telemetry {
+    transform: none !important;
   }
 }

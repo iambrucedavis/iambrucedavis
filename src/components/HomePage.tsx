@@ -1,78 +1,271 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowUpRight,
   BookOpen,
+  Box,
   Check,
   ChevronDown,
   Copy,
-  ExternalLink,
   FileDown,
+  Layers,
   Mail,
-  ShieldCheck,
+  Pause,
+  Play,
 } from "lucide-react";
 import {
-  CTI_CAPABILITY_GROUPS,
   EXPERIENCE_HIGHLIGHTS,
-  PORTFOLIO_PROJECTS,
   SITE_PROFILE,
   THREAT_BRIEFS,
-  WORKFLOW_STEPS,
 } from "@/data/site";
-import { AnimatedStencil } from "./AnimatedStencil";
-import { HeroThreatStage } from "./HeroThreatStage";
 import { usePortfolio } from "./PortfolioContext";
 import { RecruiterTourDialog } from "./RecruiterTourDialog";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
+import type { ExhibitVariant } from "./ExhibitMesh3D";
 
-type BriefFilter = "ALL" | "CRITICAL" | "ATT&CK" | "ATLAS";
+const EvidenceWallCanvas3D = dynamic(
+  () =>
+    import("./EvidenceWallCanvas3D").then((m) => ({
+      default: m.EvidenceWallCanvas3D,
+    })),
+  { ssr: false }
+);
+
+const ExhibitMesh3D = dynamic(
+  () =>
+    import("./ExhibitMesh3D").then((m) => ({
+      default: m.ExhibitMesh3D,
+    })),
+  { ssr: false }
+);
+
+interface ExhibitConfig {
+  id: ExhibitVariant;
+  index: string;
+  name: string;
+  href: string;
+  accentHex: string;
+  accentDarkBg: string;
+  accentLightBg: string;
+  tagPlain: string;
+  tagTech: string;
+  subPlain: string;
+  subTech: string;
+  titlePlain: string;
+  titleTech: string;
+  captionPlain: string;
+  captionTech: string;
+  stencilSrc: string;
+  elevated: boolean;
+  baseRotateY: number;
+  baseTranslateZ: number;
+  printTilt: number;
+  ghostTilt: number;
+}
+
+const EXHIBITS: ExhibitConfig[] = [
+  {
+    id: "glassbox",
+    index: "01",
+    name: "GLASSBOX",
+    href: "/projects/glassbox",
+    accentHex: "#F5B82E",
+    accentDarkBg: "#2A1F06",
+    accentLightBg: "#FEF3C7",
+    tagPlain: "91 → 16",
+    tagTech: "91 → 16 DIFF",
+    subPlain: "EXPOSURE DROP",
+    subTech: "NHI & MCP AUDIT",
+    titlePlain: "Bot & AI Key Audit",
+    titleTech: "Non-Human Identity Audit",
+    captionPlain:
+      "Trace what a hijacked AI bot can reach, then cut wildcard access down to size.",
+    captionTech:
+      "Inspect Entra ID service principals & MCP manifests with copy-ready RFC 8693 diffs.",
+    stencilSrc: "/stencils/glassbox-key.png",
+    elevated: false,
+    baseRotateY: 13,
+    baseTranslateZ: 0,
+    printTilt: -1.4,
+    ghostTilt: 2.3,
+  },
+  {
+    id: "shadowvet",
+    index: "02",
+    name: "SHADOWVET",
+    href: "/projects/shadowvet",
+    accentHex: "#FF4D6A",
+    accentDarkBg: "#330B14",
+    accentLightBg: "#FDECEE",
+    tagPlain: "84 · BLOCK",
+    tagTech: "RISK 84 · BLOCK",
+    subPlain: "FEATURED EXHIBIT",
+    subTech: "NIST AI RMF 1.0",
+    titlePlain: "Shadow AI Scorer",
+    titleTech: "Shadow AI Vendor TPRM",
+    captionPlain:
+      "Vet unapproved AI note-takers before private meetings train outside models.",
+    captionTech:
+      "Weighted 5-axis OSINT, OAuth blast-radius, and Zero-Data-Retention scoring engine.",
+    stencilSrc: "/stencils/shadowvet-mug.png",
+    elevated: true,
+    baseRotateY: 0,
+    baseTranslateZ: 44,
+    printTilt: 0.9,
+    ghostTilt: -2.4,
+  },
+  {
+    id: "nightwatch",
+    index: "03",
+    name: "NIGHTWATCH",
+    href: "/projects/nightwatch",
+    accentHex: "#56B4FF",
+    accentDarkBg: "#0A1E33",
+    accentLightBg: "#DBEAFE",
+    tagPlain: "04:12 STOP",
+    tagTech: "3 REPLAYS · KQL",
+    subPlain: "3 LIVE REPLAYS",
+    subTech: "ATT&CK / ATLAS",
+    titlePlain: "Breach Timeline",
+    titleTech: "Attack-Chain Replay",
+    captionPlain:
+      "Follow real cloud intrusions minute by minute, then flip the control that breaks the chain.",
+    captionTech:
+      "Multi-stage Entra ID breach telemetry paired with CAE revocation and hunt queries.",
+    stencilSrc: "/stencils/nightwatch-lamp.png",
+    elevated: false,
+    baseRotateY: -13,
+    baseTranslateZ: 0,
+    printTilt: 1.4,
+    ghostTilt: -2.1,
+  },
+];
+
+const ATTACK_WIRE_STAGES = [
+  {
+    step: "01 · ENTRY",
+    plainTitle: "One Click or Shadow App",
+    techTitle: "Consent Phish / Shadow AI",
+    subPlain: "Fake Helper App · Unvetted AI",
+    subTech: "T1528 OAuth · Unvetted SaaS",
+    color: "#FF4D6A",
+    href: "/projects/nightwatch?campaign=pulse-01-oauth-trap",
+    offset: "24px",
+    zStep: "4px",
+  },
+  {
+    step: "02 · ESCALATION",
+    plainTitle: "Over-Trusted Bot Key",
+    techTitle: "Wildcard Token Sprawl",
+    subPlain: "Quiet Token · Full Inbox",
+    subTech: "Mail.ReadWrite · MCP fs:*",
+    color: "#F5B82E",
+    href: "/projects/glassbox",
+    offset: "36px",
+    zStep: "14px",
+  },
+  {
+    step: "03 · BLAST RADIUS",
+    plainTitle: "Silent Data Leak",
+    techTitle: "Graph API / Model Egress",
+    subPlain: "Emails · Calls · AI Training",
+    subTech: "External ASN · Offshore LLM",
+    color: "#56B4FF",
+    href: "/projects/shadowvet?vendor=v-01-notepulse",
+    offset: "48px",
+    zStep: "24px",
+  },
+  {
+    step: "04 · CONTAINMENT",
+    plainTitle: "Exact Fix & Stop Rule",
+    techTitle: "Least-Privilege Diff & KQL",
+    subPlain: "Revoke Token · Scope Bot",
+    subTech: "RFC 8693 · CAE · KQL Hunt",
+    color: "#34D399",
+    href: "/projects/glassbox",
+    offset: "60px",
+    zStep: "34px",
+  },
+] as const;
 
 export function HomePage() {
-  const { lens, setLens } = usePortfolio();
-  const [briefFilter, setBriefFilter] = useState<BriefFilter>("ALL");
-  const [expandedBriefId, setExpandedBriefId] = useState<string | null>(null);
+  const { lens, setLens, theme } = usePortfolio();
+  const isDark = theme === "dark";
+
+  const [displayMode, setDisplayMode] = useState<"stencils" | "meshes">(
+    "stencils"
+  );
+  const [parallaxEnabled, setParallaxEnabled] = useState<boolean>(true);
+  const [prefersReducedMotion, setPrefersReducedMotion] =
+    useState<boolean>(false);
+  const [activeWing, setActiveWing] = useState<number | null>(null);
+  const [pointerUi, setPointerUi] = useState<{ x: number; y: number }>({
+    x: 0,
+    y: 0,
+  });
+  const [isDesktop, setIsDesktop] = useState<boolean>(false);
+  const [briefsOpen, setBriefsOpen] = useState<boolean>(false);
   const [activeOrgIdx, setActiveOrgIdx] = useState<number>(0);
   const [copiedEmail, setCopiedEmail] = useState<boolean>(false);
   const [tourOpen, setTourOpen] = useState<boolean>(false);
-  const orgTabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const filteredBriefs = THREAT_BRIEFS.filter((brief) => {
-    if (briefFilter === "ALL") return true;
-    if (briefFilter === "CRITICAL") return brief.severity === "CRITICAL";
-    return brief.frameworks.some((fw) =>
-      fw.toUpperCase().includes(briefFilter)
-    );
-  });
+  const stageSectionRef = useRef<HTMLElement>(null);
+  const pointerRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const scrollProgressRef = useRef<number>(0);
 
-  const activeExperience =
-    EXPERIENCE_HIGHLIGHTS[activeOrgIdx] ?? EXPERIENCE_HIGHLIGHTS[0];
+  useEffect(() => {
+    const mqMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mqDesk = window.matchMedia("(min-width: 1024px)");
 
-  const handleOrgKeyDown = (
-    e: React.KeyboardEvent<HTMLButtonElement>,
-    idx: number
-  ) => {
-    const count = EXPERIENCE_HIGHLIGHTS.length;
-    let nextIdx = idx;
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-      nextIdx = (idx + 1) % count;
-    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-      nextIdx = (idx - 1 + count) % count;
-    } else if (e.key === "Home") {
-      nextIdx = 0;
-    } else if (e.key === "End") {
-      nextIdx = count - 1;
-    } else {
-      return;
-    }
-    e.preventDefault();
-    setActiveOrgIdx(nextIdx);
-    orgTabRefs.current[nextIdx]?.focus();
+    const sync = () => {
+      setPrefersReducedMotion(mqMotion.matches);
+      setIsDesktop(mqDesk.matches);
+    };
+    sync();
+
+    mqMotion.addEventListener("change", sync);
+    mqDesk.addEventListener("change", sync);
+
+    const onScroll = () => {
+      const el = stageSectionRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const raw = Math.max(0, Math.min(1, -rect.top / Math.max(1, rect.height)));
+      scrollProgressRef.current = raw;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    return () => {
+      mqMotion.removeEventListener("change", sync);
+      mqDesk.removeEventListener("change", sync);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
+  const effectiveReducedMotion = prefersReducedMotion || !parallaxEnabled;
+
+  const handleStagePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType === "touch" || effectiveReducedMotion) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
+    const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
+    pointerRef.current = { x: nx, y: ny };
+    setPointerUi({ x: nx, y: ny });
   };
 
-  const handleCopyEmailInline = async () => {
+  const handleStagePointerLeave = () => {
+    pointerRef.current = { x: 0, y: 0 };
+    setPointerUi({ x: 0, y: 0 });
+    setActiveWing(null);
+  };
+
+  const handleCopyEmail = async () => {
     try {
       await navigator.clipboard.writeText(SITE_PROFILE.email);
     } catch {
@@ -87,12 +280,8 @@ export function HomePage() {
     window.setTimeout(() => setCopiedEmail(false), 2400);
   };
 
-  const filterLabels: { id: BriefFilter; plain: string; technical: string }[] = [
-    { id: "ALL", plain: "All Topics", technical: "All Briefs" },
-    { id: "CRITICAL", plain: "Highest Risk", technical: "Critical Only" },
-    { id: "ATT&CK", plain: "Account Attacks", technical: "MITRE ATT&CK" },
-    { id: "ATLAS", plain: "AI Attacks", technical: "MITRE ATLAS" },
-  ];
+  const activeOrg =
+    EXPERIENCE_HIGHLIGHTS[activeOrgIdx] ?? EXPERIENCE_HIGHLIGHTS[0];
 
   return (
     <div
@@ -102,25 +291,68 @@ export function HomePage() {
       <SiteHeader />
 
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
-        {/* HERO SECTION */}
+        {/* ================================================================
+            BAND 01: 3D PARALLAX EVIDENCE STAGE (LIVE WEBGL + CURVED ALCOVE)
+            ================================================================ */}
         <section
+          id="projects"
+          ref={stageSectionRef}
           aria-labelledby="hero-heading"
-          className="relative border-b border-[var(--border)] tactical-grid overflow-hidden"
+          onPointerMove={handleStagePointerMove}
+          onPointerLeave={handleStagePointerLeave}
+          className="relative overflow-hidden border-b border-[var(--border)]"
         >
-          <div className="relative mx-auto max-w-[1240px] px-4 sm:px-8 py-5 sm:py-12 lg:py-16">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-center">
-              {/* Left 7 Columns */}
-              <div className="lg:col-span-7 space-y-4 sm:space-y-5">
-                {/* Eyebrow + Compact Mobile Reading-Mode Pill (keeps proof & demos above the 390x844 fold) */}
+          {/* Full-Bleed Live WebGL GLSL Volumetric Spotlights + OpenGL Floor + 3D Parallax Particles */}
+          <EvidenceWallCanvas3D
+            theme={theme}
+            activeWing={activeWing}
+            pointerRef={pointerRef}
+            scrollProgressRef={scrollProgressRef}
+            reducedMotion={effectiveReducedMotion}
+          />
+
+          {/* Subtle Giant Architectural Watermark Numerals Behind the Triptych */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none hidden lg:flex absolute inset-x-0 top-[148px] justify-center select-none overflow-hidden"
+            style={{
+              transform: effectiveReducedMotion
+                ? undefined
+                : `translate3d(${pointerUi.x * -24}px, ${pointerUi.y * -14}px, 0)`,
+              transition: "transform 240ms ease-out",
+            }}
+          >
+            <span
+              className={`font-display font-bold text-[14.5rem] leading-none tracking-[-0.04em] whitespace-nowrap ${
+                isDark ? "text-white/[0.032]" : "text-slate-900/[0.045]"
+              }`}
+            >
+              01 &nbsp; 02 &nbsp; 03
+            </span>
+          </div>
+
+          <div className="relative z-10 mx-auto max-w-[1320px] px-4 sm:px-8 pt-6 pb-8 sm:pt-9 sm:pb-12 space-y-6 lg:space-y-8">
+            {/* Compact Top Thesis Band + Pinned Identity Specimen (Zero Intro Paragraph!) */}
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+              <div className="space-y-2.5 max-w-[760px]">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-2 rounded-[2px] border border-[var(--crimson-border)] bg-[var(--crimson-soft)] px-2.5 sm:px-3 py-1 font-mono text-[11px] sm:text-xs font-bold tracking-[0.07em] uppercase text-[var(--crimson-bright)]">
-                    <span>{SITE_PROFILE.heroEyebrow}</span>
+                  <span className="inline-flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.12em] uppercase text-[var(--crimson-bright)]">
+                    <span
+                      className="h-2 w-2 rounded-full bg-[var(--crimson)] shadow-[0_0_10px_rgba(255,77,106,0.8)]"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {lens === "plain"
+                        ? "3D Interactive Threat Gallery"
+                        : "WebGL CTI & Adversarial AI Stage"}
+                    </span>
                   </span>
 
+                  {/* Mobile Lens Switcher */}
                   <div
                     role="radiogroup"
                     aria-label="Portfolio reading mode"
-                    className="md:hidden inline-flex items-center rounded-[2px] border border-[var(--border-strong)] bg-[var(--surface)] p-0.5"
+                    className="md:hidden inline-flex items-center rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)]/90 p-0.5 backdrop-blur-md"
                   >
                     <button
                       type="button"
@@ -146,751 +378,779 @@ export function HomePage() {
                           : "text-[var(--muted)]"
                       }`}
                     >
-                      Technical
+                      Tech
                     </button>
                   </div>
                 </div>
 
                 <h1
                   id="hero-heading"
-                  className="font-display font-bold text-[1.85rem] sm:text-5xl lg:text-[3.35rem] leading-[1.06] tracking-[-0.03em] text-[var(--ink)] text-balance"
+                  className="font-display font-bold text-[1.95rem] sm:text-4xl lg:text-[2.85rem] leading-[1.06] tracking-[-0.03em] text-[var(--ink)] text-balance"
                 >
                   {lens === "plain" ? (
                     <>
-                      {SITE_PROFILE.plainHeroHeadlineStart}
+                      Quiet cloud &amp; AI attacks,{" "}
                       <span className="text-[var(--crimson-bright)]">
-                        {SITE_PROFILE.plainHeroHeadlineAccent}
+                        staged in 3D space.
                       </span>
-                      {SITE_PROFILE.plainHeroHeadlineEnd}
                     </>
                   ) : (
                     <>
-                      {SITE_PROFILE.technicalHeroHeadlineStart}
+                      Delegated identity abuse &amp; adversarial AI,{" "}
                       <span className="text-[var(--crimson-bright)]">
-                        {SITE_PROFILE.technicalHeroHeadlineAccent}
+                        staged in 3D.
                       </span>
-                      {SITE_PROFILE.technicalHeroHeadlineEnd}
                     </>
                   )}
                 </h1>
-
-                <p className="max-w-[60ch] text-[15px] sm:text-[17px] leading-[1.6] sm:leading-[1.68] text-[var(--ink-body)]">
-                  {lens === "plain"
-                    ? SITE_PROFILE.plainHeroSummary
-                    : SITE_PROFILE.technicalHeroSummary}
-                </p>
-
-                {/* Primary Above-the-Fold Entry Points (All >= 48px touch height) */}
-                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-0.5">
-                  <Link
-                    href="/projects/glassbox"
-                    className="primary-cta inline-flex min-h-[48px] items-center justify-center gap-2 px-5 py-3 text-xs font-semibold tracking-[0.08em] uppercase"
-                  >
-                    <span>Inspect Study 01</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
-
-                  <button
-                    type="button"
-                    onClick={() => setTourOpen(true)}
-                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)] px-5 py-3 text-xs font-semibold tracking-[0.08em] uppercase text-[var(--ink)] hover:border-[var(--crimson)] hover:text-[var(--crimson-bright)] cursor-pointer transition-colors"
-                  >
-                    <BookOpen className="h-4 w-4 text-[var(--crimson-bright)]" aria-hidden="true" />
-                    <span>Curator&apos;s Index</span>
-                  </button>
-                </div>
-
-                {/* Direct 1-Click Case Study Bar (0 scrolls + 1 click to all 3 studies) */}
-                <div
-                  aria-label="Direct interactive case study links"
-                  className="grid grid-cols-3 gap-2 pt-0.5"
-                >
-                  {[
-                    {
-                      href: "/projects/glassbox",
-                      name: "GLASSBOX",
-                      role: "AI & IAM Audit",
-                      accent: "var(--gold-ink)",
-                    },
-                    {
-                      href: "/projects/shadowvet",
-                      name: "SHADOWVET",
-                      role: "AI Vendor Risk",
-                      accent: "var(--crimson-bright)",
-                    },
-                    {
-                      href: "/projects/nightwatch",
-                      name: "NIGHTWATCH",
-                      role: "Attack Replay",
-                      accent: "var(--slate-ink)",
-                    },
-                  ].map((tool) => (
-                    <Link
-                      key={tool.name}
-                      href={tool.href}
-                      className="group flex min-h-[48px] flex-col justify-center rounded-[2px] border border-[var(--border)] bg-[var(--card)] px-2.5 sm:px-3 py-2 hover:border-[var(--crimson)] transition-colors"
-                    >
-                      <span className="flex items-center justify-between gap-1 font-mono text-[10.5px] sm:text-[11px] font-bold tracking-[0.05em] uppercase">
-                        <span style={{ color: tool.accent }}>{tool.name}</span>
-                        <ArrowUpRight
-                          className="h-3 w-3 shrink-0 text-[var(--muted)] group-hover:text-[var(--crimson-bright)] transition-colors"
-                          aria-hidden="true"
-                        />
-                      </span>
-                      <span className="mt-0.5 text-[11px] sm:text-xs font-medium text-[var(--ink-body)] truncate">
-                        {tool.role}
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-
-                {/* High-Contrast Enterprise Proof Rail (Fits Above 844px Fold on Mobile) */}
-                <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 border-t border-[var(--border)] pt-4">
-                  <div>
-                    <dt className="text-[11px] sm:text-xs font-medium text-[var(--muted)]">
-                      Experience
-                    </dt>
-                    <dd className="mt-0.5 font-display text-lg sm:text-2xl font-bold tracking-[-0.02em] text-[var(--ink)]">
-                      15+ Years
-                    </dd>
-                  </div>
-
-                  <div>
-                    <dt className="text-[11px] sm:text-xs font-medium text-[var(--muted)]">
-                      Certifications
-                    </dt>
-                    <dd className="mt-0.5 font-display text-lg sm:text-2xl font-bold tracking-[-0.02em] text-[var(--ink)]">
-                      PMP · ISC2 CC
-                    </dd>
-                  </div>
-
-                  <div className="col-span-2 sm:col-span-1">
-                    <dt className="text-[11px] sm:text-xs font-medium text-[var(--muted)]">
-                      Enterprise Background
-                    </dt>
-                    <dd className="mt-0.5 font-display text-sm sm:text-lg font-bold leading-snug text-[var(--ink)]">
-                      Bank of America, Wells Fargo &amp; Starbucks
-                    </dd>
-                  </div>
-                </dl>
               </div>
 
-              {/* Right 5 Columns: Interactive Threat Map */}
-              <div className="lg:col-span-5">
-                <HeroThreatStage />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION 01: HOMEBREWED CYBER INTELLIGENCE PROJECTS */}
-        <section
-          id="projects"
-          aria-labelledby="projects-heading"
-          className="border-b border-[var(--border)] py-12 sm:py-18"
-        >
-          <div className="mx-auto max-w-[1240px] px-4 sm:px-8 space-y-8 sm:space-y-10">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[var(--border-strong)] pb-5">
-              <div className="space-y-1.5">
-                <p className="font-mono text-xs font-bold tracking-[0.12em] uppercase text-[var(--crimson-bright)]">
-                  01 · Interactive Case Studies
-                </p>
-                <h2
-                  id="projects-heading"
-                  className="font-display font-bold text-2xl sm:text-4xl tracking-[-0.025em] text-[var(--ink)] text-balance"
-                >
-                  {lens === "plain"
-                    ? "Three Studies You Can Open and Inspect"
-                    : "Applied Cyber Threat Intelligence Exhibits"}
-                </h2>
-              </div>
-              <p className="max-w-md text-sm leading-[1.65] text-[var(--muted)]">
-                {lens === "plain"
-                  ? "Each study below was built from scratch to show how real identity and AI weaknesses unfold—in plain language first, with technical notes underneath."
-                  : "Three working studies covering non-human identity sprawl, Shadow AI vendor exposure, and multi-stage intrusion replays."}
-              </p>
-            </div>
-
-            <div className="space-y-6">
-              {PORTFOLIO_PROJECTS.map((project, idx) => {
-                const reverseDesktop = idx === 1;
-                return (
-                  <article
-                    key={project.id}
-                    className="obsidian-panel group rounded-[2px] overflow-hidden"
-                  >
-                    <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
-                      {/* Visual Column (Compact horizontal strip on mobile; editorial square on desktop) */}
-                      <div
-                        className={`md:col-span-4 flex flex-row md:flex-col items-center md:justify-between gap-4 tactical-dots bg-[var(--bg-recessed)] p-4 sm:p-6 border-b md:border-b-0 ${
-                          reverseDesktop
-                            ? "md:order-2 md:border-l border-[var(--border)]"
-                            : "md:order-1 md:border-r border-[var(--border)]"
-                        }`}
-                      >
-                        <div className="hidden md:flex w-full items-center justify-between font-mono text-xs font-bold uppercase">
-                          <span style={{ color: project.accentTextVar }}>
-                            Study {project.index}
-                          </span>
-                          <span className="rounded-[2px] border border-[var(--border)] bg-[var(--card)] px-2 py-0.5 text-[11px] text-[var(--muted)]">
-                            {project.name}
-                          </span>
-                        </div>
-
-                        <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-44 md:h-44 shrink-0 md:my-4">
-                          <AnimatedStencil
-                            variant={project.id}
-                            src={project.stencilSrc}
-                            alt=""
-                            priority={idx === 0}
-                            className="h-full w-full"
-                          />
-                        </div>
-
-                        <div className="flex-1 md:w-full space-y-1">
-                          <div
-                            className="font-mono text-xs font-bold uppercase"
-                            style={{ color: project.accentTextVar }}
-                          >
-                            {project.index} · {project.name}
-                          </div>
-                          <span className="inline-block rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)] px-2 py-0.5 font-mono text-[11px] font-semibold uppercase text-[var(--ink-body)]">
-                            {project.formatBadge}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Content Column */}
-                      <div
-                        className={`md:col-span-8 p-5 sm:p-7 lg:p-8 flex flex-col justify-between gap-4 ${
-                          reverseDesktop ? "md:order-1" : "md:order-2"
-                        }`}
-                      >
-                        <div className="space-y-3.5">
-                          <h3 className="font-display font-bold text-xl sm:text-2xl lg:text-[1.75rem] leading-[1.18] tracking-[-0.02em] text-[var(--ink)]">
-                            {lens === "plain"
-                              ? project.plainTitle
-                              : project.shortTitle}
-                          </h3>
-
-                          <p className="text-sm sm:text-[15.5px] leading-[1.68] text-[var(--ink-body)]">
-                            {lens === "plain"
-                              ? project.plainSummary
-                              : project.technicalSummary}
-                          </p>
-
-                          <p
-                            className="border-l-2 pl-3.5 text-sm leading-[1.6] text-[var(--muted)]"
-                            style={{ borderColor: project.accentVar }}
-                          >
-                            <strong className="font-semibold text-[var(--ink)]">
-                              {lens === "plain"
-                                ? "What it shows: "
-                                : "Technical note: "}
-                            </strong>
-                            {lens === "plain"
-                              ? project.plainTakeaway
-                              : project.technicalTakeaway}
-                          </p>
-
-                          {/* Field Context Callout */}
-                          <div className="rounded-[2px] border border-[var(--border)] bg-[var(--bg-recessed)] px-3.5 py-2.5 space-y-1.5">
-                            <div className="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)] px-2 py-0.5 font-mono text-[10.5px] font-bold tracking-[0.07em] uppercase text-[var(--ink)]">
-                              <span
-                                className="h-1.5 w-1.5 rounded-full shrink-0"
-                                style={{ backgroundColor: project.accentVar }}
-                                aria-hidden="true"
-                              />
-                              <span>Field Context</span>
-                            </div>
-                            <p className="text-xs sm:text-[13px] leading-[1.6] text-[var(--ink-body)]">
-                              {project.activeThreatContext}
-                            </p>
-                          </div>
-
-                          {/* Study Metadata: Audience + Method */}
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 text-xs">
-                            <div className="rounded-[2px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2">
-                              <span className="font-mono font-bold uppercase text-[var(--muted)] block">
-                                Relevant To
-                              </span>
-                              <span className="text-[var(--ink)] font-medium">
-                                {project.whoItsFor}
-                              </span>
-                            </div>
-                            <div className="rounded-[2px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2">
-                              <span className="font-mono font-bold uppercase text-[var(--muted)] block">
-                                Frameworks &amp; Method
-                              </span>
-                              <span className="text-[var(--ink)] font-medium">
-                                {project.builtWith.join(" · ")}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Actions (All >= 48px height, stack cleanly on mobile) */}
-                        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 pt-2">
-                          <Link
-                            href={project.href}
-                            className="primary-cta inline-flex min-h-[48px] items-center justify-center gap-2 px-5 text-xs font-semibold tracking-[0.08em] uppercase"
-                          >
-                            <span>{project.ctaLabel}</span>
-                            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                          </Link>
-
-                          {project.externalHref && project.externalLabel && (
-                            <a
-                              href={project.externalHref}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-[2px] border border-[var(--border-strong)] bg-[var(--surface)] px-4 text-xs font-semibold tracking-[0.07em] uppercase text-[var(--ink)] hover:border-[var(--gold)] hover:text-[var(--gold-ink)] transition-colors"
-                            >
-                              <span>{project.externalLabel}</span>
-                              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                            </a>
-                          )}
-
-                          <a
-                            href={project.repoHref}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-[2px] border border-[var(--border)] px-4 text-xs font-semibold tracking-[0.07em] uppercase text-[var(--muted)] hover:border-[var(--border-strong)] hover:text-[var(--ink)] transition-colors"
-                          >
-                            <span>GitHub</span>
-                            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                          </a>
-                        </div>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION 02: ABOUT & METHODOLOGY (PORTFOLIO ESSENTIAL) */}
-        <section
-          id="about"
-          aria-labelledby="about-heading"
-          className="border-b border-[var(--border)] bg-[var(--bg-recessed)] py-12 sm:py-16"
-        >
-          <div className="mx-auto max-w-[1240px] px-4 sm:px-8 space-y-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <div className="lg:col-span-5 space-y-2">
-                <p className="font-mono text-xs font-bold tracking-[0.12em] uppercase text-[var(--crimson-bright)]">
-                  02 · About &amp; Approach
-                </p>
-                <h2
-                  id="about-heading"
-                  className="font-display font-bold text-2xl sm:text-3xl tracking-[-0.025em] text-[var(--ink)] text-balance"
-                >
-                  {lens === "plain"
-                    ? "Why These Studies Are Interactive"
-                    : "From Enterprise IAM Operations to Actionable CTI"}
-                </h2>
-              </div>
-              <p className="lg:col-span-7 text-sm sm:text-base leading-[1.72] text-[var(--ink-body)]">
-                {lens === "plain"
-                  ? SITE_PROFILE.aboutPlain
-                  : SITE_PROFILE.aboutTechnical}
-              </p>
-            </div>
-
-            <ol className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {WORKFLOW_STEPS.map((item) => (
-                <li
-                  key={item.step}
-                  className="rounded-[2px] border border-[var(--border)] bg-[var(--card)] p-5 space-y-2"
-                >
-                  <div className="font-mono text-xs font-bold uppercase text-[var(--crimson-bright)]">
-                    Step {item.step}
-                  </div>
-                  <h3 className="font-display font-bold text-lg text-[var(--ink)]">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm leading-[1.62] text-[var(--ink-body)]">
-                    {lens === "plain"
-                      ? item.plainDescription
-                      : item.technicalDescription}
-                  </p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        {/* SECTION 03: FILTERABLE THREAT INTELLIGENCE BRIEFS (PROPER ARIA DISCLOSURE) */}
-        <section
-          id="briefs"
-          aria-labelledby="briefs-heading"
-          className="border-b border-[var(--border)] py-12 sm:py-18"
-        >
-          <div className="mx-auto max-w-[1240px] px-4 sm:px-8 space-y-7">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-              <div className="space-y-1.5">
-                <p className="font-mono text-xs font-bold tracking-[0.12em] uppercase text-[var(--crimson-bright)]">
-                  03 · Threat Intelligence Briefs
-                </p>
-                <h2
-                  id="briefs-heading"
-                  className="font-display font-bold text-2xl sm:text-4xl tracking-[-0.025em] text-[var(--ink)] text-balance"
-                >
-                  {lens === "plain"
-                    ? "Real Cyber Threats Explained Clearly"
-                    : "Adversary Patterns I Track"}
-                </h2>
-              </div>
-
-              {/* Accessible Filter Buttons (min 44px height) */}
+              {/* Pinned Tactile Identity Specimen Plaque (Unlocks hero-badge.png!) */}
               <div
-                role="group"
-                aria-label="Filter threat briefs"
-                className="flex flex-wrap items-center gap-2"
+                className={`relative flex items-center gap-4 rounded-[4px] border px-3.5 py-3 backdrop-blur-md shrink-0 transition-transform duration-300 ${
+                  isDark
+                    ? "border-white/20 bg-gradient-to-b from-[#1B202E]/95 to-[#10131C]/95 shadow-[0_18px_36px_-8px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.18)]"
+                    : "border-slate-300/90 bg-white/95 shadow-[0_16px_32px_-12px_rgba(15,23,42,0.18)]"
+                }`}
+                style={{
+                  transform:
+                    isDesktop && !effectiveReducedMotion
+                      ? `translate3d(${pointerUi.x * 10}px, ${pointerUi.y * 6}px, 0)`
+                      : undefined,
+                }}
               >
-                {filterLabels.map((f) => {
-                  const active = briefFilter === f.id;
-                  return (
+                <div className="relative h-[68px] w-[68px] sm:h-[76px] sm:w-[76px] shrink-0 -rotate-3 rounded-[2px] bg-[#F5F1E8] p-1 shadow-[4px_8px_16px_rgba(0,0,0,0.45)] border border-white/80">
+                  <Image
+                    src="/stencils/hero-badge.png"
+                    alt="Identity lens stencil emblem"
+                    width={76}
+                    height={76}
+                    priority
+                    className="h-full w-full object-contain mix-blend-multiply"
+                  />
+                </div>
+                <div className="min-w-0 space-y-0.5">
+                  <div className="font-mono text-[10.5px] font-bold tracking-[0.08em] uppercase text-[var(--ink)]">
+                    15+ Years Enterprise IAM
+                  </div>
+                  <div className="text-xs sm:text-sm font-semibold text-[var(--ink-body)]">
+                    BofA · Wells Fargo · Starbucks
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                    <span className="font-mono text-[10px] font-bold tracking-[0.05em] uppercase text-[var(--gold-ink)]">
+                      PMP · ISC2 CC
+                    </span>
                     <button
-                      key={f.id}
                       type="button"
-                      onClick={() => setBriefFilter(f.id)}
-                      aria-pressed={active}
-                      className={`min-h-[44px] rounded-[2px] border px-3.5 text-xs font-semibold tracking-[0.04em] cursor-pointer transition-colors ${
-                        active
-                          ? "border-[var(--crimson)] bg-[var(--crimson)] text-white"
-                          : "border-[var(--border-strong)] bg-[var(--card)] text-[var(--ink-body)] hover:border-[var(--crimson-border)] hover:text-[var(--ink)]"
-                      }`}
+                      onClick={() => setTourOpen(true)}
+                      className="inline-flex items-center gap-1 font-mono text-[10px] font-bold tracking-[0.06em] uppercase text-[var(--crimson-bright)] hover:underline cursor-pointer"
                     >
-                      {lens === "plain" ? f.plain : f.technical}
+                      <BookOpen className="h-3 w-3" aria-hidden="true" />
+                      <span>Index</span>
                     </button>
-                  );
-                })}
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div className="rounded-[2px] border border-[var(--border-strong)] divide-y divide-[var(--border)] bg-[var(--card)] overflow-hidden">
-              {filteredBriefs.map((brief) => {
-                const isCritical = brief.severity === "CRITICAL";
-                const isOpen = expandedBriefId === brief.id;
-                const panelId = `brief-panel-${brief.id}`;
+            {/* ============================================================
+                CURVED 3D PERSPECTIVE ALCOVE TRIPTYCH (All 3 Exhibits Above Fold!)
+                ============================================================ */}
+            <div className="evidence-alcove-scene pt-1 lg:pt-5 pb-2">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-7 items-stretch">
+                {EXHIBITS.map((ex, idx) => {
+                  const isHovered = activeWing === idx;
 
-                return (
-                  <div
-                    key={brief.id}
-                    className={`border-l-4 transition-colors ${
-                      isOpen
-                        ? "border-l-[var(--crimson)]"
-                        : "border-l-transparent"
-                    }`}
-                  >
-                    <div className="p-5 sm:p-6 space-y-3">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs font-bold uppercase text-[var(--muted)]">
-                          {brief.code}
-                        </span>
-                        <span
-                          className={`rounded-[2px] border px-2 py-0.5 font-mono text-xs font-bold uppercase ${
-                            isCritical
-                              ? "border-[var(--crimson-border)] bg-[var(--crimson-soft)] text-[var(--crimson-bright)]"
-                              : "border-[var(--gold-border)] bg-[var(--gold-soft)] text-[var(--gold-ink)]"
+                  // 6-DOF Curved Alcove Transform (Desktop only, respects reduced motion)
+                  let monolithTransform: string | undefined;
+                  if (isDesktop && !effectiveReducedMotion) {
+                    const rotY = isHovered
+                      ? pointerUi.x * -7
+                      : ex.baseRotateY + pointerUi.x * -5.5;
+                    const rotX = (isHovered ? 2 : 3) + pointerUi.y * 5;
+                    const tz = ex.baseTranslateZ + (isHovered ? 42 : 0);
+                    const ty = (ex.elevated ? -18 : 0) + (isHovered ? -8 : 0);
+                    monolithTransform = `translate3d(0px, ${ty}px, ${tz}px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+                  } else if (isDesktop && ex.elevated) {
+                    monolithTransform = "translateY(-12px)";
+                  }
+
+                  const cardGradient = isDark
+                    ? ex.elevated
+                      ? "linear-gradient(180deg, rgba(32,37,54,0.96) 0%, rgba(14,17,26,0.98) 100%)"
+                      : "linear-gradient(180deg, rgba(23,28,40,0.94) 0%, rgba(12,15,23,0.97) 100%)"
+                    : ex.elevated
+                      ? "linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(244,241,234,0.98) 100%)"
+                      : "linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(241,239,233,0.96) 100%)";
+
+                  return (
+                    <article
+                      key={ex.id}
+                      onMouseEnter={() => setActiveWing(idx)}
+                      onMouseLeave={() =>
+                        setActiveWing((cur) => (cur === idx ? null : cur))
+                      }
+                      onFocus={() => setActiveWing(idx)}
+                      onBlur={() =>
+                        setActiveWing((cur) => (cur === idx ? null : cur))
+                      }
+                      className="evidence-monolith group relative flex flex-col justify-between rounded-[4px] p-5 sm:p-6"
+                      style={{
+                        background: cardGradient,
+                        border: `1.5px solid ${
+                          isHovered || ex.elevated
+                            ? `${ex.accentHex}${isDark ? "99" : "B3"}`
+                            : isDark
+                              ? "rgba(255,255,255,0.16)"
+                              : "rgba(15,23,42,0.16)"
+                        }`,
+                        boxShadow: isDark
+                          ? `0 ${ex.elevated || isHovered ? 34 : 24}px ${
+                              ex.elevated || isHovered ? 64 : 46
+                            }px -8px rgba(0,0,0,0.85), 0 10px 36px -8px ${
+                              ex.accentHex
+                            }${ex.elevated || isHovered ? "44" : "1F"}, inset 0 1px 0 rgba(255,255,255,${
+                              ex.elevated || isHovered ? 0.28 : 0.16
+                            })`
+                          : `0 ${ex.elevated || isHovered ? 28 : 18}px ${
+                              ex.elevated || isHovered ? 50 : 34
+                            }px -14px rgba(15,23,42,0.22), 0 8px 24px -10px ${
+                              ex.accentHex
+                            }33, inset 0 1px 0 rgba(255,255,255,0.9)`,
+                        transform: monolithTransform,
+                        zIndex: isHovered ? 30 : ex.elevated ? 20 : 10,
+                      }}
+                    >
+                      {/* Top Colored Rim Catchlight */}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 top-0 h-[3px] rounded-t-[3px]"
+                        style={{
+                          backgroundColor: ex.accentHex,
+                          opacity: ex.elevated || isHovered ? 1 : 0.72,
+                        }}
+                      />
+
+                      <div className="space-y-4">
+                        {/* Exhibit Header Row */}
+                        <div className="flex items-center justify-between gap-2 font-mono text-[11px] font-bold tracking-[0.1em] uppercase">
+                          <span
+                            style={{
+                              color: isDark
+                                ? ex.accentHex
+                                : ex.id === "glassbox"
+                                  ? "#92400E"
+                                  : ex.id === "shadowvet"
+                                    ? "#B40E28"
+                                    : "#1E40AF",
+                            }}
+                          >
+                            {ex.index} · {ex.name}
+                          </span>
+                          <span className="text-[10px] font-semibold tracking-[0.08em] text-[var(--muted)]">
+                            {lens === "plain" ? ex.subPlain : ex.subTech}
+                          </span>
+                        </div>
+
+                        {/* RECESSED SHADOW BOX (Holds either Physical Layered Stencil Print OR Live Interactive 3D Mesh!) */}
+                        <div
+                          className={`evidence-z-well relative h-[265px] sm:h-[290px] w-full rounded-[3px] border ${
+                            isDark
+                              ? "border-white/10 bg-gradient-to-b from-[#07090E] to-[#0D111A] shadow-[inset_0_12px_26px_rgba(0,0,0,0.9)]"
+                              : "border-slate-300/80 bg-gradient-to-b from-[#E5E2DA] to-[#EFECE5] shadow-[inset_0_8px_18px_rgba(15,23,42,0.12)]"
                           }`}
                         >
-                          {brief.severity}
-                        </span>
-                        {lens === "technical" &&
-                          brief.frameworks.map((fw) => (
-                            <span
-                              key={fw}
-                              className="rounded-[2px] border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 font-mono text-xs font-medium text-[var(--ink-body)]"
-                            >
-                              {fw}
-                            </span>
-                          ))}
+                          {/* Subtle colored gallery glow inside well */}
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-4 rounded-full blur-3xl transition-opacity duration-300"
+                            style={{
+                              backgroundColor: ex.accentHex,
+                              opacity: isHovered
+                                ? isDark
+                                  ? 0.24
+                                  : 0.16
+                                : isDark
+                                  ? 0.13
+                                  : 0.08,
+                            }}
+                          />
+
+                          {displayMode === "stencils" ? (
+                            <div className="relative flex h-full w-full items-center justify-center p-4">
+                              {/* Backing Contact-Sheet Proof Card */}
+                              <div
+                                aria-hidden="true"
+                                className="absolute h-[218px] w-[218px] sm:h-[234px] sm:w-[234px] rounded-[2px] bg-[#D8D2C5] shadow-[0_14px_24px_rgba(0,0,0,0.55)]"
+                                style={{
+                                  transform: `translate(4px, 5px) rotate(${ex.ghostTilt}deg)`,
+                                }}
+                              />
+
+                              {/* Main Thick Cotton-Rag Archival Print Floating at Z = +34px */}
+                              <div
+                                className="evidence-z-print relative flex h-[218px] w-[218px] sm:h-[234px] sm:w-[234px] items-center justify-center rounded-[2px] border border-white/85 bg-gradient-to-b from-[#FAF7F0] to-[#EEE9DD] p-3.5 shadow-[0_20px_34px_-6px_rgba(0,0,0,0.7)] transition-transform duration-300 group-hover:scale-[1.03]"
+                                style={{
+                                  transform: isDesktop
+                                    ? `translateZ(34px) rotate(${ex.printTilt}deg)`
+                                    : `rotate(${ex.printTilt}deg)`,
+                                }}
+                              >
+                                <Image
+                                  src={ex.stencilSrc}
+                                  alt={`${ex.name} printmaking illustration`}
+                                  width={234}
+                                  height={234}
+                                  priority={idx === 1}
+                                  className="h-full w-full object-contain mix-blend-multiply select-none"
+                                />
+                              </div>
+
+                              {/* Matte Darkroom Gaffer Tape Pinning Top Edge */}
+                              <div
+                                aria-hidden="true"
+                                className="evidence-z-tape pointer-events-none absolute top-[12px] h-[20px] w-[68px] border border-white/15 bg-gradient-to-b from-[#2C3140]/95 to-[#181B24]/90 shadow-[0_4px_10px_rgba(0,0,0,0.55)]"
+                                style={{
+                                  transform: isDesktop
+                                    ? `translateZ(42px) rotate(${ex.printTilt * -2}deg)`
+                                    : `rotate(${ex.printTilt * -2}deg)`,
+                                }}
+                              />
+                            </div>
+                          ) : (
+                            /* LIVE INTERACTIVE THREE.JS PBR 3D SCULPTURE */
+                            <div className="relative h-full w-full overflow-hidden rounded-[2px]">
+                              <ExhibitMesh3D
+                                variant={ex.id}
+                                theme={theme}
+                                hovered={isHovered}
+                                reducedMotion={effectiveReducedMotion}
+                              />
+                              <span className="pointer-events-none absolute left-2.5 top-2 rounded-[2px] border border-white/15 bg-black/55 px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-[0.08em] uppercase text-sky-300 backdrop-blur-sm">
+                                LIVE PBR · WEBGL
+                              </span>
+                            </div>
+                          )}
+
+                          {/* Break-the-Frame Floating Evidence Metric Stamp at Z = +58px */}
+                          <div
+                            className="evidence-z-stamp absolute -bottom-3 -right-1.5 sm:-right-2.5 z-20 rounded-[3px] px-3 py-1.5 font-mono text-xs font-bold tracking-[0.07em] uppercase"
+                            style={{
+                              backgroundColor: isDark
+                                ? ex.accentDarkBg
+                                : ex.accentLightBg,
+                              color: isDark
+                                ? ex.accentHex
+                                : ex.id === "glassbox"
+                                  ? "#92400E"
+                                  : ex.id === "shadowvet"
+                                    ? "#B40E28"
+                                    : "#1E40AF",
+                              border: `1.5px solid ${ex.accentHex}`,
+                              boxShadow: isDark
+                                ? `0 12px 24px rgba(0,0,0,0.82), 0 0 16px ${ex.accentHex}55`
+                                : `0 10px 20px rgba(15,23,42,0.18)`,
+                            }}
+                          >
+                            {lens === "plain" ? ex.tagPlain : ex.tagTech}
+                          </div>
+                        </div>
+
+                        {/* Recessed Visual Telemetry Readout (Replaces 3 Paragraphs!) */}
+                        <div
+                          className={`evidence-z-telemetry rounded-[3px] border px-3.5 py-2.5 ${
+                            isDark
+                              ? "border-white/10 bg-[#080A10] shadow-[inset_0_3px_8px_rgba(0,0,0,0.75)]"
+                              : "border-slate-300/80 bg-white shadow-[inset_0_2px_6px_rgba(15,23,42,0.06)]"
+                          }`}
+                        >
+                          {ex.id === "glassbox" && (
+                            <div className="space-y-1.5">
+                              <div className="flex items-center justify-between font-mono text-[10px] font-bold tracking-[0.06em] uppercase">
+                                <span className="text-[var(--muted)]">
+                                  BEFORE 91
+                                </span>
+                                <span className="text-[var(--contained-ink)]">
+                                  SCOPED 16
+                                </span>
+                              </div>
+                              <div className="relative h-2.5 w-full overflow-hidden rounded-[2px] bg-[var(--surface)]">
+                                <div className="absolute inset-y-0 left-0 w-[91%] rounded-[2px] bg-[#FF4D6A]/40" />
+                                <div className="absolute inset-y-0 left-0 w-[16%] rounded-[2px] bg-[#34D399] shadow-[0_0_10px_rgba(52,211,153,0.75)]" />
+                              </div>
+                            </div>
+                          )}
+
+                          {ex.id === "shadowvet" && (
+                            <div className="flex items-center justify-between gap-3">
+                              <span className="font-mono text-[10px] font-bold tracking-[0.06em] uppercase text-[var(--muted)]">
+                                5-AXIS RISK
+                              </span>
+                              <div
+                                aria-label="5-axis risk profile: 95, 88, 92, 74, 70"
+                                className="flex items-end gap-1.5 h-[28px]"
+                              >
+                                {[95, 88, 92, 74, 70].map((val, bi) => (
+                                  <div
+                                    key={bi}
+                                    className="relative flex h-full w-4 items-end rounded-[2px] bg-[var(--surface)] overflow-hidden"
+                                  >
+                                    <div
+                                      className="w-full rounded-[1px]"
+                                      style={{
+                                        height: `${val}%`,
+                                        backgroundColor:
+                                          val > 80 ? "#FF4D6A" : "#F5B82E",
+                                      }}
+                                    />
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {ex.id === "nightwatch" && (
+                            <div className="space-y-1">
+                              <div className="relative flex items-center justify-between px-2 pt-1">
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute inset-x-3 top-[9px] h-[2px] border-t-2 border-dashed border-[#56B4FF]/45"
+                                />
+                                {[
+                                  { t: "00:00", c: "#FF4D6A" },
+                                  { t: "01:14", c: "#FF4D6A" },
+                                  { t: "02:40", c: "#F5B82E" },
+                                  { t: "04:12", c: "#34D399", stop: true },
+                                ].map((dot) => (
+                                  <span
+                                    key={dot.t}
+                                    className="relative z-10 flex flex-col items-center gap-1"
+                                  >
+                                    <span
+                                      className={`h-2.5 w-2.5 rounded-full ${
+                                        dot.stop
+                                          ? "ring-4 ring-emerald-400/25"
+                                          : ""
+                                      }`}
+                                      style={{ backgroundColor: dot.c }}
+                                    />
+                                    <span
+                                      className="font-mono text-[9px] font-bold"
+                                      style={{
+                                        color: dot.stop
+                                          ? "var(--contained-ink)"
+                                          : "var(--muted)",
+                                      }}
+                                    >
+                                      {dot.t}
+                                    </span>
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Crisp 3-Word Title + 1-Sentence Caption */}
+                        <div className="space-y-1.5 pt-0.5">
+                          <h2 className="font-display font-bold text-2xl tracking-[-0.02em] text-[var(--ink)]">
+                            {lens === "plain" ? ex.titlePlain : ex.titleTech}
+                          </h2>
+                          <p className="text-sm leading-[1.55] text-[var(--ink-body)]">
+                            {lens === "plain"
+                              ? ex.captionPlain
+                              : ex.captionTech}
+                          </p>
+                        </div>
                       </div>
 
-                      <h3 className="font-display font-bold text-xl sm:text-2xl tracking-[-0.015em] text-[var(--ink)]">
-                        {lens === "plain" ? brief.plainTitle : brief.title}
-                      </h3>
-
-                      <p className="max-w-[74ch] text-sm sm:text-[15px] leading-[1.65] text-[var(--ink-body)]">
-                        <span className="font-mono text-xs font-bold uppercase text-[var(--crimson-bright)] mr-2">
-                          {lens === "plain" ? "Summary:" : "BLUF:"}
-                        </span>
-                        {lens === "plain" ? brief.plainBluf : brief.technicalBluf}
-                      </p>
-
-                      <div className="flex flex-wrap items-center gap-3 pt-1">
-                        <button
-                          type="button"
-                          aria-expanded={isOpen}
-                          aria-controls={panelId}
-                          onClick={() =>
-                            setExpandedBriefId(isOpen ? null : brief.id)
-                          }
-                          className="inline-flex min-h-[44px] items-center gap-2 rounded-[2px] border border-[var(--border-strong)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--ink)] hover:border-[var(--crimson)] cursor-pointer transition-colors"
-                        >
-                          <span>
-                            {isOpen
-                              ? "Hide full breakdown"
-                              : "Read 3-step breakdown"}
-                          </span>
-                          <ChevronDown
-                            className={`h-4 w-4 transition-transform duration-200 ${
-                              isOpen ? "rotate-180" : ""
-                            }`}
-                            aria-hidden="true"
-                          />
-                        </button>
-
+                      {/* Primary Sculpted CTA */}
+                      <div className="pt-5">
                         <Link
-                          href={brief.relatedProject.href}
-                          className="inline-flex min-h-[44px] items-center gap-1.5 px-2 text-xs font-bold uppercase tracking-[0.05em] text-[var(--crimson-bright)] hover:underline"
+                          href={ex.href}
+                          className={`inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[2px] px-4 font-mono text-xs font-bold tracking-[0.08em] uppercase transition-all ${
+                            ex.elevated
+                              ? "primary-cta shadow-[0_10px_26px_-4px_rgba(200,16,46,0.5)]"
+                              : isDark
+                                ? "border bg-[#171C2A] text-white hover:bg-[#1F2638]"
+                                : "border bg-slate-900 text-white hover:bg-slate-800"
+                          }`}
+                          style={
+                            ex.elevated
+                              ? undefined
+                              : {
+                                  borderColor: `${ex.accentHex}99`,
+                                  boxShadow: isHovered
+                                    ? `0 8px 24px -6px ${ex.accentHex}66`
+                                    : undefined,
+                                }
+                          }
                         >
-                          <span>Inspect in {brief.relatedProject.name}</span>
+                          <span>Inspect {ex.name}</span>
                           <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                         </Link>
                       </div>
-                    </div>
-
-                    {isOpen && (
-                      <div
-                        id={panelId}
-                        className="border-t border-[var(--border)] bg-[var(--bg-recessed)] p-5 sm:p-6"
-                      >
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:divide-x md:divide-[var(--border)]">
-                          <div className="space-y-1.5">
-                            <div className="font-mono text-xs font-bold uppercase text-[var(--slate-ink)]">
-                              {lens === "plain"
-                                ? "01 · How It Starts"
-                                : "01 · Initial Access"}
-                            </div>
-                            <p className="text-sm leading-[1.65] text-[var(--ink-body)]">
-                              {lens === "plain"
-                                ? brief.plainInitialAccess
-                                : brief.technicalInitialAccess}
-                            </p>
-                          </div>
-
-                          <div className="md:pl-5 space-y-1.5">
-                            <div className="font-mono text-xs font-bold uppercase text-[var(--crimson-bright)]">
-                              {lens === "plain"
-                                ? "02 · What Is At Risk"
-                                : "02 · Blast Radius"}
-                            </div>
-                            <p className="text-sm leading-[1.65] text-[var(--ink-body)]">
-                              {lens === "plain"
-                                ? brief.plainImpact
-                                : brief.technicalImpact}
-                            </p>
-                          </div>
-
-                          <div className="md:pl-5 space-y-1.5">
-                            <div className="font-mono text-xs font-bold uppercase text-[var(--contained-ink)]">
-                              {lens === "plain"
-                                ? "03 · How To Stop It"
-                                : "03 · Containment Control"}
-                            </div>
-                            <p className="text-sm leading-[1.65] text-[var(--ink-body)]">
-                              {lens === "plain"
-                                ? brief.plainContainment
-                                : brief.technicalContainment}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION 04: ENTERPRISE EXPERIENCE & CAPABILITIES (MOBILE-FIRST TAB DOCK) */}
-        <section
-          id="experience"
-          aria-labelledby="experience-heading"
-          className="border-b border-[var(--border)] py-12 sm:py-18"
-        >
-          <div className="mx-auto max-w-[1240px] px-4 sm:px-8 space-y-10">
-            <div className="space-y-2 max-w-2xl">
-              <p className="font-mono text-xs font-bold tracking-[0.12em] uppercase text-[var(--crimson-bright)]">
-                04 · Enterprise Track Record
-              </p>
-              <h2
-                id="experience-heading"
-                className="font-display font-bold text-2xl sm:text-4xl tracking-[-0.025em] text-[var(--ink)] text-balance"
-              >
-                {lens === "plain"
-                  ? "15+ Years Protecting Accounts at Major Companies"
-                  : "Why Enterprise IAM Makes Better Threat Intelligence"}
-              </h2>
-            </div>
-
-            {/* Responsive Docked Tabs: Horizontal 3-column bar on Mobile (updates card directly below!) + Left Rail on Desktop */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch">
-              <div
-                role="tablist"
-                aria-label="Enterprise organizations"
-                className="lg:col-span-4 grid grid-cols-3 lg:grid-cols-1 gap-2"
-              >
-                {EXPERIENCE_HIGHLIGHTS.map((item, idx) => {
-                  const active = idx === activeOrgIdx;
-                  return (
-                    <button
-                      key={item.org}
-                      ref={(el) => {
-                        orgTabRefs.current[idx] = el;
-                      }}
-                      id={`org-tab-${idx}`}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      tabIndex={active ? 0 : -1}
-                      onClick={() => setActiveOrgIdx(idx)}
-                      onKeyDown={(e) => handleOrgKeyDown(e, idx)}
-                      className={`relative min-h-[54px] text-center lg:text-left rounded-[2px] border px-2.5 sm:px-4 py-3 transition-colors cursor-pointer ${
-                        active
-                          ? "border-[var(--crimson)] bg-[var(--card)] text-[var(--ink)]"
-                          : "border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
-                      }`}
-                    >
-                      {active && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-x-0 bottom-0 lg:inset-y-0 lg:inset-x-auto lg:left-0 h-[3px] lg:h-auto lg:w-[3px] bg-[var(--crimson)]"
-                        />
-                      )}
-                      <div className="hidden lg:block font-mono text-[11px] font-bold uppercase text-[var(--crimson-bright)]">
-                        0{idx + 1} · {item.sector}
-                      </div>
-                      <div className="font-display font-bold text-xs sm:text-sm lg:text-lg leading-tight">
-                        {item.org}
-                      </div>
-                      <div className="hidden lg:block mt-0.5 text-xs text-[var(--muted)]">
-                        {item.domain}
-                      </div>
-                    </button>
+                    </article>
                   );
                 })}
               </div>
-
-              <div
-                key={`${activeExperience.org}-${lens}`}
-                role="tabpanel"
-                aria-labelledby={`org-tab-${activeOrgIdx}`}
-                className="lens-animate lg:col-span-8 rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)] p-5 sm:p-7 flex flex-col justify-between gap-5"
-              >
-                <div className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3.5">
-                    <div>
-                      <h3 className="font-display font-bold text-xl sm:text-2xl text-[var(--ink)]">
-                        {activeExperience.org}
-                      </h3>
-                      <p className="text-xs sm:text-sm font-medium text-[var(--muted)]">
-                        {activeExperience.domain}
-                      </p>
-                    </div>
-                    <span className="rounded-[2px] border border-[var(--gold-border)] bg-[var(--gold-soft)] px-2.5 py-1 font-mono text-xs font-bold text-[var(--gold-ink)]">
-                      {activeExperience.sector}
-                    </span>
-                  </div>
-
-                  <p className="text-sm sm:text-[15.5px] leading-[1.7] text-[var(--ink-body)]">
-                    {lens === "plain"
-                      ? activeExperience.plainSummary
-                      : activeExperience.technicalSummary}
-                  </p>
-
-                  <div className="rounded-[2px] border border-[var(--crimson-border)] bg-[var(--crimson-soft)] p-4 space-y-1">
-                    <div className="font-mono text-xs font-bold uppercase text-[var(--crimson-bright)]">
-                      {lens === "plain"
-                        ? "What This Informs"
-                        : "Direct Threat Intelligence Value"}
-                    </div>
-                    <p className="text-sm leading-[1.65] text-[var(--ink)]">
-                      {lens === "plain"
-                        ? activeExperience.plainCtiRelevance
-                        : activeExperience.technicalCtiRelevance}
-                    </p>
-                  </div>
-                </div>
-              </div>
             </div>
 
-            {/* Core Capabilities Grid */}
-            <div className="rounded-[2px] border border-[var(--border)] bg-[var(--card)] p-5 sm:p-7 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3.5">
-                <div className="inline-flex items-center gap-2 text-sm font-bold text-[var(--ink)]">
-                  <ShieldCheck
-                    className="h-4 w-4 text-[var(--crimson-bright)]"
-                    aria-hidden="true"
-                  />
-                  <span>Skills, Frameworks &amp; Credentials</span>
-                </div>
-                <span className="font-mono text-xs font-semibold text-[var(--muted)]">
-                  PMP · ISC2 CC · 15+ Yrs Security
+            {/* Interactive 3D Stage HUD Control Strip */}
+            <div className="flex flex-wrap items-center justify-center sm:justify-between gap-3 pt-1">
+              {/* Toggle Between Physical Stencil Prints & Live 3D WebGL Sculptures */}
+              <div
+                role="radiogroup"
+                aria-label="Exhibit visual mode"
+                className={`inline-flex items-center rounded-[3px] border p-0.5 backdrop-blur-md ${
+                  isDark
+                    ? "border-white/15 bg-[#0B0E16]/85"
+                    : "border-slate-300 bg-white/90"
+                }`}
+              >
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={displayMode === "stencils"}
+                  onClick={() => setDisplayMode("stencils")}
+                  className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-[2px] px-3 font-mono text-[11px] font-bold tracking-[0.06em] uppercase cursor-pointer transition-colors ${
+                    displayMode === "stencils"
+                      ? "bg-[var(--crimson)] text-white"
+                      : "text-[var(--muted)] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Stencil Prints</span>
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={displayMode === "meshes"}
+                  onClick={() => setDisplayMode("meshes")}
+                  className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-[2px] px-3 font-mono text-[11px] font-bold tracking-[0.06em] uppercase cursor-pointer transition-colors ${
+                    displayMode === "meshes"
+                      ? "bg-[var(--crimson)] text-white"
+                      : "text-[var(--muted)] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  <Box className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Live 3D Meshes</span>
+                </button>
+              </div>
+
+              {/* Live OpenGL Camera Rig Coordinates Readout */}
+              <div
+                aria-hidden="true"
+                className={`hidden md:inline-flex items-center gap-2.5 rounded-full border px-4 py-2 font-mono text-[10.5px] font-bold tracking-[0.08em] uppercase backdrop-blur-md ${
+                  isDark
+                    ? "border-sky-400/30 bg-[#0B0E16]/80 text-sky-300"
+                    : "border-slate-300 bg-white/85 text-slate-700"
+                }`}
+              >
+                <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                <span>
+                  GLSL STAGE · CAM [{pointerUi.x.toFixed(2)},{" "}
+                  {pointerUi.y.toFixed(2)}]
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                {CTI_CAPABILITY_GROUPS.map((group) => (
-                  <div key={group.category} className="space-y-2.5">
-                    <div>
-                      <h3 className="text-xs font-bold tracking-[0.06em] uppercase text-[var(--crimson-bright)]">
-                        {group.category}
-                      </h3>
-                      <p className="text-xs text-[var(--muted)]">
-                        {group.plainSubtitle}
-                      </p>
-                    </div>
-                    <ul className="space-y-1.5 text-sm text-[var(--ink-body)]">
-                      {group.items.map((skill) => (
-                        <li key={skill} className="leading-[1.5]">
-                          {skill}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
+              {/* Parallax Motion Toggle (WCAG Motion Control) */}
+              <button
+                type="button"
+                aria-pressed={parallaxEnabled}
+                onClick={() => setParallaxEnabled((prev) => !prev)}
+                className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-[3px] border px-3.5 font-mono text-[11px] font-bold tracking-[0.06em] uppercase cursor-pointer backdrop-blur-md transition-colors ${
+                  isDark
+                    ? "border-white/15 bg-[#0B0E16]/85 text-[var(--ink)] hover:border-[var(--crimson)]"
+                    : "border-slate-300 bg-white/90 text-[var(--ink)] hover:border-[var(--crimson)]"
+                }`}
+              >
+                {parallaxEnabled ? (
+                  <>
+                    <Pause className="h-3.5 w-3.5 text-[var(--crimson-bright)]" aria-hidden="true" />
+                    <span>3D Parallax: On</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="h-3.5 w-3.5 text-[var(--muted)]" aria-hidden="true" />
+                    <span>3D Parallax: Locked</span>
+                  </>
+                )}
+              </button>
             </div>
           </div>
         </section>
 
-        {/* SECTION 05: DIRECT CONTACT & RESUME (PORTFOLIO ESSENTIAL — NO MODAL REQUIRED) */}
+        {/* ================================================================
+            BAND 02: SCROLL-DRIVEN 3D ATTACK WIRE CONSOLE
+            (Replaces the About Essay, Workflow Prose Cards & Brief Walls!)
+            ================================================================ */}
         <section
-          id="contact"
-          aria-labelledby="contact-heading"
-          className="py-12 sm:py-16 bg-[var(--bg-recessed)]"
+          id="briefs"
+          aria-labelledby="wire-heading"
+          className="relative border-b border-[var(--border)] bg-[var(--bg-recessed)] py-11 sm:py-14 overflow-x-clip"
         >
-          <div className="mx-auto max-w-[1240px] px-4 sm:px-8">
-            <div className="rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)] p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-7 space-y-3">
-                <p className="font-mono text-xs font-bold tracking-[0.12em] uppercase text-[var(--crimson-bright)]">
-                  05 · Contact &amp; Resume
+          <div className="mx-auto max-w-[1320px] px-4 sm:px-8 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div className="space-y-1">
+                <p className="font-mono text-[11px] font-bold tracking-[0.12em] uppercase text-[var(--crimson-bright)]">
+                  02 · Visual Attack Wire
                 </p>
                 <h2
-                  id="contact-heading"
-                  className="font-display font-bold text-2xl sm:text-3xl tracking-[-0.025em] text-[var(--ink)] text-balance"
+                  id="wire-heading"
+                  className="font-display font-bold text-xl sm:text-2xl tracking-[-0.02em] text-[var(--ink)]"
                 >
-                  Walk through a study or discuss a role
+                  {lens === "plain"
+                    ? "How modern breaches move — click any node to test it"
+                    : "Intrusion lifecycle — click any node to inspect telemetry"}
                 </h2>
-                <p className="text-sm sm:text-base leading-[1.68] text-[var(--ink-body)] max-w-[58ch]">
-                  {SITE_PROFILE.contactNote}
+              </div>
+
+              <button
+                type="button"
+                aria-expanded={briefsOpen}
+                aria-controls="optional-brief-drawer"
+                onClick={() => setBriefsOpen((prev) => !prev)}
+                className="inline-flex min-h-[42px] items-center gap-1.5 self-start sm:self-auto rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)] px-3.5 font-mono text-[11px] font-bold tracking-[0.06em] uppercase text-[var(--ink)] hover:border-[var(--crimson)] cursor-pointer transition-colors"
+              >
+                <span>
+                  {briefsOpen ? "Hide Field Notes" : "3 Field Notes (Optional)"}
+                </span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                    briefsOpen ? "rotate-180" : ""
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
+
+            {/* 4 Tilted Console Modules Connected by Continuous Luminous Signal Trace */}
+            <div className="wire-console-scene relative">
+              {/* Continuous Desktop Glowing Signal Wire Behind Modules */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 1200 12"
+                preserveAspectRatio="none"
+                className="pointer-events-none hidden lg:block absolute left-6 right-6 top-1/2 -translate-y-1/2 h-3 w-[calc(100%-3rem)]"
+              >
+                <defs>
+                  <linearGradient id="attackWireGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#FF4D6A" />
+                    <stop offset="35%" stopColor="#F5B82E" />
+                    <stop offset="68%" stopColor="#56B4FF" />
+                    <stop offset="100%" stopColor="#34D399" />
+                  </linearGradient>
+                </defs>
+                <line
+                  x1="0"
+                  y1="6"
+                  x2="1200"
+                  y2="6"
+                  stroke="url(#attackWireGrad)"
+                  strokeWidth="2.5"
+                  strokeDasharray="7 5"
+                />
+              </svg>
+
+              <ol className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {ATTACK_WIRE_STAGES.map((node) => (
+                  <li key={node.step}>
+                    <Link
+                      href={node.href}
+                      className={`wire-console-card group flex h-full flex-col justify-between rounded-[4px] border p-4 sm:p-5 transition-all hover:-translate-y-1 ${
+                        isDark
+                          ? "bg-gradient-to-b from-[#1A1F2D] to-[#10131C] shadow-[0_14px_28px_-6px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.16)]"
+                          : "bg-white shadow-[0_10px_24px_-12px_rgba(15,23,42,0.14)]"
+                      }`}
+                      style={
+                        {
+                          borderColor: `${node.color}88`,
+                          "--wire-offset": node.offset,
+                          "--wire-z": node.zStep,
+                        } as React.CSSProperties
+                      }
+                    >
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-2 font-mono text-[10.5px] font-bold tracking-[0.09em] uppercase">
+                            <span
+                              className="h-2 w-2 rounded-full shrink-0"
+                              style={{
+                                backgroundColor: node.color,
+                                boxShadow: `0 0 8px ${node.color}`,
+                              }}
+                              aria-hidden="true"
+                            />
+                            <span style={{ color: isDark ? node.color : "var(--ink)" }}>
+                              {node.step}
+                            </span>
+                          </span>
+                          <ArrowUpRight
+                            className="h-3.5 w-3.5 text-[var(--muted)] group-hover:text-[var(--ink)] transition-colors"
+                            aria-hidden="true"
+                          />
+                        </div>
+
+                        <h3 className="font-display font-bold text-base sm:text-lg text-[var(--ink)]">
+                          {lens === "plain" ? node.plainTitle : node.techTitle}
+                        </h3>
+                      </div>
+
+                      <p className="mt-2 font-mono text-[11px] text-[var(--muted)]">
+                        {lens === "plain" ? node.subPlain : node.subTech}
+                      </p>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            {/* On-Demand Compact Field Notes (Hidden by Default to Keep Page Visual-First!) */}
+            {briefsOpen && (
+              <div
+                id="optional-brief-drawer"
+                className="lens-animate grid grid-cols-1 md:grid-cols-3 gap-4 pt-2"
+              >
+                {THREAT_BRIEFS.map((b) => (
+                  <div
+                    key={b.id}
+                    className="rounded-[3px] border border-[var(--border)] bg-[var(--card)] p-4 flex flex-col justify-between gap-3"
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 font-mono text-[10.5px] font-bold uppercase">
+                        <span className="text-[var(--crimson-bright)]">
+                          {b.code} · {b.severity}
+                        </span>
+                        <span className="text-[var(--muted)]">
+                          {b.frameworks[0]}
+                        </span>
+                      </div>
+                      <h3 className="font-display font-bold text-base text-[var(--ink)]">
+                        {lens === "plain" ? b.plainTitle : b.title}
+                      </h3>
+                      <p className="text-xs leading-[1.6] text-[var(--ink-body)]">
+                        {lens === "plain" ? b.plainBluf : b.technicalBluf}
+                      </p>
+                    </div>
+                    <Link
+                      href={b.relatedProject.href}
+                      className="inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase text-[var(--crimson-bright)] hover:underline"
+                    >
+                      <span>Open in {b.relatedProject.name}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* ================================================================
+            BAND 03: SCULPTED PROVENANCE PLAQUES & DIRECT CONTACT
+            ================================================================ */}
+        <section
+          id="experience"
+          aria-labelledby="experience-heading"
+          className="py-11 sm:py-14 bg-[var(--bg)]"
+        >
+          <div className="mx-auto max-w-[1320px] px-4 sm:px-8 space-y-6">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              {/* 3 Interactive Metallic Provenance Plaques */}
+              <div className="space-y-3 flex-1">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2
+                    id="experience-heading"
+                    className="font-mono text-[11px] font-bold tracking-[0.12em] uppercase text-[var(--crimson-bright)]"
+                  >
+                    03 · 15+ Years Enterprise Track Record
+                  </h2>
+                  <span className="font-mono text-[11px] font-semibold text-[var(--muted)]">
+                    PMP · ISC2 CC · Charlotte, NC &amp; Remote
+                  </span>
+                </div>
+
+                <div
+                  role="tablist"
+                  aria-label="Enterprise experience plaques"
+                  className="grid grid-cols-1 sm:grid-cols-3 gap-3"
+                >
+                  {EXPERIENCE_HIGHLIGHTS.map((org, idx) => {
+                    const active = idx === activeOrgIdx;
+                    const dotCol =
+                      idx === 0
+                        ? "#FF4D6A"
+                        : idx === 1
+                          ? "#F5B82E"
+                          : "#34D399";
+                    const shortRole =
+                      idx === 0
+                        ? "Vault & IAM Governance"
+                        : idx === 1
+                          ? "Security Testing & Rollouts"
+                          : "Global Login Operations";
+                    return (
+                      <button
+                        key={org.org}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setActiveOrgIdx(idx)}
+                        className={`text-left rounded-[3px] border px-4 py-3.5 transition-all cursor-pointer ${
+                          isDark
+                            ? active
+                              ? "border-[var(--crimson)] bg-gradient-to-b from-[#1E2333] to-[#121621] shadow-[0_12px_24px_-6px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.2)]"
+                              : "border-white/14 bg-gradient-to-b from-[#161A26] to-[#0E1119] hover:border-white/30"
+                            : active
+                              ? "border-[var(--crimson)] bg-white shadow-md"
+                              : "border-slate-300 bg-[var(--card)] hover:border-slate-400"
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="h-2 w-2 rounded-full shrink-0"
+                            style={{ backgroundColor: dotCol }}
+                            aria-hidden="true"
+                          />
+                          <span className="font-display font-bold text-sm tracking-[0.04em] uppercase text-[var(--ink)]">
+                            {org.org}
+                          </span>
+                        </div>
+                        <div className="mt-1 font-mono text-[11px] text-[var(--muted)]">
+                          {shortRole}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Single Crisp Impact Line for Active Plaque */}
+                <p
+                  key={`${activeOrg.org}-${lens}`}
+                  className="lens-animate text-sm leading-[1.6] text-[var(--ink-body)] max-w-[78ch]"
+                >
+                  <strong className="font-semibold text-[var(--ink)]">
+                    {activeOrg.org}:{" "}
+                  </strong>
+                  {lens === "plain"
+                    ? activeOrg.plainCtiRelevance
+                    : activeOrg.technicalCtiRelevance}
                 </p>
               </div>
 
-              <div className="lg:col-span-5 space-y-3">
-                <div className="flex flex-col sm:flex-row gap-2.5">
+              {/* Direct Resume & Email Actions */}
+              <div
+                id="contact"
+                className="flex flex-col gap-2.5 lg:w-[340px] shrink-0"
+              >
+                <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5">
                   <a
                     href={SITE_PROFILE.resumePath}
                     download="Bruce-Eric-Davis-Resume.pdf"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="primary-cta flex-1 inline-flex min-h-[48px] items-center justify-center gap-2 px-4 text-xs font-semibold tracking-[0.07em] uppercase"
+                    className="primary-cta inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 px-5 font-mono text-xs font-bold tracking-[0.08em] uppercase shadow-[0_10px_24px_-4px_rgba(200,16,46,0.45)]"
                   >
                     <FileDown className="h-4 w-4" aria-hidden="true" />
                     <span>Download Resume (PDF)</span>
@@ -898,8 +1158,8 @@ export function HomePage() {
 
                   <button
                     type="button"
-                    onClick={handleCopyEmailInline}
-                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[2px] border border-[var(--border-strong)] bg-[var(--surface)] px-4 text-xs font-semibold tracking-[0.07em] uppercase text-[var(--ink)] hover:border-[var(--crimson)] cursor-pointer transition-colors"
+                    onClick={handleCopyEmail}
+                    className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-[2px] border border-[var(--border-strong)] bg-[var(--card)] px-4 font-mono text-xs font-bold tracking-[0.07em] uppercase text-[var(--ink)] hover:border-[var(--crimson)] cursor-pointer transition-colors"
                   >
                     {copiedEmail ? (
                       <>
@@ -918,32 +1178,32 @@ export function HomePage() {
                   </button>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs font-semibold">
                   <a
                     href={`mailto:${SITE_PROFILE.email}`}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[2px] border border-[var(--border)] bg-[var(--surface)] px-3 text-[var(--ink)] hover:border-[var(--crimson-border)]"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 font-mono text-[11px] text-[var(--ink-body)] hover:text-[var(--crimson-bright)] transition-colors"
                   >
                     <Mail className="h-3.5 w-3.5 text-[var(--crimson-bright)]" aria-hidden="true" />
-                    <span className="font-mono">{SITE_PROFILE.email}</span>
+                    <span>{SITE_PROFILE.email}</span>
                   </a>
-                  <a
-                    href={SITE_PROFILE.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center gap-1 rounded-[2px] border border-[var(--border)] bg-[var(--surface)] px-3 text-[var(--ink)] hover:border-[var(--crimson-border)]"
-                  >
-                    <span>LinkedIn</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                  <a
-                    href={SITE_PROFILE.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center gap-1 rounded-[2px] border border-[var(--border)] bg-[var(--surface)] px-3 text-[var(--ink)] hover:border-[var(--crimson-border)]"
-                  >
-                    <span>GitHub</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
+                  <div className="flex items-center gap-3 font-mono text-[11px] uppercase">
+                    <a
+                      href={SITE_PROFILE.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[var(--muted)] hover:text-[var(--ink)] transition-colors"
+                    >
+                      LinkedIn ↗
+                    </a>
+                    <a
+                      href={SITE_PROFILE.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[var(--muted)] hover:text-[var(--ink)] transition-colors"
+                    >
+                      GitHub ↗
+                    </a>
+                  </div>
                 </div>
                 <div role="status" aria-live="polite" className="sr-only">
                   {copiedEmail
