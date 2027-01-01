@@ -6,7 +6,7 @@ import { Float, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import type { AudienceLens, SurfaceTheme } from "@/data/portfolio";
 import { EXPERIENCE_HIGHLIGHTS } from "@/data/site";
-import { BanksySlab3D } from "./BanksySlab3D";
+import { BanksyRelief3D } from "./BanksyRelief3D";
 import {
   PBR_PRESETS,
   StudioLightingRig,
@@ -18,9 +18,9 @@ interface OrgVisualSpec {
   shortRole: string;
   accent: string;
   stencilUrl: string;
+  uvZoom: number;
   xPos: number;
   baseRotY: number;
-  tapeTilt: number;
   metrics: { label: string; value: number }[];
 }
 
@@ -29,9 +29,9 @@ const ORG_VISUALS: OrgVisualSpec[] = [
     shortRole: "Vault & IAM Governance",
     accent: "#FF4D6A",
     stencilUrl: "/stencils/org-01-vault.png",
-    xPos: -2.25,
-    baseRotY: 0.24,
-    tapeTilt: -0.07,
+    uvZoom: 0.84,
+    xPos: -2.08,
+    baseRotY: 0.3,
     metrics: [
       { label: "VAULT & SECRET HYGIENE", value: 96 },
       { label: "NON-HUMAN IDENTITY", value: 94 },
@@ -42,9 +42,9 @@ const ORG_VISUALS: OrgVisualSpec[] = [
     shortRole: "Security Testing & Rollouts",
     accent: "#F5B82E",
     stencilUrl: "/stencils/org-02-blueprint.png",
+    uvZoom: 0.82,
     xPos: 0,
     baseRotY: 0,
-    tapeTilt: 0.06,
     metrics: [
       { label: "IAM UAT VALIDATION", value: 95 },
       { label: "PMP DELIVERY RIGOR", value: 97 },
@@ -55,9 +55,9 @@ const ORG_VISUALS: OrgVisualSpec[] = [
     shortRole: "Global Login Operations",
     accent: "#34D399",
     stencilUrl: "/stencils/org-03-global-login.png",
-    xPos: 2.25,
-    baseRotY: -0.24,
-    tapeTilt: -0.05,
+    uvZoom: 0.82,
+    xPos: 2.08,
+    baseRotY: -0.3,
     metrics: [
       { label: "MFA RECOVERY DEFENSE", value: 94 },
       { label: "GLOBAL ACCESS SCALE", value: 96 },
@@ -68,59 +68,82 @@ const ORG_VISUALS: OrgVisualSpec[] = [
 
 ORG_VISUALS.forEach((o) => useTexture.preload(o.stencilUrl));
 
-function EnterpriseGalleryPlinth({
+function EnterpriseSculpturePlinth({
   idx,
   spec,
+  theme,
   active,
   onSelect,
+  pointerRef,
   reducedMotion,
 }: {
   idx: number;
   spec: OrgVisualSpec;
+  theme: SurfaceTheme;
   active: boolean;
   onSelect: (idx: number) => void;
+  pointerRef: React.RefObject<{ x: number; y: number }>;
   reducedMotion: boolean;
 }) {
-  const slabRef = useRef<THREE.Group>(null);
+  const reliefRef = useRef<THREE.Group>(null);
   const plinthRef = useRef<THREE.Group>(null);
+  const haloRef = useRef<THREE.Mesh>(null);
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
-    if (slabRef.current) {
-      const targetY = active ? 0.34 : 0.14;
-      const targetZ = active ? 0.52 : -0.15;
-      const targetRotY = active ? 0 : spec.baseRotY;
-      const targetS = active ? 1.1 : 0.92;
+    const ptr = pointerRef.current ?? { x: 0, y: 0 };
 
-      slabRef.current.position.y = THREE.MathUtils.lerp(
-        slabRef.current.position.y,
+    if (reliefRef.current) {
+      const targetY = active ? 0.38 : 0.2;
+      const targetZ = active ? 0.45 : -0.18;
+      const idleRot = reducedMotion
+        ? 0
+        : Math.sin(state.clock.elapsedTime * 0.95 + idx * 1.5) * 0.18;
+      const ptrYaw = reducedMotion ? 0 : ptr.x * (active ? 0.4 : 0.2);
+      const ptrPitch = reducedMotion ? 0 : ptr.y * (active ? 0.16 : 0.08);
+
+      const targetRotY = (active ? 0 : spec.baseRotY) + idleRot + ptrYaw;
+      const targetS = active ? 1.08 : 0.88;
+
+      reliefRef.current.position.y = THREE.MathUtils.lerp(
+        reliefRef.current.position.y,
         targetY,
         1 - Math.exp(-6.5 * dt)
       );
-      slabRef.current.position.z = THREE.MathUtils.lerp(
-        slabRef.current.position.z,
+      reliefRef.current.position.z = THREE.MathUtils.lerp(
+        reliefRef.current.position.z,
         targetZ,
         1 - Math.exp(-6.5 * dt)
       );
-      slabRef.current.rotation.y = THREE.MathUtils.lerp(
-        slabRef.current.rotation.y,
+      reliefRef.current.rotation.y = THREE.MathUtils.lerp(
+        reliefRef.current.rotation.y,
         targetRotY,
-        1 - Math.exp(-6.5 * dt)
+        1 - Math.exp(-5.5 * dt)
+      );
+      reliefRef.current.rotation.x = THREE.MathUtils.lerp(
+        reliefRef.current.rotation.x,
+        ptrPitch,
+        1 - Math.exp(-5.5 * dt)
       );
       const s = THREE.MathUtils.lerp(
-        slabRef.current.scale.x,
+        reliefRef.current.scale.x,
         targetS,
         1 - Math.exp(-6.5 * dt)
       );
-      slabRef.current.scale.setScalar(s);
+      reliefRef.current.scale.setScalar(s);
     }
+
     if (plinthRef.current) {
-      const targetZ = active ? 0.45 : -0.2;
+      const targetZ = active ? 0.52 : -0.22;
       plinthRef.current.position.z = THREE.MathUtils.lerp(
         plinthRef.current.position.z,
         targetZ,
         1 - Math.exp(-6.5 * dt)
       );
+    }
+
+    if (haloRef.current && !reducedMotion) {
+      haloRef.current.rotation.z += dt * (active ? 0.9 : 0.25);
     }
   });
 
@@ -138,41 +161,50 @@ function EnterpriseGalleryPlinth({
         document.body.style.cursor = "auto";
       }}
     >
-      {/* Low Architectural Museum Exhibition Base Plinth */}
-      <group ref={plinthRef} position={[0, -1.04, -0.2]}>
+      {/* Sleek Low Circular Museum Pedestal + Luminous Collar Ring */}
+      <group ref={plinthRef} position={[0, -1.16, -0.22]}>
         <mesh castShadow receiveShadow>
-          <boxGeometry args={[1.66, 0.34, 0.72]} />
+          <cylinderGeometry args={[0.88, 0.98, 0.28, 32]} />
           <meshPhysicalMaterial
             color={active ? "#1E2436" : "#111520"}
             {...PBR_PRESETS.anodizedBlack}
           />
         </mesh>
-        {/* Glowing Accent Plinth Edge Strip */}
-        <mesh position={[0, 0.175, 0.35]}>
-          <boxGeometry args={[1.56, 0.025, 0.03]} />
+        <mesh
+          ref={haloRef}
+          position={[0, 0.145, 0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+        >
+          <ringGeometry args={[0.78, 0.87, 32]} />
           <meshStandardMaterial
             color={spec.accent}
             emissive={spec.accent}
-            emissiveIntensity={active ? 2.1 : 0.45}
+            emissiveIntensity={active ? 2.2 : 0.5}
+            side={THREE.DoubleSide}
           />
         </mesh>
       </group>
 
-      {/* Framed 3D Banksy Exhibition Plate + Cantilevered Gallery Picture-Light */}
+      {/* Die-Cut, Volumetrically Extruded 3D Banksy Sculpture Floating Above Pedestal */}
       <Float
-        speed={reducedMotion ? 0 : 1.35}
-        rotationIntensity={0.04}
-        floatIntensity={0.1}
+        speed={reducedMotion ? 0 : 1.5}
+        rotationIntensity={0.05}
+        floatIntensity={0.14}
       >
-        <group ref={slabRef} position={[0, 0.18, 0]} rotation={[0, spec.baseRotY, 0]}>
-          <BanksySlab3D
+        <group
+          ref={reliefRef}
+          position={[0, 0.25, 0]}
+          rotation={[0, spec.baseRotY, 0]}
+        >
+          <BanksyRelief3D
             textureUrl={spec.stencilUrl}
             accentColor={spec.accent}
-            size={1.68}
+            theme={theme}
+            size={2.05}
+            uvZoom={spec.uvZoom}
             selected={active}
             dimmed={false}
-            tapeTilt={spec.tapeTilt}
-            showPictureLight
+            reducedMotion={reducedMotion}
           />
         </group>
       </Float>
@@ -199,8 +231,8 @@ function TrackRecordScene({
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
     const ptr = pointerRef.current ?? { x: 0, y: 0 };
-    const tx = activeSpec.xPos * 0.4 + (reducedMotion ? 0 : ptr.x * 0.45);
-    const ty = 0.44 - (reducedMotion ? 0 : ptr.y * 0.2);
+    const tx = activeSpec.xPos * 0.25 + (reducedMotion ? 0 : ptr.x * 0.55);
+    const ty = 0.42 - (reducedMotion ? 0 : ptr.y * 0.22);
 
     state.camera.position.x = THREE.MathUtils.lerp(
       state.camera.position.x,
@@ -212,35 +244,37 @@ function TrackRecordScene({
       ty,
       1 - Math.exp(-4.5 * dt)
     );
-    state.camera.lookAt(activeSpec.xPos * 0.26, 0.08, 0);
+    state.camera.lookAt(activeSpec.xPos * 0.15, 0.08, 0);
   });
 
   return (
     <>
-      <color attach="background" args={[isDark ? "#080A10" : "#ECE8DF"]} />
+      <color attach="background" args={[isDark ? "#080A10" : "#EFECE5"]} />
       <StudioLightingRig
         theme={theme}
         enableWallShadows={false}
         showFloorContactShadows
-        shadowPosition={[0, -1.22, 0]}
-        shadowScale={10}
+        shadowPosition={[0, -1.3, 0]}
+        shadowScale={11}
         accentLightColor={activeSpec.accent}
-        accentLightIntensity={1.65}
+        accentLightIntensity={1.75}
       />
 
       <gridHelper
         args={[16, 20, activeSpec.accent, isDark ? "#1E293B" : "#CBD5E1"]}
-        position={[0, -1.23, 0]}
+        position={[0, -1.31, 0]}
       />
 
       <Suspense fallback={null}>
         {ORG_VISUALS.map((spec, idx) => (
-          <EnterpriseGalleryPlinth
+          <EnterpriseSculpturePlinth
             key={spec.shortRole}
             idx={idx}
             spec={spec}
+            theme={theme}
             active={activeIdx === idx}
             onSelect={onSelect}
+            pointerRef={pointerRef}
             reducedMotion={reducedMotion}
           />
         ))}
@@ -296,24 +330,24 @@ export function TrackRecordStage3D({
           : "border-slate-300 bg-white shadow-[0_18px_36px_-14px_rgba(15,23,42,0.14)]"
       }`}
     >
-      {/* Left 7 Columns: Live 3D Banksy Museum Exhibition Plinths */}
-      <div className="lg:col-span-7 relative min-h-[290px] sm:min-h-[340px] border-b lg:border-b-0 lg:border-r border-[var(--border)]">
+      {/* Left 7 Columns: Larger, Free-Floating 3D Extruded Banksy Sculptures */}
+      <div className="lg:col-span-7 relative min-h-[340px] sm:min-h-[400px] border-b lg:border-b-0 lg:border-r border-[var(--border)]">
         {webglReady ? (
           <Canvas
             shadows
             frameloop={inView && !reducedMotion ? "always" : "demand"}
             dpr={[1, 2]}
-            camera={{ position: [0, 0.44, 5.45], fov: 38 }}
+            camera={{ position: [0, 0.42, 6.05], fov: 39 }}
             gl={{
               alpha: false,
               antialias: true,
               powerPreference: "high-performance",
               toneMapping: THREE.ACESFilmicToneMapping,
-              toneMappingExposure: 1.06,
+              toneMappingExposure: 1.08,
             }}
             style={{ width: "100%", height: "100%", touchAction: "pan-y" }}
             role="img"
-            aria-label="Interactive 3D Banksy spray-stencil gallery plinths for Bank of America vault door, Wells Fargo fortress blueprint stamp, and Starbucks global login cup"
+            aria-label="Interactive 3D extruded Banksy stencil sculptures for Bank of America vault door, Wells Fargo fortress blueprint stamp, and Starbucks global login cup"
           >
             <TrackRecordScene
               theme={theme}
@@ -325,7 +359,7 @@ export function TrackRecordStage3D({
           </Canvas>
         ) : (
           <div className="flex h-full items-center justify-center font-mono text-xs text-[var(--muted)]">
-            3D Enterprise Stencil Gallery
+            3D Extruded Stencil Monuments
           </div>
         )}
 
@@ -335,7 +369,7 @@ export function TrackRecordStage3D({
             className="h-2 w-2 rounded-full"
             style={{ backgroundColor: activeVisual.accent }}
           />
-          <span>{activeOrg.org} · CLICK ANY 3D EXHIBIT</span>
+          <span>{activeOrg.org} · 3D RELIEF SCULPTURE</span>
         </div>
 
         {/* Bottom Plinth Labels inside Canvas */}
@@ -358,7 +392,6 @@ export function TrackRecordStage3D({
       {/* Right 5 Columns: Interactive Selector + Visual Capability Bars */}
       <div className="lg:col-span-5 p-5 sm:p-6 flex flex-col justify-between gap-5">
         <div className="space-y-4">
-          {/* 3 Compact Pill Tabs */}
           <div
             role="tablist"
             aria-label="Enterprise organizations"
@@ -396,7 +429,6 @@ export function TrackRecordStage3D({
             })}
           </div>
 
-          {/* Active Org Title + 1-Line Impact */}
           <div
             key={`${activeOrg.org}-${lens}`}
             className="lens-animate space-y-1.5"
@@ -421,7 +453,6 @@ export function TrackRecordStage3D({
             </p>
           </div>
 
-          {/* 3 Visual Capability Meter Bars */}
           <div className="space-y-2.5 pt-1">
             {activeVisual.metrics.map((m) => (
               <div key={m.label} className="space-y-1">
@@ -452,7 +483,6 @@ export function TrackRecordStage3D({
           </div>
         </div>
 
-        {/* Credentials Stamp Strip */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-3.5 font-mono text-[10.5px] font-bold tracking-[0.07em] uppercase text-[var(--muted)]">
           <span>15+ YRS ENTERPRISE IAM</span>
           <span className="text-[var(--gold-ink)]">PMP · ISC2 CC</span>

@@ -7,7 +7,7 @@ import { Float, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { ArrowUpRight, ShieldAlert, ShieldCheck } from "lucide-react";
 import type { AudienceLens, SurfaceTheme } from "@/data/portfolio";
-import { BanksySlab3D } from "./BanksySlab3D";
+import { BanksyRelief3D } from "./BanksyRelief3D";
 import {
   StudioLightingRig,
   supportsWebGL,
@@ -27,9 +27,9 @@ export interface WireStageItem {
   href: string;
   toolName: string;
   stencilUrl: string;
+  uvZoom: number;
   xPos: number;
   baseRotY: number;
-  tapeTilt: number;
 }
 
 const WIRE_STAGES: WireStageItem[] = [
@@ -48,9 +48,9 @@ const WIRE_STAGES: WireStageItem[] = [
     href: "/projects/nightwatch?campaign=pulse-01-oauth-trap",
     toolName: "NIGHTWATCH",
     stencilUrl: "/stencils/wire-01-trap.png",
-    xPos: -3.65,
-    baseRotY: 0.24,
-    tapeTilt: -0.08,
+    uvZoom: 0.72,
+    xPos: -3.55,
+    baseRotY: 0.34,
   },
   {
     index: 1,
@@ -67,9 +67,9 @@ const WIRE_STAGES: WireStageItem[] = [
     href: "/projects/glassbox",
     toolName: "GLASSBOX",
     stencilUrl: "/stencils/wire-02-masterkey.png",
-    xPos: -1.22,
-    baseRotY: 0.08,
-    tapeTilt: 0.06,
+    uvZoom: 0.72,
+    xPos: -1.18,
+    baseRotY: 0.14,
   },
   {
     index: 2,
@@ -86,9 +86,9 @@ const WIRE_STAGES: WireStageItem[] = [
     href: "/projects/shadowvet?vendor=v-01-notepulse",
     toolName: "SHADOWVET",
     stencilUrl: "/stencils/wire-03-leak.png",
-    xPos: 1.22,
-    baseRotY: -0.08,
-    tapeTilt: -0.05,
+    uvZoom: 0.8,
+    xPos: 1.18,
+    baseRotY: -0.14,
   },
   {
     index: 3,
@@ -105,16 +105,15 @@ const WIRE_STAGES: WireStageItem[] = [
     href: "/projects/glassbox",
     toolName: "GLASSBOX",
     stencilUrl: "/stencils/wire-04-shears.png",
-    xPos: 3.65,
-    baseRotY: -0.24,
-    tapeTilt: 0.09,
+    uvZoom: 0.76,
+    xPos: 3.55,
+    baseRotY: -0.34,
   },
 ];
 
-// Preload all 4 Banksy textures so the 3D scene appears immediately
 WIRE_STAGES.forEach((s) => useTexture.preload(s.stencilUrl));
 
-/* Physical 3D Braided Attack Cable + Streaming Glowing Packets */
+/* Physical 3D Braided Attack Cable Threading Behind the Extruded Sculptures */
 function PhysicalAttackCable({
   contained,
   reducedMotion,
@@ -122,53 +121,48 @@ function PhysicalAttackCable({
   contained: boolean;
   reducedMotion: boolean;
 }) {
-  // Upstream segment: Slab 01 -> Slab 02 -> Center barrier (routed cleanly behind paper planes)
   const upstreamCurve = useMemo(
     () =>
       new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-2.85, 0.06, -0.12),
-        new THREE.Vector3(-2.44, -0.16, -0.24),
-        new THREE.Vector3(-2.02, 0.06, -0.12),
-        new THREE.Vector3(-0.42, 0.06, -0.12),
-        new THREE.Vector3(-0.08, -0.06, -0.14),
+        new THREE.Vector3(-3.55, 0.02, -0.36),
+        new THREE.Vector3(-2.36, -0.32, -0.52),
+        new THREE.Vector3(-1.18, 0.04, -0.36),
+        new THREE.Vector3(-0.08, -0.12, -0.44),
       ]),
     []
   );
 
-  // Downstream segment: Center barrier -> Slab 03 -> Slab 04
   const downstreamCurve = useMemo(
     () =>
       new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0.08, -0.06, -0.14),
-        new THREE.Vector3(0.42, 0.06, -0.12),
-        new THREE.Vector3(2.02, 0.06, -0.12),
-        new THREE.Vector3(2.44, -0.16, -0.24),
-        new THREE.Vector3(2.85, 0.06, -0.12),
+        new THREE.Vector3(0.08, -0.12, -0.44),
+        new THREE.Vector3(1.18, 0.04, -0.36),
+        new THREE.Vector3(2.36, -0.32, -0.52),
+        new THREE.Vector3(3.55, 0.02, -0.36),
       ]),
     []
   );
 
-  // Continuous path for streaming packets (sits cleanly along the cable)
   const fullCurve = useMemo(
     () =>
       new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-3.65, 0.06, -0.12),
-        new THREE.Vector3(-2.44, -0.16, -0.24),
-        new THREE.Vector3(-1.22, 0.06, -0.12),
-        new THREE.Vector3(0.0, -0.06, -0.14),
-        new THREE.Vector3(1.22, 0.06, -0.12),
-        new THREE.Vector3(2.44, -0.16, -0.24),
-        new THREE.Vector3(3.65, 0.06, -0.12),
+        new THREE.Vector3(-3.55, 0.02, -0.36),
+        new THREE.Vector3(-2.36, -0.32, -0.52),
+        new THREE.Vector3(-1.18, 0.04, -0.36),
+        new THREE.Vector3(0.0, -0.12, -0.44),
+        new THREE.Vector3(1.18, 0.04, -0.36),
+        new THREE.Vector3(2.36, -0.32, -0.52),
+        new THREE.Vector3(3.55, 0.02, -0.36),
       ]),
     []
   );
 
   const upGeo = useMemo(
-    () => new THREE.TubeGeometry(upstreamCurve, 44, 0.032, 10, false),
+    () => new THREE.TubeGeometry(upstreamCurve, 44, 0.036, 10, false),
     [upstreamCurve]
   );
   const downGeo = useMemo(
-    () => new THREE.TubeGeometry(downstreamCurve, 44, 0.032, 10, false),
+    () => new THREE.TubeGeometry(downstreamCurve, 44, 0.036, 10, false),
     [downstreamCurve]
   );
 
@@ -184,7 +178,7 @@ function PhysicalAttackCable({
 
   useFrame((state) => {
     if (reducedMotion) return;
-    const tBase = state.clock.elapsedTime * 0.27;
+    const tBase = state.clock.elapsedTime * 0.28;
     offsets.forEach((off, idx) => {
       const m = packetRefs.current[idx];
       if (!m) return;
@@ -195,40 +189,37 @@ function PhysicalAttackCable({
 
       const fade =
         contained && rawT > 0.46 ? Math.max(0, 1 - (rawT - 0.46) * 16) : 1;
-      const pulse = 0.88 + Math.sin(state.clock.elapsedTime * 6 + idx) * 0.22;
+      const pulse = 0.9 + Math.sin(state.clock.elapsedTime * 6 + idx) * 0.22;
       m.scale.setScalar(pulse * fade);
     });
   });
 
   return (
     <group>
-      {/* Live Upstream 3D Cable */}
       <mesh geometry={upGeo}>
         <meshStandardMaterial
           color="#FF4D6A"
           emissive="#FF4D6A"
-          emissiveIntensity={contained ? 0.55 : 1.35}
+          emissiveIntensity={contained ? 0.6 : 1.45}
           roughness={0.35}
         />
       </mesh>
 
-      {/* Downstream 3D Cable — Physically Dims & Drops When Snipped! */}
       <mesh
         geometry={downGeo}
-        position={[0, contained ? -0.22 : 0, 0]}
+        position={[0, contained ? -0.26 : 0, 0]}
         rotation={[0, 0, contained ? -0.05 : 0]}
       >
         <meshStandardMaterial
           color={contained ? "#334155" : "#56B4FF"}
           emissive={contained ? "#000000" : "#56B4FF"}
-          emissiveIntensity={contained ? 0 : 1.15}
+          emissiveIntensity={contained ? 0 : 1.25}
           roughness={0.5}
           transparent
-          opacity={contained ? 0.42 : 0.95}
+          opacity={contained ? 0.38 : 0.95}
         />
       </mesh>
 
-      {/* Luminous Data Packet Spheres Traveling Along the Cable */}
       {offsets.map((_, i) => (
         <mesh
           key={i}
@@ -236,11 +227,11 @@ function PhysicalAttackCable({
             packetRefs.current[i] = el;
           }}
         >
-          <sphereGeometry args={[0.075, 14, 14]} />
+          <sphereGeometry args={[0.088, 14, 14]} />
           <meshStandardMaterial
             color={contained ? "#F5B82E" : "#FF4D6A"}
             emissive={contained ? "#F5B82E" : "#FF4D6A"}
-            emissiveIntensity={2.2}
+            emissiveIntensity={2.3}
           />
         </mesh>
       ))}
@@ -248,14 +239,14 @@ function PhysicalAttackCable({
   );
 }
 
-/* 3D Emerald Containment Glass Wall that Rises at x = 0 to Sever the Attack Cable */
+/* 3D Emerald Holographic Containment Glass Wall */
 function ContainmentGlassGate({ contained }: { contained: boolean }) {
   const gateRef = useRef<THREE.Group>(null);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
     if (!gateRef.current) return;
-    const targetY = contained ? 0.08 : -2.65;
+    const targetY = contained ? 0.12 : -3.1;
     gateRef.current.position.y = THREE.MathUtils.lerp(
       gateRef.current.position.y,
       targetY,
@@ -264,31 +255,29 @@ function ContainmentGlassGate({ contained }: { contained: boolean }) {
   });
 
   return (
-    <group ref={gateRef} position={[0, -2.65, 0.12]}>
-      {/* Frosted Emerald Barrier Blade */}
+    <group ref={gateRef} position={[0, -3.1, -0.08]}>
       <mesh>
-        <boxGeometry args={[0.06, 1.95, 1.25]} />
+        <boxGeometry args={[0.06, 2.35, 1.45]} />
         <meshPhysicalMaterial
           color="#34D399"
           emissive="#047857"
-          emissiveIntensity={1.15}
+          emissiveIntensity={1.2}
           transparent
-          opacity={0.42}
-          roughness={0.12}
+          opacity={0.38}
+          roughness={0.1}
           metalness={0.15}
         />
       </mesh>
-      {/* Glowing Top & Front Edge Strips */}
-      <mesh position={[0, 0.98, 0]}>
-        <boxGeometry args={[0.09, 0.04, 1.3]} />
+      <mesh position={[0, 1.18, 0]}>
+        <boxGeometry args={[0.09, 0.04, 1.5]} />
         <meshStandardMaterial
           color="#A7F3D0"
           emissive="#34D399"
           emissiveIntensity={2.4}
         />
       </mesh>
-      <mesh position={[0, 0, 0.63]}>
-        <boxGeometry args={[0.09, 1.96, 0.04]} />
+      <mesh position={[0, 0, 0.73]}>
+        <boxGeometry args={[0.09, 2.36, 0.04]} />
         <meshStandardMaterial
           color="#A7F3D0"
           emissive="#34D399"
@@ -299,60 +288,79 @@ function ContainmentGlassGate({ contained }: { contained: boolean }) {
   );
 }
 
-/* Interactive Floating 3D Banksy Slab Node */
-function BanksyWireNode({
+/* Interactive Floating 3D Extruded Banksy Sculpture Node (NO Flat Board!) */
+function BanksySculptureNode({
   stage,
+  theme,
   selected,
   contained,
   onSelect,
+  pointerRef,
   reducedMotion,
 }: {
   stage: WireStageItem;
+  theme: SurfaceTheme;
   selected: boolean;
   contained: boolean;
   onSelect: (idx: number) => void;
+  pointerRef: React.RefObject<{ x: number; y: number }>;
   reducedMotion: boolean;
 }) {
   const groupRef = useRef<THREE.Group>(null);
+  const ringRef = useRef<THREE.Mesh>(null);
   const isBlocked = contained && stage.index === 2;
   const isHeroShears = contained && stage.index === 3;
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
-    if (!groupRef.current) return;
+    const ptr = pointerRef.current ?? { x: 0, y: 0 };
 
-    const targetZ = selected || isHeroShears ? 0.52 : isBlocked ? -0.35 : 0.08;
-    const targetY = selected || isHeroShears ? 0.24 : isBlocked ? -0.08 : 0.08;
-    const targetRotY = selected || isHeroShears ? 0 : stage.baseRotY;
-    const targetRotX = isBlocked ? 0.22 : selected ? -0.04 : 0;
-    const targetScale = selected || isHeroShears ? 1.12 : isBlocked ? 0.9 : 1.0;
+    if (groupRef.current) {
+      const targetZ = selected || isHeroShears ? 0.58 : isBlocked ? -0.42 : 0.05;
+      const targetY = selected || isHeroShears ? 0.48 : isBlocked ? 0.1 : 0.32;
+      // Dramatic 3D yaw & pitch response so you clearly see the volumetric extrusion & floating spot-color depth!
+      const idleSweep = reducedMotion
+        ? 0
+        : Math.sin(state.clock.elapsedTime * 0.9 + stage.index * 1.3) * 0.16;
+      const ptrYaw = reducedMotion ? 0 : ptr.x * (selected ? 0.38 : 0.2);
+      const ptrPitch = reducedMotion ? 0 : ptr.y * (selected ? 0.18 : 0.1);
 
-    groupRef.current.position.z = THREE.MathUtils.lerp(
-      groupRef.current.position.z,
-      targetZ,
-      1 - Math.exp(-6.5 * dt)
-    );
-    groupRef.current.position.y = THREE.MathUtils.lerp(
-      groupRef.current.position.y,
-      targetY,
-      1 - Math.exp(-6.5 * dt)
-    );
-    groupRef.current.rotation.y = THREE.MathUtils.lerp(
-      groupRef.current.rotation.y,
-      targetRotY,
-      1 - Math.exp(-6.5 * dt)
-    );
-    groupRef.current.rotation.x = THREE.MathUtils.lerp(
-      groupRef.current.rotation.x,
-      targetRotX,
-      1 - Math.exp(-6.5 * dt)
-    );
-    const s = THREE.MathUtils.lerp(
-      groupRef.current.scale.x,
-      targetScale,
-      1 - Math.exp(-6.5 * dt)
-    );
-    groupRef.current.scale.setScalar(s);
+      const targetRotY =
+        (selected || isHeroShears ? 0 : stage.baseRotY) + idleSweep + ptrYaw;
+      const targetRotX = (isBlocked ? 0.26 : 0) + ptrPitch;
+      const targetScale = selected || isHeroShears ? 1.16 : isBlocked ? 0.88 : 1.0;
+
+      groupRef.current.position.z = THREE.MathUtils.lerp(
+        groupRef.current.position.z,
+        targetZ,
+        1 - Math.exp(-6.5 * dt)
+      );
+      groupRef.current.position.y = THREE.MathUtils.lerp(
+        groupRef.current.position.y,
+        targetY,
+        1 - Math.exp(-6.5 * dt)
+      );
+      groupRef.current.rotation.y = THREE.MathUtils.lerp(
+        groupRef.current.rotation.y,
+        targetRotY,
+        1 - Math.exp(-5.5 * dt)
+      );
+      groupRef.current.rotation.x = THREE.MathUtils.lerp(
+        groupRef.current.rotation.x,
+        targetRotX,
+        1 - Math.exp(-5.5 * dt)
+      );
+      const s = THREE.MathUtils.lerp(
+        groupRef.current.scale.x,
+        targetScale,
+        1 - Math.exp(-6.5 * dt)
+      );
+      groupRef.current.scale.setScalar(s);
+    }
+
+    if (ringRef.current && !reducedMotion) {
+      ringRef.current.rotation.z += dt * (selected || isHeroShears ? 0.85 : 0.25);
+    }
   });
 
   return (
@@ -370,30 +378,35 @@ function BanksyWireNode({
       }}
     >
       <Float
-        speed={reducedMotion ? 0 : 1.35}
-        rotationIntensity={0.04}
-        floatIntensity={0.12}
+        speed={reducedMotion ? 0 : 1.5}
+        rotationIntensity={0.05}
+        floatIntensity={0.14}
       >
         <group ref={groupRef} rotation={[0, stage.baseRotY, 0]}>
-          <BanksySlab3D
+          <BanksyRelief3D
             textureUrl={stage.stencilUrl}
             accentColor={stage.color}
-            size={1.58}
+            theme={theme}
+            size={2.18}
+            uvZoom={stage.uvZoom}
             selected={selected || isHeroShears}
             dimmed={isBlocked}
-            tapeTilt={stage.tapeTilt}
-            showSidePins
+            reducedMotion={reducedMotion}
           />
         </group>
       </Float>
 
-      {/* Subtle Ground Spotlight Ring Beneath Slab */}
-      <mesh position={[0, -1.06, 0.08]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.56, 0.64, 32]} />
+      {/* Luminous Holographic Base Ring on the OpenGL Grid Floor */}
+      <mesh
+        ref={ringRef}
+        position={[0, -1.14, 0.05]}
+        rotation={[-Math.PI / 2, 0, 0]}
+      >
+        <ringGeometry args={[0.68, 0.78, 36]} />
         <meshBasicMaterial
           color={isBlocked ? "#334155" : stage.color}
           transparent
-          opacity={selected || isHeroShears ? 0.72 : 0.22}
+          opacity={selected || isHeroShears ? 0.85 : 0.28}
           side={THREE.DoubleSide}
         />
       </mesh>
@@ -423,8 +436,8 @@ function AttackWireScene({
     const activeStage = WIRE_STAGES[activeIdx] ?? WIRE_STAGES[0];
     const ptr = pointerRef.current ?? { x: 0, y: 0 };
     const focusX =
-      activeStage.xPos * 0.24 + (reducedMotion ? 0 : ptr.x * 0.55);
-    const focusY = 0.42 - (reducedMotion ? 0 : ptr.y * 0.24);
+      activeStage.xPos * 0.22 + (reducedMotion ? 0 : ptr.x * 0.75);
+    const focusY = 0.45 - (reducedMotion ? 0 : ptr.y * 0.3);
 
     state.camera.position.x = THREE.MathUtils.lerp(
       state.camera.position.x,
@@ -436,31 +449,30 @@ function AttackWireScene({
       focusY,
       1 - Math.exp(-4.5 * dt)
     );
-    state.camera.lookAt(activeStage.xPos * 0.14, 0.02, 0);
+    state.camera.lookAt(activeStage.xPos * 0.14, 0.04, 0);
   });
 
   return (
     <>
-      <color attach="background" args={[isDark ? "#080A10" : "#ECE8DF"]} />
+      <color attach="background" args={[isDark ? "#080A10" : "#EFECE5"]} />
       <StudioLightingRig
         theme={theme}
         enableWallShadows={false}
         showFloorContactShadows
-        shadowPosition={[0, -1.08, 0]}
-        shadowScale={12}
+        shadowPosition={[0, -1.16, 0]}
+        shadowScale={13}
         accentLightColor={contained ? "#34D399" : WIRE_STAGES[activeIdx].color}
-        accentLightIntensity={1.55}
+        accentLightIntensity={1.65}
       />
 
-      {/* Receding Perspective OpenGL Floor Grid */}
       <gridHelper
         args={[
-          20,
-          26,
+          22,
+          28,
           contained ? "#34D399" : "#FF4D6A",
           isDark ? "#1E293B" : "#CBD5E1",
         ]}
-        position={[0, -1.1, 0]}
+        position={[0, -1.18, 0]}
       />
 
       <PhysicalAttackCable
@@ -471,12 +483,14 @@ function AttackWireScene({
 
       <Suspense fallback={null}>
         {WIRE_STAGES.map((stage) => (
-          <BanksyWireNode
+          <BanksySculptureNode
             key={stage.step}
             stage={stage}
+            theme={theme}
             selected={activeIdx === stage.index}
             contained={contained}
             onSelect={onSelect}
+            pointerRef={pointerRef}
             reducedMotion={reducedMotion}
           />
         ))}
@@ -528,7 +542,7 @@ export function AttackWireStage3D({
       className={`rounded-[4px] border overflow-hidden ${
         isDark
           ? "border-white/15 bg-[#080A10] shadow-[0_24px_48px_-14px_rgba(0,0,0,0.82)]"
-          : "border-slate-300 bg-[#ECE8DF] shadow-[0_18px_36px_-14px_rgba(15,23,42,0.14)]"
+          : "border-slate-300 bg-[#EFECE5] shadow-[0_18px_36px_-14px_rgba(15,23,42,0.14)]"
       }`}
     >
       {/* Top Interactive Simulation Control Bar */}
@@ -559,11 +573,10 @@ export function AttackWireStage3D({
             </span>
           </span>
           <span className="hidden md:inline font-mono text-[10.5px] font-medium tracking-[0.06em] uppercase text-[var(--muted)]">
-            Click any 3D stencil plate to inspect
+            Move cursor for 3D extrusion depth · Click any sculpture
           </span>
         </div>
 
-        {/* Interactive Breach vs Containment Gate Switch */}
         <button
           type="button"
           aria-pressed={contained}
@@ -586,24 +599,24 @@ export function AttackWireStage3D({
         </button>
       </div>
 
-      {/* Live 3D Banksy Stencil Gallery Stage */}
-      <div className="relative h-[290px] sm:h-[340px] w-full">
+      {/* Live 3D Extruded Banksy Sculpture Stage (Taller & Larger!) */}
+      <div className="relative h-[340px] sm:h-[400px] w-full">
         {webglReady ? (
           <Canvas
             shadows
             frameloop={inView && !reducedMotion ? "always" : "demand"}
             dpr={[1, 2]}
-            camera={{ position: [0, 0.42, 6.25], fov: 37 }}
+            camera={{ position: [0, 0.45, 5.75], fov: 39 }}
             gl={{
               alpha: false,
               antialias: true,
               powerPreference: "high-performance",
               toneMapping: THREE.ACESFilmicToneMapping,
-              toneMappingExposure: 1.06,
+              toneMappingExposure: 1.08,
             }}
             style={{ width: "100%", height: "100%", touchAction: "pan-y" }}
             role="img"
-            aria-label="Interactive 3D Banksy spray-stencil attack wire showing mousetrap bait, toy robot carrying a gold master key, filing cabinet leaking paper airplanes, and emerald wire cutters"
+            aria-label="Interactive 3D extruded Banksy stencil sculptures showing mousetrap bait, toy robot carrying a gold master key, filing cabinet leaking blue paper airplanes, and emerald wire cutters"
           >
             <AttackWireScene
               theme={theme}
@@ -616,16 +629,16 @@ export function AttackWireStage3D({
           </Canvas>
         ) : (
           <div className="flex h-full w-full items-center justify-center font-mono text-xs text-[var(--muted)]">
-            3D Attack Wire Stencil Gallery
+            3D Extruded Stencil Attack Wire
           </div>
         )}
 
-        {/* Crisp Floating Readout Overlay for Selected 3D Stencil */}
+        {/* Crisp Floating Readout Overlay for Selected 3D Sculpture */}
         <div
           key={`${activeStage.step}-${lens}`}
           className={`lens-animate pointer-events-auto absolute inset-x-3 bottom-3 sm:inset-x-5 sm:bottom-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-[3px] border px-4 py-2.5 backdrop-blur-md ${
             isDark
-              ? "border-white/15 bg-[#0C1018]/90"
+              ? "border-white/15 bg-[#0C1018]/88"
               : "border-slate-300 bg-white/94"
           }`}
         >
